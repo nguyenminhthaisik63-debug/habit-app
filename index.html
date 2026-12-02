@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Мои привычки</title>
-  <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#4f46e5">
 <meta name="mobile-web-app-capable" content="yes">
 
@@ -18,6 +18,9 @@
     --xanh: #1f7a5c;
     --vien: #d5dfda;
     --do: #b5483a;
+    --cam-nen: #fef3c7;
+    --cam-chu: #92400e;
+    --cam-vien: #f59e0b;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -28,9 +31,20 @@
   }
   main { max-width: 680px; margin: 0 auto; }
   h1 { font-size: 22px; margin: 0 0 4px; }
-  .ngay { color: var(--chu-nhat); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+  .ngay { color: var(--chu-nhat); margin: 0 0 10px; font-variant-numeric: tabular-nums; }
   button { font: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--xanh); outline-offset: 2px; }
+
+  /* --- Thanh báo trạng thái Offline --- */
+  .bao-offline {
+    background: var(--cam-nen);
+    color: var(--cam-chu);
+    border: 1px solid var(--cam-vien);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
 
   /* --- Khối gập chung --- */
   .khoi {
@@ -65,6 +79,7 @@
     border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
   }
   .pomo-tu-dong { font-size: 14px; color: var(--chu); display: flex; gap: 8px; align-items: center; }
+
   /* --- Pomodoro toàn màn hình và thu nhỏ --- */
   .pomo-toan {
     position: fixed; inset: 0; z-index: 100;
@@ -91,6 +106,7 @@
     padding: 6px 8px; font-size: 15px; max-width: 100%;
     border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
   }
+
   /* --- Thống kê tuần --- */
   .thong-ke {
     background: var(--the); border: 1px solid var(--vien);
@@ -111,10 +127,12 @@
   .tk-o.nghi { background: transparent; border: 1px dashed var(--vien); }
   .tk-o.tuonglai { opacity: .6; }
   .nut-thang:disabled { opacity: .35; cursor: default; }
+
   /* --- Sao lưu dữ liệu --- */
   .sao-luu { margin-top: 0; padding-top: 0; border-top: 0; margin-bottom: 12px; }
   .sao-luu .nhan { font-size: 13px; color: var(--chu-nhat); margin-bottom: 8px; }
   .sao-luu .chuoi { margin-top: 8px; }
+
   /* --- Thống kê tháng --- */
   .thong-ke summary { cursor: pointer; margin-bottom: 12px; }
   .tk-cot-hang { display: flex; gap: 8px; margin: 4px 0 16px; }
@@ -127,6 +145,7 @@
   .tk-cot-thanh div { width: 100%; background: var(--xanh); }
   .tk-thanh { height: 8px; background: var(--vien); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
   .tk-thanh div { height: 100%; background: var(--xanh); }
+
   /* --- Tab kế hoạch --- */
   .tab-hang { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .tab {
@@ -244,6 +263,7 @@
   .xoa:hover { color: var(--do); }
   .sua-kh { border: 0; background: none; color: var(--chu-nhat); font-size: 16px; padding: 4px 8px; }
   .thoi-quen .chip-hang { width: 100%; padding-left: 48px; }
+
   /* --- Thói quen theo thời gian / số lần --- */
   .muc-tieu { width: 100%; padding-left: 48px; }
   .muc-tieu-chu { font-size: 13px; color: var(--chu-nhat); margin-bottom: 6px; }
@@ -262,6 +282,11 @@
 <main>
   <h1>Мои привычки</h1>
   <p class="ngay" id="ngay"></p>
+
+  <!-- THANH THÔNG BÁO OFFLINE -->
+  <div class="bao-offline" id="bao-offline" hidden>
+    Đang dùng ngoại tuyến (Offline) — mọi thay đổi vẫn được lưu trên máy và sẽ tự đồng bộ khi có mạng.
+  </div>
 
   <!-- POMODORO (gập mặc định, tiêu đề hiện giờ đang chạy) -->
   <details class="pomo">
@@ -449,27 +474,29 @@
   <button class="phu" id="pm-noi" type="button" title="Cửa sổ nổi trên mọi tab">Nổi</button>
   <button class="phu" id="pm-mo-rong" type="button" aria-label="Phóng to">⤢</button>
 </div>
+
 <script>
   // ===== 2. DỮ LIỆU =====
-  // keHoach = [ { id, ten, batDau, ketThuc,
-  //               thoiQuen: [ { id, ten, ngay: [...], thu: [0..6] } ] } ]
-  // thu: các ngày trong tuần phải làm. 0 = Thứ 2, 1 = Thứ 3, ... 6 = Chủ nhật
   let keHoach = [];
   let idDangChon = null;
 
   const CHU_THU = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   const TAT_CA = [0, 1, 2, 3, 4, 5, 6];
-  let thuMoi = TAT_CA.slice();   // ngày được chọn cho thói quen sắp thêm
-  const moRong = new Set();      // các thói quen đang mở phần sửa ngày làm
+  let thuMoi = TAT_CA.slice();
+  const moRong = new Set();
+
+  function luuAnToan(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) { console.error("Lỗi lưu localStorage:", e); }
+  }
 
   function kh() {
     return keHoach.find(k => k.id === idDangChon);
   }
 
   function luu() {
-    localStorage.setItem("keHoachV2", JSON.stringify(keHoach));
-    localStorage.setItem("keHoachDangChon", String(idDangChon));
-    sauKhiLuu();                       // báo cho phần đồng bộ biết có thay đổi
+    luuAnToan("keHoachV2", JSON.stringify(keHoach));
+    luuAnToan("keHoachDangChon", String(idDangChon));
+    sauKhiLuu();
   }
 
   function doc() {
@@ -482,12 +509,11 @@
       data = [{ id: Date.now(), ten: "Chung", batDau: "", ketThuc: "", thoiQuen: cu }];
     }
 
-    // CHUYỂN ĐỔI: thói quen cũ chưa có "thu" thì mặc định làm mọi ngày
     data.forEach(k => k.thoiQuen.forEach(t => {
       if (!Array.isArray(t.thu) || t.thu.length === 0) t.thu = TAT_CA.slice();
-      if (!t.loai) t.loai = "tick";                 // thói quen cũ: loại đánh dấu
+      if (!t.loai) t.loai = "tick";
       if (!(t.mucTieu >= 1)) t.mucTieu = 1;
-      if (!t.tienDo) t.tienDo = {};                 // tiến độ từng ngày: { "2026-10-26": 25 }
+      if (!t.tienDo) t.tienDo = {};
     }));
 
     keHoach = data;
@@ -525,17 +551,13 @@
     const [y, m, d] = s.split("-");
     return `${d}.${m}.${y}`;
   }
-
-  // Ngày s rơi vào thứ mấy? 0 = Thứ 2 ... 6 = Chủ nhật
   function chiSoThu(s) {
     return (new Date(s + "T00:00:00").getDay() + 6) % 7;
   }
-  // Thói quen tq có lịch vào ngày s không?
   function coLich(tq, s) {
     return tq.thu.includes(chiSoThu(s));
   }
 
-  // Chuỗi liên tiếp: chỉ xét các ngày CÓ LỊCH, ngày nghỉ được bỏ qua
   function tinhChuoi(tq) {
     let dem = 0;
     for (let i = 0; i < 400; i++) {
@@ -548,7 +570,6 @@
     return dem;
   }
 
-  // % hoàn thành của kế hoạch: chỉ đếm các ngày có lịch
   function tinhPhanTram(k) {
     if (!k.batDau || !k.ketThuc || homNay() < k.batDau) return null;
     const den = homNay() < k.ketThuc ? homNay() : k.ketThuc;
@@ -570,7 +591,6 @@
   let ngayChon = homNay();
   let thangXem = new Date();
   thangXem.setDate(1);
-
   const TEN_THANG = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 
   // ===== 5. HÀNH ĐỘNG =====
@@ -609,7 +629,6 @@
     }
     luu(); ve();
   }
-  // Cộng/trừ tiến độ (phút hoặc số lần) của ngày đang chọn
   function doiTienDo(id, soLuong) {
     const tq = kh().thoiQuen.find(x => x.id === id);
     if (!tq.tienDo) tq.tienDo = {};
@@ -617,23 +636,19 @@
     dongBoNgay(tq, ngayChon);
     luu(); ve();
   }
-
-  // Đạt mục tiêu thì tính là đã làm xong ngày đó, tụt xuống dưới mục tiêu thì bỏ tính
   function dongBoNgay(tq, ngay) {
     const du = (tq.tienDo[ngay] || 0) >= tq.mucTieu;
     const co = tq.ngay.includes(ngay);
     if (du && !co) tq.ngay.push(ngay);
     if (!du && co) tq.ngay = tq.ngay.filter(n => n !== ngay);
   }
-
-  // Đổi mục tiêu mỗi ngày của thói quen có sẵn
   function doiMucTieu(id) {
     const tq = kh().thoiQuen.find(x => x.id === id);
     const donVi = tq.loai === "thoigian" ? "phút" : "lần";
     const v = Math.round(Number(prompt(`Mục tiêu mỗi ngày (${donVi}):`, tq.mucTieu)));
     if (!(v >= 1)) return;
     tq.mucTieu = Math.min(v, 1000);
-    Object.keys(tq.tienDo || {}).forEach(n => dongBoNgay(tq, n));   // tính lại các ngày cũ
+    Object.keys(tq.tienDo || {}).forEach(n => dongBoNgay(tq, n));
     luu(); ve();
   }
   function chonKeHoach(id) {
@@ -643,10 +658,7 @@
     luu(); ve();
   }
   function xoaKeHoach() {
-    if (keHoach.length === 1) {
-      alert("Cần giữ lại ít nhất 1 kế hoạch.");
-      return;
-    }
+    if (keHoach.length === 1) { alert("Cần giữ lại ít nhất 1 kế hoạch."); return; }
     const k = kh();
     if (confirm(`Xóa kế hoạch "${k.ten}" và ${k.thoiQuen.length} thói quen bên trong?`)) {
       keHoach = keHoach.filter(x => x.id !== k.id);
@@ -655,7 +667,6 @@
     }
   }
 
-  // --- Form tạo kế hoạch ---
   function moForm() {
     const t = new Date();
     const dau = new Date(t.getFullYear(), t.getMonth(), 1);
@@ -666,16 +677,13 @@
     document.getElementById("form-kh").hidden = false;
     document.getElementById("kh-ten").focus();
   }
-  function dongForm() {
-    document.getElementById("form-kh").hidden = true;
-  }
+  function dongForm() { document.getElementById("form-kh").hidden = true; }
   function taoKeHoach() {
     const ten = document.getElementById("kh-ten").value.trim();
     const bd = document.getElementById("kh-bat-dau").value;
     const kt = document.getElementById("kh-ket-thuc").value;
     if (!ten) { alert("Hãy nhập tên kế hoạch."); return; }
     if (bd && kt && kt < bd) { alert("Ngày kết thúc phải sau ngày bắt đầu."); return; }
-
     const moi = { id: Date.now(), ten: ten, batDau: bd, ketThuc: kt, thoiQuen: [] };
     keHoach.push(moi);
     dongForm();
@@ -704,23 +712,19 @@
     const k = kh();
     let dong1 = "Không giới hạn thời gian";
     let dong2 = "";
-
     if (k.batDau && k.ketThuc) {
       dong1 = `${dinhDang(k.batDau)} – ${dinhDang(k.ketThuc)}`;
       const tong = chenhLech(k.batDau, k.ketThuc) + 1;
       const h = homNay();
-      if (h < k.batDau) {
-        dong2 = `Bắt đầu sau ${chenhLech(h, k.batDau)} ngày`;
-      } else if (h > k.ketThuc) {
-        dong2 = "Kế hoạch đã kết thúc";
-      } else {
+      if (h < k.batDau) dong2 = `Bắt đầu sau ${chenhLech(h, k.batDau)} ngày`;
+      else if (h > k.ketThuc) dong2 = "Kế hoạch đã kết thúc";
+      else {
         const d = chenhLech(k.batDau, h) + 1;
         dong2 = `Ngày ${d}/${tong} · còn ${tong - d} ngày`;
       }
       const pt = tinhPhanTram(k);
       if (pt !== null) dong2 += ` · Hoàn thành ${pt}%`;
     }
-
     document.getElementById("thong-tin-kh").innerHTML = `
       <div>
         <div><strong>${dong1}</strong></div>
@@ -734,7 +738,6 @@
   function veChonThu() {
     const hang = document.getElementById("chon-thu");
     hang.innerHTML = "";
-
     CHU_THU.forEach((ten, idx) => {
       const nut = document.createElement("button");
       nut.type = "button";
@@ -752,10 +755,7 @@
       };
       hang.appendChild(nut);
     });
-
-    [["Mỗi ngày", [0,1,2,3,4,5,6]],
-     ["T2–T6", [0,1,2,3,4]],
-     ["T2·T4·T6", [0,2,4]]].forEach(([nhan, thu]) => {
+    [["Mỗi ngày", [0,1,2,3,4,5,6]], ["T2–T6", [0,1,2,3,4]], ["T2·T4·T6", [0,2,4]]].forEach(([nhan, thu]) => {
       const nut = document.createElement("button");
       nut.type = "button";
       nut.className = "preset";
@@ -782,7 +782,6 @@
         <button class="nut-thang" id="thang-sau" aria-label="Tháng sau">›</button>
       </div>
       <div class="luoi">`;
-
     CHU_THU.forEach(t => { html += `<div class="thu">${t}</div>`; });
     for (let i = 0; i < lech; i++) html += "<div></div>";
 
@@ -790,39 +789,26 @@
       const s = ghepNgay(y, m, d);
       const tuongLai = s > h;
       const ngoaiHan = coHan && (s < k.batDau || s > k.ketThuc);
-
       const coLichHomDo = k.thoiQuen.filter(t => coLich(t, s));
       const xong = coLichHomDo.filter(t => t.ngay.includes(s)).length;
       const ty = coLichHomDo.length ? xong / coLichHomDo.length : 0;
-
-      const kieu = ty > 0
-        ? `background: rgba(31,122,92,${0.2 + 0.8 * ty}); color: ${ty > 0.5 ? "#fff" : "inherit"};`
-        : "";
+      const kieu = ty > 0 ? `background: rgba(31,122,92,${0.2 + 0.8 * ty}); color: ${ty > 0.5 ? "#fff" : "inherit"};` : "";
       const lop = "ngay-o" + (s === h ? " hom-nay" : "") + (s === ngayChon ? " chon" : "") + (ngoaiHan ? " ngoai" : "");
-      html += `<button class="${lop}" style="${kieu}" data-ngay="${s}" ${tuongLai ? "disabled" : ""}
-                 title="${xong}/${coLichHomDo.length}">${d}</button>`;
+      html += `<button class="${lop}" style="${kieu}" data-ngay="${s}" ${tuongLai ? "disabled" : ""} title="${xong}/${coLichHomDo.length}">${d}</button>`;
     }
     html += `</div><div class="chu-thich">Màu càng đậm là hôm đó làm càng nhiều (chỉ tính thói quen có lịch hôm đó). Ngày mờ là ngoài thời hạn kế hoạch.</div>`;
 
     const lich = document.getElementById("lich");
     lich.innerHTML = html;
-
-    lich.querySelectorAll(".ngay-o").forEach(nut => {
-      nut.onclick = () => { ngayChon = nut.dataset.ngay; ve(); };
-    });
-    document.getElementById("thang-truoc").onclick = () => {
-      thangXem.setMonth(thangXem.getMonth() - 1); veLich();
-    };
-    document.getElementById("thang-sau").onclick = () => {
-      thangXem.setMonth(thangXem.getMonth() + 1); veLich();
-    };
+    lich.querySelectorAll(".ngay-o").forEach(nut => { nut.onclick = () => { ngayChon = nut.dataset.ngay; ve(); }; });
+    document.getElementById("thang-truoc").onclick = () => { thangXem.setMonth(thangXem.getMonth() - 1); veLich(); };
+    document.getElementById("thang-sau").onclick = () => { thangXem.setMonth(thangXem.getMonth() + 1); veLich(); };
   }
 
   // ===== 9. VẼ GIAO DIỆN CHÍNH =====
   function ve() {
     const k = kh();
     const laHomNay = ngayChon === homNay();
-
     veTab();
     veThongTin();
     veChonThu();
@@ -884,7 +870,6 @@
       div.querySelector(".tick").onclick = () => bamTick(tq.id);
       div.querySelector(".xoa").onclick = () => xoa(tq.id);
 
-      // --- Thói quen theo thời gian / số lần: hiện tiến độ và nút cộng ---
       if (tq.loai !== "tick" && lamHomNay) {
         const donVi = tq.loai === "thoigian" ? "phút" : "lần";
         const da = (tq.tienDo && tq.tienDo[ngayChon]) || 0;
@@ -923,7 +908,6 @@
         div.querySelector(".hang-tren").after(box);
       }
 
-      // --- Hàng chọn ngày làm: ẩn mặc định, bấm ⚙ để mở ---
       const chips = div.querySelector(".chip-hang");
       chips.hidden = !moRong.has(tq.id);
       const nutSua = document.createElement("button");
@@ -957,16 +941,11 @@
     document.getElementById("tien-do-chu").textContent = chuTienDo;
     vePomoNoi();
     veThongKe();
-
     veLich();
   }
 
   // ===== 10. POMODORO =====
   const POMO_KEY = "pomodoroV1";
-
-  // Cài đặt được lưu (đơn vị phút):
-  //   focus = tập trung, nghi = nghỉ ngắn, dai = nghỉ dài
-  //   soPhien = sau bao nhiêu phiên tập trung thì nghỉ dài
   let pomo = { focus: 25, nghi: 5, dai: 15, soPhien: 3, tuDong: false, dem: {} };
   try {
     const daLuu = JSON.parse(localStorage.getItem(POMO_KEY));
@@ -979,16 +958,15 @@
   if (typeof pomo.dem !== "object" || pomo.dem === null) pomo.dem = {};
 
   function luuPomo() {
-    localStorage.setItem(POMO_KEY, JSON.stringify(pomo));
-    sauKhiLuu();                       // báo cho phần đồng bộ biết có thay đổi
+    luuAnToan(POMO_KEY, JSON.stringify(pomo));
+    sauKhiLuu();
   }
 
-  // Trạng thái đồng hồ (không lưu)
-  let pCheDo = "focus";                 // "focus", "nghi" hoặc "dai" (trùng tên khóa trong pomo)
-  let pChay = false;                    // đang chạy hay không
-  let pKetThuc = 0;                     // thời điểm kết thúc (mili giây) khi đang chạy
-  let pConLai = pomo.focus * 60000;     // thời gian còn lại (mili giây)
-  let pChuKy = 0;                       // số phiên tập trung đã xong trong chu kỳ hiện tại
+  let pCheDo = "focus";
+  let pChay = false;
+  let pKetThuc = 0;
+  let pConLai = pomo.focus * 60000;
+  let pChuKy = 0;
   let pAudio = null;
 
   const TEN_CHE_DO = { focus: "Tập trung", nghi: "Nghỉ ngắn", dai: "Nghỉ dài" };
@@ -1001,7 +979,6 @@
     return `${p}:${g}`;
   }
 
-  // Tiếng bíp 3 lần, tạo bằng code nên không cần mạng
   function beep() {
     try {
       pAudio = pAudio || new (window.AudioContext || window.webkitAudioContext)();
@@ -1019,41 +996,36 @@
     } catch (e) {}
   }
 
-  // Cập nhật phần hiển thị thay đổi theo từng giây
   function vePomoGio() {
     const gio = pDinhDang(pConLai);
     document.getElementById("p-gio").textContent = gio;
-    document.getElementById("p-sum").textContent = gio + (pChay ? " ▶" : "");   // giờ hiện cả khi khung Pomodoro đang gập
+    document.getElementById("p-sum").textContent = gio + (pChay ? " ▶" : "");
     const tyLe = 1 - pConLai / pTong();
     document.getElementById("p-thanh").style.width = Math.min(100, Math.max(0, tyLe * 100)) + "%";
     document.title = pChay ? `${gio} · ${TEN_CHE_DO[pCheDo]}` : "Мои привычки";
     veManHinhPhu();
   }
 
-  // Vẽ các nút, trạng thái, bộ đếm
   function vePomo() {
     ["focus", "nghi", "dai"].forEach(loai => {
       document.getElementById("p-che-" + loai).className = "chip" + (pCheDo === loai ? " bat" : "");
     });
     document.getElementById("p-bat-dau").textContent = pChay ? "Tạm dừng" : "Bắt đầu";
-
     let tt;
     if (pChay) tt = pCheDo === "focus" ? "Đang tập trung..." : (pCheDo === "dai" ? "Đang nghỉ dài..." : "Đang nghỉ ngắn...");
     else if (pConLai < pTong()) tt = "Đã tạm dừng";
     else tt = "Sẵn sàng";
     document.getElementById("p-trang-thai").textContent = tt;
 
-    // Dòng chu kỳ: đã xong bao nhiêu phiên, còn mấy phiên nữa thì nghỉ dài
-    let dongChuKy;
-    if (pCheDo === "dai") dongChuKy = "Hoàn thành chu kỳ, thư giãn nào!";
-    else dongChuKy = `Chu kỳ: ${pChuKy}/${pomo.soPhien} phiên · nghỉ dài ${pomo.dai} phút sau phiên thứ ${pomo.soPhien}`;
+    let dongChuKy = pCheDo === "dai"
+      ? "Hoàn thành chu kỳ, thư giãn nào!"
+      : `Chu kỳ: ${pChuKy}/${pomo.soPhien} phiên · nghỉ dài ${pomo.dai} phút sau phiên thứ ${pomo.soPhien}`;
     document.getElementById("p-chu-ky").textContent = dongChuKy;
 
     const soPhien = pomo.dem[homNay()] || 0;
     document.getElementById("p-dem").textContent = `Hôm nay: ${soPhien} phiên tập trung hoàn thành`;
   }
 
-  // Vẽ các nút nhanh và ô nhập số phút
   function vePomoCaiDat() {
     const nhanh = { focus: [15, 20, 25, 50], nghi: [5, 10, 15], dai: [10, 15, 20, 30] };
     ["focus", "nghi", "dai"].forEach(loai => {
@@ -1073,11 +1045,10 @@
     document.getElementById("p-tudong").checked = pomo.tuDong;
   }
 
-  // Đổi thời gian tập trung, nghỉ ngắn hoặc nghỉ dài
   function datThoiGian(loai, phut) {
     pomo[loai] = phut;
     luuPomo();
-    if (pCheDo === loai && !pChay) pConLai = pTong();   // đang dừng thì cập nhật luôn
+    if (pCheDo === loai && !pChay) pConLai = pTong();
     vePomoCaiDat(); vePomo(); vePomoGio();
   }
 
@@ -1086,7 +1057,6 @@
       pConLai = pKetThuc - Date.now();
       pChay = false;
     } else {
-      // Trình duyệt chỉ cho phát âm thanh sau khi người dùng bấm nút
       try {
         pAudio = pAudio || new (window.AudioContext || window.webkitAudioContext)();
         if (pAudio.state === "suspended") pAudio.resume();
@@ -1098,32 +1068,24 @@
     vePomo(); vePomoGio();
   }
 
-  function datLai() {
-    pChay = false;
-    pConLai = pTong();
-    vePomo(); vePomoGio();
-  }
+  function datLai() { pChay = false; pConLai = pTong(); vePomo(); vePomoGio(); }
 
   function chuyenCheDo(kieu) {
     if (kieu === pCheDo) return;
     if (pChay && !confirm("Đồng hồ đang chạy. Chuyển chế độ sẽ đặt lại thời gian. Tiếp tục?")) return;
-    if (pCheDo === "dai") pChuKy = 0;      // rời khỏi nghỉ dài nghĩa là chu kỳ mới
+    if (pCheDo === "dai") pChuKy = 0;
     pCheDo = kieu;
     pChay = false;
     pConLai = pTong();
     vePomo(); vePomoGio();
   }
 
-  // Hết giờ một phiên: quyết định phiên tiếp theo
-  //   Tập trung -> (đủ số phiên ? Nghỉ dài : Nghỉ ngắn)
-  //   Nghỉ ngắn -> Tập trung
-  //   Nghỉ dài  -> Tập trung (chu kỳ mới, đếm lại từ 0)
   function hoanThanhPhien() {
     beep();
     if (pCheDo === "focus") {
       pomo.dem[homNay()] = (pomo.dem[homNay()] || 0) + 1;
       luuPomo();
-      congPhutChoThoiQuen(pomo.focus);     // cộng số phút của phiên vừa xong vào thói quen đã nối
+      congPhutChoThoiQuen(pomo.focus);
       veThongKe();
       pChuKy++;
       pCheDo = pChuKy >= pomo.soPhien ? "dai" : "nghi";
@@ -1132,20 +1094,14 @@
       pCheDo = "focus";
     }
     pConLai = pTong();
-    if (pomo.tuDong) {
-      pKetThuc = Date.now() + pConLai;
-      pChay = true;
-    } else {
-      pChay = false;
-    }
+    if (pomo.tuDong) { pKetThuc = Date.now() + pConLai; pChay = true; }
+    else pChay = false;
     vePomo(); vePomoGio();
   }
 
-  // Dùng mốc thời gian kết thúc nên không bị lệch kể cả khi tab chạy nền
   function khoiDongPomo() {
     document.getElementById("p-bat-dau").onclick = batDauTamDung;
     document.getElementById("p-dat-lai").onclick = datLai;
-    // Bỏ qua: tập trung -> nghỉ ngắn (không tính phiên); nghỉ -> tập trung
     document.getElementById("p-bo-qua").onclick = () => chuyenCheDo(pCheDo === "focus" ? "nghi" : "focus");
     document.getElementById("p-che-focus").onclick = () => chuyenCheDo("focus");
     document.getElementById("p-che-nghi").onclick = () => chuyenCheDo("nghi");
@@ -1155,19 +1111,16 @@
       const o = document.getElementById("p-nhap-" + loai);
       o.onchange = () => {
         let v = Math.round(Number(o.value));
-        if (!(v >= 1)) v = pomo[loai];     // nhập sai thì giữ giá trị cũ
-        v = Math.min(v, 180);
-        datThoiGian(loai, v);
+        if (!(v >= 1)) v = pomo[loai];
+        datThoiGian(loai, Math.min(v, 180));
       };
     });
 
-    // Số phiên tập trung trước khi nghỉ dài (1 đến 10)
     const oSoPhien = document.getElementById("p-nhap-sophien");
     oSoPhien.onchange = () => {
       let v = Math.round(Number(oSoPhien.value));
       if (!(v >= 1)) v = pomo.soPhien;
-      v = Math.min(v, 10);
-      pomo.soPhien = v;
+      pomo.soPhien = Math.min(v, 10);
       luuPomo();
       vePomoCaiDat(); vePomo();
     };
@@ -1186,16 +1139,16 @@
 
     vePomoCaiDat(); vePomo(); vePomoGio();
   }
-  // ===== 10B. POMODORO: TOÀN MÀN HÌNH VÀ THU NHỎ =====
-  let pToanManHinh = false;   // đang hiện toàn màn hình?
-  let pThuNho = false;        // đang thu nhỏ ở góc?
 
-  // Cập nhật chữ ở chế độ toàn màn hình và khung nhỏ (được gọi mỗi khi đồng hồ đổi)
+  // ===== 10B. POMODORO: TOÀN MÀN HÌNH VÀ THU NHỎ =====
+  let pToanManHinh = false;
+  let pThuNho = false;
+  const pmMini = document.getElementById("pomo-mini");
+  let pipWin = null;
+
   function veManHinhPhu() {
     const gio = pDinhDang(pConLai);
     const che = TEN_CHE_DO[pCheDo];
-
-    // Toàn màn hình
     document.getElementById("pt-gio").textContent = gio;
     document.getElementById("pt-che-do").textContent = che;
     document.getElementById("pt-bat-dau").textContent = pChay ? "Tạm dừng" : "Bắt đầu";
@@ -1203,7 +1156,6 @@
       Math.min(100, Math.max(0, (1 - pConLai / pTong()) * 100)) + "%";
     document.getElementById("pt-chu-ky").textContent = `Chu kỳ: ${pChuKy}/${pomo.soPhien} phiên`;
 
-    // Khung nhỏ ở góc
     pmMini.querySelector("#pm-gio").textContent = gio;
     pmMini.querySelector("#pm-che-do").textContent = che;
     pmMini.querySelector("#pm-bat-dau").textContent = pChay ? "⏸" : "▶";
@@ -1213,30 +1165,22 @@
     pToanManHinh = true;
     document.getElementById("pomo-toan").hidden = false;
     veManHinhPhu();
-    // Thử bật toàn màn hình thật của trình duyệt (không được thì vẫn dùng lớp phủ)
-    try {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-    } catch (e) {}
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
   }
-
   function dongToanManHinh() {
     pToanManHinh = false;
     document.getElementById("pomo-toan").hidden = true;
-    try {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    } catch (e) {}
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
   }
-
   function thuNho() {
     pThuNho = true;
-    document.querySelector(".pomo").hidden = true;    // ẩn khung Pomodoro lớn
-    pmMini.hidden = false;                            // hiện khung nhỏ
+    document.querySelector(".pomo").hidden = true;
+    pmMini.hidden = false;
     veManHinhPhu();
   }
-
   function phongTo() {
     pThuNho = false;
-    if (pipWin) pipWin.close();                       // đang ở cửa sổ nổi thì đóng nó lại
+    if (pipWin) pipWin.close();
     document.querySelector(".pomo").hidden = false;
     pmMini.hidden = true;
   }
@@ -1249,18 +1193,10 @@
   document.getElementById("pm-bat-dau").onclick = batDauTamDung;
   document.getElementById("pm-mo-rong").onclick = phongTo;
 
-  // Bấm Esc để thoát toàn màn hình (cả khi thoát bằng phím của trình duyệt)
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && pToanManHinh) dongToanManHinh();
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && pToanManHinh) dongToanManHinh();
-  });
-  // ===== 10C. POMODORO: CỬA SỔ NỔI (hiện trên mọi tab) =====
-  const pmMini = document.getElementById("pomo-mini");   // khung nhỏ, giữ tham chiếu vì nó sẽ đổi chỗ
-  let pipWin = null;                                     // cửa sổ nổi (null = chưa mở)
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && pToanManHinh) dongToanManHinh(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && pToanManHinh) dongToanManHinh(); });
 
-  // Cùng logic với vòng lặp chính; chạy thêm trong cửa sổ nổi để không bị trình duyệt làm chậm
+  // ===== 10C. POMODORO: CỬA SỔ NỔI =====
   function pNhip() {
     if (!pChay) return;
     pConLai = pKetThuc - Date.now();
@@ -1269,41 +1205,28 @@
   }
 
   async function chuyenCuaSoNoi() {
-    if (pipWin) { pipWin.close(); return; }              // đang mở thì đóng lại
-
+    if (pipWin) { pipWin.close(); return; }
     if (!("documentPictureInPicture" in window)) {
       alert("Trình duyệt này chưa hỗ trợ cửa sổ nổi. Hãy dùng Chrome hoặc Edge bản mới.");
       return;
     }
     try {
       pipWin = await documentPictureInPicture.requestWindow({ width: 300, height: 110 });
-    } catch (e) {
-      pipWin = null;
-      return;
-    }
+    } catch (e) { pipWin = null; return; }
 
-    // Chép giao diện (CSS) sang cửa sổ nổi
     document.querySelectorAll("style").forEach(s => pipWin.document.head.appendChild(s.cloneNode(true)));
     pipWin.document.body.style.cssText = "margin:0; padding:0;";
-
-    // Chuyển khung nhỏ sang cửa sổ nổi
     pmMini.hidden = false;
     pipWin.document.body.append(pmMini);
     pipWin.setInterval(pNhip, 250);
     veManHinhPhu();
-
-    // Khi đóng cửa sổ nổi thì đưa khung nhỏ về góc trang
-    pipWin.addEventListener("pagehide", () => {
-      document.body.append(pmMini);
-      pipWin = null;
-    });
+    pipWin.addEventListener("pagehide", () => { document.body.append(pmMini); pipWin = null; });
   }
 
   document.getElementById("p-noi").onclick = chuyenCuaSoNoi;
   document.getElementById("pm-noi").onclick = chuyenCuaSoNoi;
-  // ===== 10D. POMODORO NỐI VỚI THÓI QUEN THEO THỜI GIAN =====
 
-  // Tìm thói quen đang được nối (tìm trong mọi kế hoạch). Không có thì trả về null
+  // ===== 10D. POMODORO NỐI VỚI THÓI QUEN =====
   function timThoiQuenNoi() {
     for (const k of keHoach) {
       const t = k.thoiQuen.find(x => String(x.id) === String(pomo.noi) && x.loai === "thoigian");
@@ -1312,7 +1235,6 @@
     return null;
   }
 
-  // Vẽ lại danh sách thói quen theo thời gian trong ô chọn
   function vePomoNoi() {
     const o = document.getElementById("p-noi-thoi-quen");
     o.innerHTML = '<option value="">Không nối</option>';
@@ -1320,66 +1242,55 @@
       if (t.loai !== "thoigian") return;
       const opt = document.createElement("option");
       opt.value = String(t.id);
-      opt.textContent = `${t.ten} (${k.ten})`;       // textContent để an toàn
+      opt.textContent = `${t.ten} (${k.ten})`;
       o.appendChild(opt);
     }));
-
-    // Chọn lại thói quen đã nối; nếu nó đã bị xóa thì bỏ nối
     const dangNoi = String(pomo.noi || "");
     o.value = dangNoi;
     if (o.value !== dangNoi) { pomo.noi = ""; luuPomo(); o.value = ""; }
-
     const tq = timThoiQuenNoi();
     document.getElementById("p-noi-tien-do").textContent = tq
       ? `Hôm nay: ${(tq.tienDo && tq.tienDo[homNay()]) || 0}/${tq.mucTieu} phút`
       : "";
   }
 
-  // Cộng phút vào thói quen đã nối, tính cho NGÀY HÔM NAY
   function congPhutChoThoiQuen(phut) {
     const tq = timThoiQuenNoi();
-    if (!tq) return;                                  // chưa nối thì không làm gì
+    if (!tq) return;
     if (!tq.tienDo) tq.tienDo = {};
     const h = homNay();
     tq.tienDo[h] = (tq.tienDo[h] || 0) + phut;
-    dongBoNgay(tq, h);                                // đủ mục tiêu thì tính là xong ngày
-    luu();
-    ve();
+    dongBoNgay(tq, h);
+    luu(); ve();
   }
 
   document.getElementById("p-noi-thoi-quen").onchange = e => {
     pomo.noi = e.target.value;
-    luuPomo();
-    vePomoNoi();
+    luuPomo(); vePomoNoi();
   };
-  // ===== 10E. THỐNG KÊ THEO TUẦN =====
-  let tuanDau = null;   // ngày Thứ 2 của tuần đang xem (null = tuần này)
 
-  // Ngày Thứ 2 của tuần chứa ngày s
+  // ===== 10E. THỐNG KÊ THEO TUẦN =====
+  let tuanDau = null;
   const thuHai = s => congNgay(s, -chiSoThu(s));
 
-  // Tính số liệu của kế hoạch k trong tuần bắt đầu từ ngày "dau" (một ngày Thứ 2)
   function thongKeTuan(k, dau) {
     const h = homNay();
     const khungKH = k.batDau && k.ketThuc;
     let canLam = 0, xong = 0, hoanHao = 0;
 
     const dsTQ = k.thoiQuen.map(tq => {
-      const ngayTao = chuoiNgay(new Date(tq.id));        // id của thói quen chính là thời điểm tạo
+      const ngayTao = chuoiNgay(new Date(tq.id));
       let coLichTuan = 0, xongTuan = 0, tong = 0;
-      const o = [];                                      // trạng thái 7 ngày: co / bo / nghi / tuonglai
-
+      const o = [];
       for (let i = 0; i < 7; i++) {
         const s = congNgay(dau, i);
         const lam = tq.ngay.includes(s);
         const trongKH = !khungKH || (s >= k.batDau && s <= k.ketThuc);
-        // Ngày được tính khi: nằm trong kế hoạch, có lịch, và thói quen đã tồn tại (hoặc đã đánh dấu bù)
         const lich = trongKH && coLich(tq, s) && (s >= ngayTao || lam);
-
         if (lich) {
           coLichTuan++;
           if (lam) xongTuan++;
-          if (s <= h) { canLam++; if (lam) xong++; }     // chỉ tính đến hôm nay
+          if (s <= h) { canLam++; if (lam) xong++; }
         }
         tong += (tq.tienDo && tq.tienDo[s]) || 0;
         o.push(!lich ? "nghi" : (s > h ? "tuonglai" : (lam ? "co" : "bo")));
@@ -1387,12 +1298,10 @@
       return { tq, coLichTuan, xongTuan, tong, o };
     });
 
-    // Ngày làm đủ: có ít nhất 1 thói quen cần làm và làm đủ tất cả
     for (let i = 0; i < 7; i++) {
       const trangThai = dsTQ.map(d => d.o[i]).filter(t => t === "co" || t === "bo");
       if (trangThai.length > 0 && trangThai.every(t => t === "co")) hoanHao++;
     }
-
     return { dsTQ, canLam, xong, hoanHao, phanTram: canLam ? Math.round(xong / canLam * 100) : null };
   }
 
@@ -1401,11 +1310,9 @@
     if (!tuanDau) tuanDau = thuHai(homNay());
     const cuoi = congNgay(tuanDau, 6);
     const laTuanNay = tuanDau === thuHai(homNay());
-
     const tk = thongKeTuan(k, tuanDau);
     const tkTruoc = thongKeTuan(k, congNgay(tuanDau, -7));
 
-    // Số phiên Pomodoro trong tuần (tính chung cho cả app)
     let phien = 0;
     for (let i = 0; i < 7; i++) phien += pomo.dem[congNgay(tuanDau, i)] || 0;
 
@@ -1429,11 +1336,8 @@
       </div>
       ${delta}`;
 
-    // Danh sách từng thói quen
     const ds = document.createElement("div");
-    if (tk.dsTQ.length === 0) {
-      ds.innerHTML = '<div class="chuoi">Kế hoạch này chưa có thói quen nào.</div>';
-    }
+    if (tk.dsTQ.length === 0) ds.innerHTML = '<div class="chuoi">Kế hoạch này chưa có thói quen nào.</div>';
     tk.dsTQ.forEach(d => {
       let chu = `${d.xongTuan}/${d.coLichTuan} ngày`;
       if (d.tq.loai === "thoigian") chu += ` · ${d.tong}/${d.tq.mucTieu * d.coLichTuan} phút`;
@@ -1446,10 +1350,8 @@
 
       const dong = document.createElement("div");
       dong.className = "tk-dong";
-      dong.innerHTML = `
-        <div class="tk-tren"><span class="ten"></span><span class="chuoi">${chu}</span></div>
-        <div class="tk-hang">${oHtml}</div>`;
-      dong.querySelector(".ten").textContent = d.tq.ten;   // textContent để an toàn
+      dong.innerHTML = `<div class="tk-tren"><span class="ten"></span><span class="chuoi">${chu}</span></div><div class="tk-hang">${oHtml}</div>`;
+      dong.querySelector(".ten").textContent = d.tq.ten;
       ds.appendChild(dong);
     });
     khung.appendChild(ds);
@@ -1458,37 +1360,25 @@
     khung.querySelector("#tuan-sau").onclick = () => { tuanDau = congNgay(tuanDau, 7); veThongKe(); };
     veThongKeThang();
   }
-  // ===== 10F. XUẤT / NHẬP DỮ LIỆU =====
 
-  // Chuỗi có đúng dạng ngày "YYYY-MM-DD" không?
+  // ===== 10F. XUẤT / NHẬP DỮ LIỆU =====
   const laNgay = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-  // XUẤT: gói toàn bộ dữ liệu thành một file .json và tải về
   function xuatDuLieu() {
     const goi = {
-      app: "theo-doi-thoi-quen",
-      phienBan: 1,
-      xuatLuc: new Date().toISOString(),
-      keHoach: keHoach,
-      keHoachDangChon: idDangChon,
-      pomo: pomo
+      app: "theo-doi-thoi-quen", phienBan: 1, xuatLuc: new Date().toISOString(),
+      keHoach: keHoach, keHoachDangChon: idDangChon, pomo: pomo
     };
     const blob = new Blob([JSON.stringify(goi, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `thoi-quen-${homNay()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = `thoi-quen-${homNay()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // Kiểm tra và làm sạch dữ liệu đọc từ file: giữ đúng kiểu, bỏ phần lạ.
-  // Trả về null nếu file không phải của app này.
   function lamSachDuLieu(d) {
     if (!d || !Array.isArray(d.keHoach) || d.keHoach.length === 0) return null;
-
     const keHoachMoi = d.keHoach.map((k, i) => ({
       id: Number(k.id) || Date.now() + i,
       ten: String(k.ten || "Kế hoạch").slice(0, 40),
@@ -1496,16 +1386,13 @@
       ketThuc: laNgay(k.ketThuc) ? k.ketThuc : "",
       thoiQuen: (Array.isArray(k.thoiQuen) ? k.thoiQuen : []).map((t, j) => {
         const loai = ["tick", "thoigian", "solan"].includes(t.loai) ? t.loai : "tick";
-
         const tienDo = {};
         if (t.tienDo && typeof t.tienDo === "object") {
           Object.keys(t.tienDo).forEach(n => {
             if (laNgay(n) && Number(t.tienDo[n]) >= 0) tienDo[n] = Number(t.tienDo[n]);
           });
         }
-        const thu = (Array.isArray(t.thu) ? t.thu : TAT_CA)
-          .filter(x => Number.isInteger(x) && x >= 0 && x <= 6);
-
+        const thu = (Array.isArray(t.thu) ? t.thu : TAT_CA).filter(x => Number.isInteger(x) && x >= 0 && x <= 6);
         return {
           id: Number(t.id) || Date.now() + 1000 + j,
           ten: String(t.ten || "Thói quen").slice(0, 80),
@@ -1521,10 +1408,8 @@
     const p = d.pomo || {};
     const phutHopLe = (v, macDinh, toiDa) => Math.min(toiDa, Math.max(1, Math.round(Number(v)) || macDinh));
     const pomoMoi = {
-      focus: phutHopLe(p.focus, 25, 180),
-      nghi: phutHopLe(p.nghi, 5, 180),
-      dai: phutHopLe(p.dai, 15, 180),
-      soPhien: phutHopLe(p.soPhien, 3, 10),
+      focus: phutHopLe(p.focus, 25, 180), nghi: phutHopLe(p.nghi, 5, 180),
+      dai: phutHopLe(p.dai, 15, 180), soPhien: phutHopLe(p.soPhien, 3, 10),
       tuDong: !!p.tuDong,
       noi: p.noi && /^\d+$/.test(String(p.noi)) ? String(p.noi) : "",
       dem: {}
@@ -1534,35 +1419,22 @@
         if (laNgay(n) && Number(p.dem[n]) >= 0) pomoMoi.dem[n] = Math.round(Number(p.dem[n]));
       });
     }
-
     return { keHoach: keHoachMoi, dangChon: Number(d.keHoachDangChon), pomo: pomoMoi };
   }
 
-  // NHẬP: đọc file, hỏi xác nhận, ghi đè dữ liệu rồi tải lại trang
   function nhapDuLieu(file) {
     if (!file) return;
     const docFile = new FileReader();
     docFile.onload = () => {
       let du = null;
       try { du = lamSachDuLieu(JSON.parse(docFile.result)); } catch (e) { du = null; }
-      if (!du) {
-        alert("File không hợp lệ. Hãy chọn file .json đã xuất từ app này.");
-        return;
-      }
-
+      if (!du) { alert("File không hợp lệ. Hãy chọn file .json đã xuất từ app này."); return; }
       const soTQ = du.keHoach.reduce((n, k) => n + k.thoiQuen.length, 0);
-      const ok = confirm(
-        `Nhập ${du.keHoach.length} kế hoạch và ${soTQ} thói quen từ file?\n\n` +
-        `Dữ liệu hiện tại trên trình duyệt này sẽ bị THAY THẾ.`
-      );
-      if (!ok) return;
-
-      // Giữ lại một bản của dữ liệu hiện tại phòng khi nhập nhầm
-      localStorage.setItem("saoLuuTruocKhiNhap", JSON.stringify({ keHoach: keHoach, pomo: pomo }));
-
-      localStorage.setItem("keHoachV2", JSON.stringify(du.keHoach));
-      localStorage.setItem("keHoachDangChon", String(du.dangChon));
-      localStorage.setItem(POMO_KEY, JSON.stringify(du.pomo));
+      if (!confirm(`Nhập ${du.keHoach.length} kế hoạch và ${soTQ} thói quen từ file?\n\nDữ liệu hiện tại trên trình duyệt này sẽ bị THAY THẾ.`)) return;
+      luuAnToan("saoLuuTruocKhiNhap", JSON.stringify({ keHoach: keHoach, pomo: pomo }));
+      luuAnToan("keHoachV2", JSON.stringify(du.keHoach));
+      luuAnToan("keHoachDangChon", String(du.dangChon));
+      luuAnToan(POMO_KEY, JSON.stringify(du.pomo));
       location.reload();
     };
     docFile.readAsText(file);
@@ -1570,20 +1442,12 @@
 
   document.getElementById("xuat-du-lieu").onclick = xuatDuLieu;
   document.getElementById("nhap-du-lieu").onclick = () => document.getElementById("chon-file").click();
-  document.getElementById("chon-file").onchange = e => {
-    nhapDuLieu(e.target.files[0]);
-    e.target.value = "";          // cho phép chọn lại đúng file đó lần sau
-  };
+  document.getElementById("chon-file").onchange = e => { nhapDuLieu(e.target.files[0]); e.target.value = ""; };
+
   // ===== 10G. THỐNG KÊ THEO THÁNG =====
-  let thangTK = null;   // ngày mùng 1 của tháng đang xem (null = tháng này)
+  let thangTK = null;
+  function dinhDangPhut(p) { return p >= 60 ? `${Math.floor(p / 60)} giờ ${p % 60} phút` : `${p} phút`; }
 
-  // 125 -> "2 giờ 5 phút", 40 -> "40 phút"
-  function dinhDangPhut(p) {
-    return p >= 60 ? `${Math.floor(p / 60)} giờ ${p % 60} phút` : `${p} phút`;
-  }
-
-  // Trạng thái của thói quen tq trong ngày s:
-  //   "co" = đã làm, "bo" = bỏ lỡ, "nghi" = không tính, "tuonglai" = chưa tới
   function trangThaiNgay(k, tq, s) {
     const lam = tq.ngay.includes(s);
     const trongKH = !(k.batDau && k.ketThuc) || (s >= k.batDau && s <= k.ketThuc);
@@ -1593,41 +1457,31 @@
     return lam ? "co" : "bo";
   }
 
-  // Tính số liệu của kế hoạch k trong tháng m (0 đến 11) của năm y
   function thongKeThang(k, y, m) {
     const soNgay = new Date(y, m + 1, 0).getDate();
-    const lech = (new Date(y, m, 1).getDay() + 6) % 7;        // ngày 1 rơi vào thứ mấy (0 = Thứ 2)
+    const lech = (new Date(y, m, 1).getDay() + 6) % 7;
     const soTuan = Math.ceil((lech + soNgay) / 7);
     const tuan = Array.from({ length: soTuan }, () => ({ can: 0, xong: 0 }));
     let canLam = 0, xong = 0, hoanHao = 0;
-
     const dsTQ = k.thoiQuen.map(tq => ({ tq, canLam: 0, xong: 0, tong: 0, chuoi: 0, chuoiDai: 0 }));
 
     for (let d = 1; d <= soNgay; d++) {
       const s = ghepNgay(y, m, d);
-      const w = Math.floor((lech + d - 1) / 7);               // ngày này thuộc tuần thứ mấy của tháng
+      const w = Math.floor((lech + d - 1) / 7);
       let canNgay = 0, xongNgay = 0;
-
       dsTQ.forEach(x => {
         const tt = trangThaiNgay(k, x.tq, s);
         x.tong += (x.tq.tienDo && x.tq.tienDo[s]) || 0;
         if (tt === "co" || tt === "bo") {
           x.canLam++; canNgay++;
-          if (tt === "co") {
-            x.xong++; xongNgay++;
-            x.chuoi++;
-            x.chuoiDai = Math.max(x.chuoiDai, x.chuoi);
-          } else {
-            x.chuoi = 0;                                      // ngày có lịch mà bỏ: chuỗi đứt
-          }
+          if (tt === "co") { x.xong++; xongNgay++; x.chuoi++; x.chuoiDai = Math.max(x.chuoiDai, x.chuoi); }
+          else x.chuoi = 0;
         }
       });
-
       canLam += canNgay; xong += xongNgay;
       tuan[w].can += canNgay; tuan[w].xong += xongNgay;
       if (canNgay > 0 && xongNgay === canNgay) hoanHao++;
     }
-
     return { dsTQ, tuan, canLam, xong, hoanHao, phanTram: canLam ? Math.round(xong / canLam * 100) : null };
   }
 
@@ -1643,7 +1497,6 @@
     const tk = thongKeThang(k, y, m);
     const tkTruoc = thongKeThang(k, thangTruoc.getFullYear(), thangTruoc.getMonth());
 
-    // Số phiên Pomodoro trong tháng (tính chung cho cả app)
     let phien = 0;
     const soNgay = new Date(y, m + 1, 0).getDate();
     for (let d = 1; d <= soNgay; d++) phien += pomo.dem[ghepNgay(y, m, d)] || 0;
@@ -1654,16 +1507,10 @@
       delta = `<div class="chuoi tk-delta">${chenh > 0 ? "+" : ""}${chenh}% so với tháng trước</div>`;
     }
 
-    // Biểu đồ cột: % hoàn thành của từng tuần trong tháng
     let cot = "";
     tk.tuan.forEach((t, i) => {
       const pt = t.can ? Math.round(t.xong / t.can * 100) : 0;
-      cot += `
-        <div class="tk-cot">
-          <div class="tk-cot-so">${t.can ? pt + "%" : "–"}</div>
-          <div class="tk-cot-thanh"><div style="height:${pt}%"></div></div>
-          <div class="chuoi">Tuần ${i + 1}</div>
-        </div>`;
+      cot += `<div class="tk-cot"><div class="tk-cot-so">${t.can ? pt + "%" : "–"}</div><div class="tk-cot-thanh"><div style="height:${pt}%"></div></div><div class="chuoi">Tuần ${i + 1}</div></div>`;
     });
 
     const khung = document.getElementById("thong-ke-thang");
@@ -1681,66 +1528,48 @@
       ${delta}
       ${tk.canLam ? `<div class="chuoi">Hoàn thành theo tuần (Tuần 1 là tuần có ngày mùng 1)</div><div class="tk-cot-hang">${cot}</div>` : ""}`;
 
-    // Danh sách từng thói quen
     const ds = document.createElement("div");
-    if (tk.dsTQ.length === 0) {
-      ds.innerHTML = '<div class="chuoi">Kế hoạch này chưa có thói quen nào.</div>';
-    } else if (!tk.canLam) {
-      ds.innerHTML = '<div class="chuoi">Tháng này chưa có ngày nào cần làm trong kế hoạch.</div>';
-    } else {
+    if (tk.dsTQ.length === 0) ds.innerHTML = '<div class="chuoi">Kế hoạch này chưa có thói quen nào.</div>';
+    else if (!tk.canLam) ds.innerHTML = '<div class="chuoi">Tháng này chưa có ngày nào cần làm trong kế hoạch.</div>';
+    else {
       tk.dsTQ.forEach(x => {
         const pt = x.canLam ? Math.round(x.xong / x.canLam * 100) : 0;
         const chiTiet = [];
         if (x.tq.loai === "thoigian") chiTiet.push(`Tổng ${dinhDangPhut(x.tong)}`);
         if (x.tq.loai === "solan") chiTiet.push(`Tổng ${x.tong} lần`);
         if (x.chuoiDai > 0) chiTiet.push(`Chuỗi dài nhất ${x.chuoiDai} lần`);
-
         const dong = document.createElement("div");
         dong.className = "tk-dong";
         dong.innerHTML = `
           <div class="tk-tren"><span class="ten"></span><span class="chuoi">${x.xong}/${x.canLam} ngày · ${pt}%</span></div>
           <div class="tk-thanh"><div style="width:${pt}%"></div></div>
           ${chiTiet.length ? `<div class="chuoi">${chiTiet.join(" · ")}</div>` : ""}`;
-        dong.querySelector(".ten").textContent = x.tq.ten;     // textContent để an toàn
+        dong.querySelector(".ten").textContent = x.tq.ten;
         ds.appendChild(dong);
       });
     }
     khung.appendChild(ds);
-
     khung.querySelector("#thang-tk-truoc").onclick = () => { thangTK = new Date(y, m - 1, 1); veThongKeThang(); };
     khung.querySelector("#thang-tk-sau").onclick = () => { thangTK = new Date(y, m + 1, 1); veThongKeThang(); };
   }
-  // ===== 10H. ĐỒNG BỘ BẰNG TÀI KHOẢN GOOGLE (Firebase) =====
 
-  // DÁN cấu hình Firebase của bạn vào đây (lấy ở bước A2). Thay cả khối { ... } này.
+  // ===== 10H. ĐỒNG BỘ BẰNG TÀI KHOẢN GOOGLE (Firebase) =====
   const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCaB2aWazNU8Wqzi6cxUvVrpAn327nFW2Q",
-  authDomain: "habit-app-0409nmt.firebaseapp.com",
-  projectId: "habit-app-0409nmt",
-  storageBucket: "habit-app-0409nmt.firebasestorage.app",
-  messagingSenderId: "288401488015",
-  appId: "1:288401488015:web:626d814942d677db8458fa"
-};
+    apiKey: "AIzaSyCaB2aWazNU8Wqzi6cxUvVrpAn327nFW2Q",
+    authDomain: "habit-app-0409nmt.firebaseapp.com",
+    projectId: "habit-app-0409nmt",
+    storageBucket: "habit-app-0409nmt.firebasestorage.app",
+    messagingSenderId: "288401488015",
+    appId: "1:288401488015:web:626d814942d677db8458fa"
+  };
 
   const FB_GOC = "https://www.gstatic.com/firebasejs/12.15.0/";
+  let fb = null, fbUser = null, fbDoc = null, fbHuyNghe = null, fbHen = null;
+  let fbJsonCuoi = "", fbSanSang = false, fbDangNhan = false, fbDangTai = false;
 
-  let fb = null;              // các hàm Firebase (có sau khi tải xong)
-  let fbUser = null;          // người dùng đang đăng nhập
-  let fbDoc = null;           // tài liệu của người dùng trên cloud
-  let fbHuyNghe = null;       // hàm dừng lắng nghe thay đổi
-  let fbHen = null;           // bộ hẹn giờ gửi dữ liệu
-  let fbJsonCuoi = "";        // bản dữ liệu cuối cùng đã gửi hoặc nhận
-  let fbSanSang = false;      // true khi đã cấu hình Firebase
-  let fbDangNhan = false;     // true trong lúc đang áp dụng dữ liệu từ cloud
-
-  // Dữ liệu cần đồng bộ, dạng chuỗi chữ
   const fbGoi = () => JSON.stringify({ keHoach: keHoach, pomo: pomo });
+  function fbTrangThai(chu) { document.getElementById("dong-bo-trang-thai").textContent = chu; }
 
-  function fbTrangThai(chu) {
-    document.getElementById("dong-bo-trang-thai").textContent = chu;
-  }
-
-  // Hiện/ẩn nút đăng nhập, đăng xuất và tên tài khoản
   function veDongBo() {
     document.getElementById("dong-bo-dang-nhap").hidden = !!fbUser;
     document.getElementById("dong-bo-dang-xuat").hidden = !fbUser;
@@ -1748,16 +1577,14 @@
       fbUser ? "Tài khoản: " + (fbUser.email || fbUser.displayName || "") : "Chưa đăng nhập";
   }
 
-  // Được gọi mỗi khi dữ liệu được lưu trên máy này
   function sauKhiLuu() {
     if (!fbSanSang || fbDangNhan) return;
-    localStorage.setItem("chuaDongBo", "1");      // đánh dấu: có thay đổi chưa gửi lên cloud
-    dayLenCloud();
+    luuAnToan("chuaDongBo", "1");
+    if (navigator.onLine) dayLenCloud();
   }
 
-  // Gửi dữ liệu lên cloud (gộp các thay đổi liên tiếp trong 1 giây thành một lần gửi)
   function dayLenCloud() {
-    if (!fb || !fbUser || !fbDoc) return;
+    if (!fb || !fbUser || !fbDoc || !navigator.onLine) return;
     clearTimeout(fbHen);
     fbHen = setTimeout(async () => {
       const json = fbGoi();
@@ -1770,50 +1597,46 @@
         fbTrangThai("Đã đồng bộ lúc " + new Date().toLocaleTimeString("ru-RU"));
       } catch (e) {
         console.error(e);
-        fbTrangThai("Lỗi đồng bộ, sẽ thử lại ở lần thay đổi sau");
+        fbTrangThai("Lỗi đồng bộ, sẽ tự thử lại khi có mạng");
       }
     }, 1000);
   }
 
-  // Áp dụng dữ liệu nhận từ cloud vào app (dữ liệu được kiểm tra bằng lamSachDuLieu)
   function apDungTuCloud(json) {
     let du = null;
     try { du = lamSachDuLieu(JSON.parse(json)); } catch (e) { du = null; }
     if (!du) return false;
-
-    fbDangNhan = true;                                   // để không gửi ngược lại lên cloud
+    fbDangNhan = true;
     keHoach = du.keHoach;
     pomo = du.pomo;
     if (!keHoach.some(k => k.id === idDangChon)) idDangChon = keHoach[0].id;
-    localStorage.setItem("keHoachV2", JSON.stringify(keHoach));
-    localStorage.setItem("keHoachDangChon", String(idDangChon));
-    localStorage.setItem(POMO_KEY, JSON.stringify(pomo));
+    luuAnToan("keHoachV2", JSON.stringify(keHoach));
+    luuAnToan("keHoachDangChon", String(idDangChon));
+    luuAnToan(POMO_KEY, JSON.stringify(pomo));
     if (!pChay) pConLai = pTong();
     ve(); vePomoCaiDat(); vePomo(); vePomoGio();
     fbDangNhan = false;
     return true;
   }
 
-  // Lắng nghe thay đổi từ thiết bị khác
   function fbNghe() {
     if (fbHuyNghe) fbHuyNghe();
     fbHuyNghe = fb.onSnapshot(fbDoc, snap => {
       if (!snap.exists() || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
       const json = snap.data().json;
       if (typeof json !== "string" || json === fbJsonCuoi) return;
-      if (json === fbGoi()) { fbJsonCuoi = json; return; }                // giống bản trên máy
-      if (localStorage.getItem("chuaDongBo") === "1") return;             // máy này còn thay đổi chưa gửi: giữ bản trên máy
+      if (json === fbGoi()) { fbJsonCuoi = json; return; }
+      if (localStorage.getItem("chuaDongBo") === "1") return;
       if (apDungTuCloud(json)) {
         fbJsonCuoi = json;
         fbTrangThai("Đã nhận dữ liệu mới lúc " + new Date().toLocaleTimeString("ru-RU"));
       }
     }, err => {
       console.error(err);
-      fbTrangThai("Mất kết nối đồng bộ");
+      fbTrangThai("Đang ngoại tuyến — sẽ tự nối lại khi có mạng");
     });
   }
 
-  // Chạy ngay sau khi đăng nhập thành công
   async function fbBatDauDongBo(user) {
     fbUser = user;
     fbDoc = fb.doc(fb.db, "users", user.uid);
@@ -1822,16 +1645,12 @@
 
     try {
       const snap = await fb.getDoc(fbDoc);
-
       if (!snap.exists()) {
-        // Cloud chưa có gì: gửi dữ liệu của máy này lên
         fbJsonCuoi = fbGoi();
         await fb.setDoc(fbDoc, { json: fbJsonCuoi, capNhat: Date.now() });
         localStorage.removeItem("chuaDongBo");
-
       } else if (!daLienKet) {
-        // Lần đầu nối máy này với tài khoản: bạn chọn bản nào được giữ
-        localStorage.setItem("saoLuuTruocKhiDongBo", fbGoi());            // giữ một bản của máy này phòng khi cần
+        luuAnToan("saoLuuTruocKhiDongBo", fbGoi());
         const dungCloud = confirm(
           "Tài khoản Google này đã có dữ liệu trên đám mây.\n\n" +
           "OK = dùng dữ liệu trên đám mây (dữ liệu trên máy này sẽ bị THAY THẾ)\n" +
@@ -1841,51 +1660,38 @@
           if (apDungTuCloud(snap.data().json)) fbJsonCuoi = snap.data().json;
         } else {
           if (!confirm("Chắc chắn ghi đè dữ liệu trên đám mây bằng dữ liệu của máy này?")) {
-            await dangXuat();
-            return;
+            await dangXuat(); return;
           }
           fbJsonCuoi = fbGoi();
           await fb.setDoc(fbDoc, { json: fbJsonCuoi, capNhat: Date.now() });
         }
         localStorage.removeItem("chuaDongBo");
-
       } else if (chuaGui) {
-        // Máy này có thay đổi chưa kịp gửi: gửi lên
         fbJsonCuoi = "";
         dayLenCloud();
       }
-
-      localStorage.setItem("dongBoUid", user.uid);
+      luuAnToan("dongBoUid", user.uid);
       fbTrangThai("Đã kết nối đồng bộ");
       fbNghe();
     } catch (e) {
       console.error(e);
-      fbTrangThai("Chưa kết nối được. Kiểm tra mạng và cài đặt Firebase (xem F12 → Console).");
+      fbTrangThai("Chưa kết nối được (có thể đang offline). App vẫn dùng bình thường.");
     }
   }
 
-  // Phải gọi signInWithPopup ngay trong lúc bấm nút, nếu không trình duyệt sẽ chặn cửa sổ đăng nhập
   async function dangNhapGoogle() {
-    if (!fb) {
-      alert("Chưa tải được dịch vụ đồng bộ. Hãy kiểm tra mạng rồi tải lại trang.");
-      return;
-    }
-    try {
-      await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider());
-    } catch (e) {
-      console.error(e);
-      alert("Đăng nhập chưa thành công: " + (e.code || e.message));
-    }
+    if (!fb) { alert("Chưa tải được dịch vụ đồng bộ (đang offline). Hãy kết nối mạng rồi thử lại."); return; }
+    try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
+    catch (e) { console.error(e); alert("Đăng nhập chưa thành công: " + (e.code || e.message)); }
   }
 
   async function dangXuat() {
     if (!fb) return;
     if (fbHuyNghe) { fbHuyNghe(); fbHuyNghe = null; }
     localStorage.removeItem("dongBoUid");
-    await fb.signOut(fb.auth);          // dữ liệu trên máy vẫn được giữ nguyên
+    await fb.signOut(fb.auth);
   }
 
-  // Tải Firebase và theo dõi trạng thái đăng nhập
   async function khoiDongDongBo() {
     document.getElementById("dong-bo-dang-nhap").onclick = dangNhapGoogle;
     document.getElementById("dong-bo-dang-xuat").onclick = dangXuat;
@@ -1895,8 +1701,14 @@
       return;
     }
     fbSanSang = true;
-    document.getElementById("dong-bo-tai-khoan").textContent = "Đang tải dịch vụ đồng bộ...";
+    if (fb || fbDangTai) return;
+    if (!navigator.onLine) {
+      document.getElementById("dong-bo-tai-khoan").textContent = "Đang ngoại tuyến — dữ liệu lưu trên máy.";
+      return;
+    }
 
+    fbDangTai = true;
+    document.getElementById("dong-bo-tai-khoan").textContent = "Đang tải dịch vụ đồng bộ...";
     try {
       const [appM, authM, fsM] = await Promise.all([
         import(FB_GOC + "firebase-app.js"),
@@ -1918,22 +1730,35 @@
     } catch (e) {
       console.error(e);
       document.getElementById("dong-bo-tai-khoan").textContent =
-        "Chưa tải được dịch vụ đồng bộ (có thể đang offline). App vẫn dùng bình thường.";
+        "Chưa tải được dịch vụ đồng bộ (đang offline). App vẫn dùng bình thường.";
+      fbDangTai = false;
       return;
     }
 
+    fbDangTai = false;
     fb.onAuthStateChanged(fb.auth, async user => {
       if (!user) {
         fbUser = null; fbDoc = null;
         if (fbHuyNghe) { fbHuyNghe(); fbHuyNghe = null; }
-        fbTrangThai("");
-        veDongBo();
-        return;
+        fbTrangThai(""); veDongBo(); return;
       }
       await fbBatDauDongBo(user);
       veDongBo();
     });
   }
+
+  // ===== 10I. THEO DÕI TRẠNG THÁI MẠNG (ONLINE / OFFLINE) =====
+  function capNhatTrangThaiMang() {
+    const dangOffline = !navigator.onLine;
+    document.getElementById("bao-offline").hidden = !dangOffline;
+    if (!dangOffline) {
+      if (!fb) khoiDongDongBo();
+      else if (localStorage.getItem("chuaDongBo") === "1") dayLenCloud();
+    }
+  }
+  window.addEventListener("online", capNhatTrangThaiMang);
+  window.addEventListener("offline", capNhatTrangThaiMang);
+
   // ===== 11. KHỞI ĐỘNG =====
   function capNhatDongHo() {
     const bayGio = new Date();
@@ -1953,45 +1778,36 @@
   document.getElementById("kh-luu").onclick = taoKeHoach;
   document.getElementById("kh-huy").onclick = dongForm;
 
-  // Đổi loại thói quen mới: ẩn/hiện ô mục tiêu và đổi đơn vị
   function capNhatLoaiMoi() {
     const loai = document.getElementById("loai-moi").value;
     document.getElementById("muc-tieu-hop").hidden = (loai === "tick");
     document.getElementById("don-vi-moi").textContent = loai === "thoigian" ? "phút" : "lần";
-    document.getElementById("muc-tieu-moi").value = loai === "thoigian" ? 40 : 2;   // số gợi ý
+    document.getElementById("muc-tieu-moi").value = loai === "thoigian" ? 40 : 2;
   }
   document.getElementById("loai-moi").onchange = capNhatLoaiMoi;
-// Đăng ký Service Worker để dùng offline
+
+  // Đăng ký Service Worker (1 lần duy nhất) để chạy offline
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").then(reg => {
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              location.reload();
+            }
+          });
+        });
+      }).catch(err => console.error("SW error:", err));
+    });
   }
 
   doc();
   ve();
   khoiDongPomo();
   khoiDongDongBo();
-  doc();
-  ve();
-  khoiDongPomo();
-  khoiDongDongBo();
+  capNhatTrangThaiMang();
 </script>
-  <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            location.reload();
-          }
-        });
-      });
-    }).catch(err => console.error('SW error:', err));
-  });
-}
-</script>
-
 </body>
 </html>
