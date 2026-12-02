@@ -1,8 +1,8 @@
-const CACHE_NAME = 'habit-app-pwa-v1';
+const CACHE_NAME = 'habit-app-pwa-v2';
 const ASSETS = [
-  '/habit-app/',
-  '/habit-app/index.html',
-  '/habit-app/manifest.json'
+  './',
+  './index.html',
+  './manifest.json'
 ];
 
 self.addEventListener('install', event => {
@@ -33,7 +33,13 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => {
+          const cached = await caches.match(event.request, { ignoreSearch: true });
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        })
     );
   }
 });
