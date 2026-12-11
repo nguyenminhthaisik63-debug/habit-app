@@ -2,550 +2,1043 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мои привычки</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мои привычки · Focus OS</title>
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#0d1110" id="meta-theme-color">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <style>
-  /* ===== 1. GIAO DIỆN (CSS) ===== */
+  /* ===== 1. HỆ THỐNG MÀU & 3 GIAO DIỆN (THEMES) ===== */
   :root {
-    --nen: #f3f6f4;
-    --the: #ffffff;
-    --chu: #1d2b27;
-    --chu-nhat: #6b7c76;
-    --xanh: #1f7a5c;
-    --vien: #d5dfda;
-    --do: #b5483a;
-    --bo-nen: #f3d9d5;
-    --cam-nen: #fef3c7;
-    --cam-chu: #92400e;
-    --cam-vien: #f59e0b;
-  }
-  /* Chế độ tối (Dark Mode) */
-  body.toi {
-    --nen: #121715;
-    --the: #1b221f;
-    --chu: #e6efeb;
-    --chu-nhat: #95a8a0;
-    --xanh: #2ba87e;
-    --vien: #2d3833;
-    --do: #e06c5d;
-    --bo-nen: #3b2320;
-    --cam-nen: #332710;
-    --cam-chu: #fcd34d;
-    --cam-vien: #b45309;
+    --bg: #0c100f;
+    --bg-elev: #141a18;
+    --bg-soft: #1a2320;
+    --bg-glass: rgba(18, 24, 22, 0.86);
+    --text: #eef4f1;
+    --text-muted: #8fa39b;
+    --text-dim: #61736c;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --accent-glow: rgba(16, 185, 129, 0.35);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.15);
+    --danger: #ef5350;
+    --danger-soft: rgba(239, 83, 80, 0.16);
+    --info: #38bdf8;
+    --purple: #a78bfa;
+    --border: #232f2a;
+    --border-strong: #2f3f39;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+    --paper-bg: none;
   }
 
-  * { box-sizing: border-box; }
+  /* Giao diện Giấy kẻ ngang (Notebook / Тетрадь) */
+  body.theme-paper {
+    --bg: #f8f4ea;
+    --bg-elev: #fffdf7;
+    --bg-soft: #f1eadb;
+    --bg-glass: rgba(248, 244, 234, 0.92);
+    --text: #221f1a;
+    --text-muted: #6c6457;
+    --text-dim: #978d7d;
+    --accent: #1d6f52;
+    --accent-soft: rgba(29, 111, 82, 0.12);
+    --accent-glow: rgba(29, 111, 82, 0.25);
+    --gold: #c97a10;
+    --gold-soft: rgba(201, 122, 16, 0.13);
+    --danger: #b93c35;
+    --danger-soft: rgba(185, 60, 53, 0.12);
+    --info: #1d6fa5;
+    --purple: #6b46c1;
+    --border: #dfd6c3;
+    --border-strong: #cfc2a9;
+    --shadow: 0 8px 24px rgba(55, 42, 18, 0.08);
+    --paper-bg: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(130, 118, 96, 0.11) 31px,
+      rgba(130, 118, 96, 0.11) 32px
+    );
+  }
+
+  /* Giao diện Sáng tối giản (Minimal Light / Светлая) */
+  body.theme-light {
+    --bg: #f2f6f4;
+    --bg-elev: #ffffff;
+    --bg-soft: #e9f0ec;
+    --bg-glass: rgba(255, 255, 255, 0.88);
+    --text: #16221e;
+    --text-muted: #5f716b;
+    --text-dim: #8fa09a;
+    --accent: #187958;
+    --accent-soft: rgba(24, 121, 88, 0.12);
+    --accent-glow: rgba(24, 121, 88, 0.24);
+    --gold: #d97706;
+    --gold-soft: rgba(217, 119, 6, 0.12);
+    --danger: #c63d34;
+    --danger-soft: rgba(198, 61, 52, 0.12);
+    --info: #0284c7;
+    --purple: #7c3aed;
+    --border: #d8e2dd;
+    --border-strong: #c2d1ca;
+    --shadow: 0 8px 24px rgba(20, 45, 35, 0.07);
+    --paper-bg: none;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
+
   body {
-    margin: 0; padding: 16px 12px;
-    background: var(--nen); color: var(--chu);
-    font-family: "Segoe UI", system-ui, sans-serif;
-    transition: background .2s, color .2s;
-  }
-  main { max-width: 680px; margin: 0 auto; }
-  .dau-trang {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    margin-bottom: 4px;
-  }
-  h1 { font-size: 22px; margin: 0; }
-  .nut-theme {
-    padding: 6px 12px; border-radius: 20px; font-size: 13px;
-    border: 1px solid var(--vien); background: var(--the); color: var(--chu);
-  }
-  .ngay { color: var(--chu-nhat); margin: 0 0 10px; font-variant-numeric: tabular-nums; }
-  button { font: inherit; cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--xanh); outline-offset: 2px; }
-
-  /* --- Thanh báo trạng thái Offline --- */
-  .bao-offline {
-    background: var(--cam-nen);
-    color: var(--cam-chu);
-    border: 1px solid var(--cam-vien);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 13px;
-    margin-bottom: 12px;
+    margin: 0;
+    background-color: var(--bg);
+    background-image: var(--paper-bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.45;
+    min-height: 100dvh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
 
-  /* --- Khối gập chung --- */
-  .khoi {
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;
-  }
-  .khoi > summary { font-weight: 600; cursor: pointer; }
-  .khoi[open] > summary { margin-bottom: 12px; }
-  .khoi .lich, .khoi .thong-ke { border: 0; padding: 0; margin: 0 0 8px; background: transparent; }
-  .khoi details.thong-ke { border-top: 1px solid var(--vien); border-radius: 0; padding-top: 10px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* --- Pomodoro --- */
-  .pomo {
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;
+  /* ===== 2. BỐ CỤC CHÍNH (MOBILE + TABLET/DESKTOP) ===== */
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 14px 24px;
   }
-  .pomo summary { font-weight: 600; cursor: pointer; }
-  .pomo[open] > summary { margin-bottom: 12px; }
-  .pomo-che-do { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 6px; }
-  .pomo-gio {
-    font-size: 56px; font-weight: 700; text-align: center;
-    font-variant-numeric: tabular-nums; margin: 4px 0 10px;
-  }
-  .pomo-trang-thai { text-align: center; font-size: 14px; color: var(--chu-nhat); }
-  .pomo-nut { justify-content: center; margin: 12px 0 16px; flex-wrap: wrap; }
-  .pomo-cai-dat { border-top: 1px solid var(--vien); padding-top: 12px; }
-  .pomo-cai-dat[open] > summary { margin-bottom: 12px; }
-  .pomo-dong { margin-bottom: 12px; }
-  .pomo-dong .nhan { display: block; font-size: 13px; color: var(--chu-nhat); margin-bottom: 6px; }
-  .pomo input[type=number] {
-    width: 76px; padding: 6px 8px; font-size: 15px;
-    border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
-  }
-  .pomo-tu-dong { font-size: 14px; color: var(--chu); display: flex; gap: 8px; align-items: center; }
 
-  /* --- Pomodoro toàn màn hình và thu nhỏ --- */
-  .pomo-toan {
-    position: fixed; inset: 0; z-index: 100;
-    background: var(--nen); color: var(--chu);
+  @media (min-width: 900px) {
+    body { padding-bottom: 24px; }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bottom-nav { display: none !important; }
+  }
+  @media (max-width: 899px) {
+    .sidebar { display: none; }
+  }
+
+  /* Chế độ Thiền (Zen Mode) */
+  body.zen-mode .sidebar,
+  body.zen-mode .bottom-nav,
+  body.zen-mode .hide-in-zen {
+    display: none !important;
+  }
+  body.zen-mode .app-shell {
+    display: block;
+    max-width: 680px;
+    padding-top: 24px;
+  }
+
+  /* ===== 3. THANH ĐIỀU HƯỚNG (SIDEBAR & BOTTOM NAV) ===== */
+  .brand-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 6px;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 12px 14px;
+    border-radius: 12px; border: 1px solid transparent;
+    background: transparent; color: var(--text-muted);
+    font-weight: 600; font-size: 14px; text-align: left;
+    transition: all 0.18s ease;
+  }
+  .nav-btn:hover { background: var(--bg-elev); color: var(--text); }
+  .nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(16, 185, 129, 0.25);
+  }
+  .nav-icon { font-size: 18px; line-height: 1; }
+
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bnav-btn {
+    border: 0; background: transparent; color: var(--text-muted);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; gap: 8px;
+    gap: 2px; padding: 6px 2px; border-radius: 10px; font-size: 11px; font-weight: 600;
   }
-  .pomo-toan-che-do { font-size: 24px; font-weight: 600; color: var(--xanh); }
-  .pomo-toan-gio {
-    font-size: min(26vw, 220px); font-weight: 700; line-height: 1.05;
+  .bnav-btn .nav-icon { font-size: 19px; }
+  .bnav-btn.active { color: var(--accent); }
+
+  /* ===== 4. HEADER & THANH CÔNG CỤ ===== */
+  .top-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .top-header h1 {
+    font-size: 23px; font-weight: 800; margin: 0; letter-spacing: -0.02em;
+  }
+  .clock-line {
+    font-size: 13px; color: var(--text-muted); margin-top: 3px;
     font-variant-numeric: tabular-nums;
   }
-  .pomo-toan-thanh { width: min(80vw, 600px); }
-  .pomo-mini {
-    position: fixed; right: 16px; bottom: 16px; z-index: 90;
-    display: flex; align-items: center; gap: 10px;
-    background: var(--the); border: 1px solid var(--vien); border-radius: 12px;
-    padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.16s ease;
   }
-  .pomo-mini-gio { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .pomo-mini-che-do { font-size: 12px; color: var(--chu-nhat); }
-  .pomo-mini .phu { padding: 8px 12px; }
-  .pomo select {
-    padding: 6px 8px; font-size: 15px; max-width: 100%;
-    border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
+  .pill-btn:hover { border-color: var(--accent); }
+  .pill-btn.active {
+    background: var(--accent); border-color: var(--accent); color: #fff;
   }
 
-  /* --- Thống kê tuần --- */
-  .thong-ke {
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 16px; margin-bottom: 24px;
+  .offline-banner {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13px; font-weight: 500;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
   }
-  .tk-so { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
-  .tk-lon { font-size: 28px; font-weight: 700; }
-  .tk-delta { text-align: center; margin-bottom: 12px; }
-  .tk-dong { border-top: 1px solid var(--vien); padding: 12px 0; }
-  .tk-tren { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+
+  /* ===== 5. THẺ & COMPONENTS CHUNG ===== */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin: 0 0 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .muted { color: var(--text-muted); font-size: 13px; }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: 0;
+    border-radius: 11px; padding: 11px 16px; font-weight: 700; font-size: 14px;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    background: var(--bg-soft); color: var(--text);
+    border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 14px; font-weight: 600; font-size: 14px;
+  }
+  .btn-secondary:hover { border-color: var(--border-strong); }
+  .btn-ghost {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 11px; font-size: 13px; font-weight: 600;
+  }
+  .btn-danger-link {
+    background: none; border: 0; color: var(--text-muted); font-size: 13px;
+    text-decoration: underline; padding: 4px;
+  }
+  .btn-danger-link:hover { color: var(--danger); }
+
+  /* ===== 6. HERO DASHBOARD (VÒNG TRÒN TIẾN ĐỘ + RANK) ===== */
+  .hero-card {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    gap: 16px;
+    align-items: center;
+    background: linear-gradient(135deg, var(--bg-elev) 0%, var(--bg-soft) 100%);
+  }
+  @media (max-width: 460px) {
+    .hero-card { grid-template-columns: 96px 1fr; gap: 12px; padding: 14px; }
+  }
+  .ring-wrap {
+    position: relative; width: 110px; height: 110px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @media (max-width: 460px) { .ring-wrap { width: 92px; height: 92px; } }
+  .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 9; }
+  .ring-fg {
+    fill: none; stroke: var(--accent); stroke-width: 9;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.55s cubic-bezier(.22,1,.36,1);
+    filter: drop-shadow(0 0 6px var(--accent-glow));
+  }
+  .ring-center {
+    position: absolute; text-align: center;
+  }
+  .ring-pct { font-size: 22px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ring-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .hero-metrics {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  .metric-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .metric-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .metric-lbl { font-size: 11px; color: var(--text-muted); }
+
+  .quote-strip {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    grid-column: 1 / -1;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .quote-ru { font-size: 14px; font-weight: 600; color: var(--text); }
+  .quote-vi { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ===== 7. KẾ HOẠCH & BỘ LỌC ===== */
+  .scroll-row {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+    margin-bottom: 10px; scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+  .chip.bat { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.dashed { border-style: dashed; color: var(--accent); border-color: var(--accent); }
+
+  .plan-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px;
+  }
+
+  /* ===== 8. DANH SÁCH THÓI QUEN ===== */
+  .day-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin: 14px 0 10px;
+  }
+  .day-title { font-weight: 800; font-size: 16px; }
+
+  .habit-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cat-color, var(--accent));
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+  .habit-card.done-today {
+    border-color: rgba(16, 185, 129, 0.35);
+    border-left-color: var(--accent);
+  }
+  .habit-card.rest-day { opacity: 0.52; }
+  .habit-card.frozen-day {
+    border-left-color: var(--info);
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.08), var(--bg-elev) 40%);
+  }
+
+  .habit-top {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .tick-btn {
+    width: 38px; height: 38px; border-radius: 12px; flex: none;
+    border: 2px solid var(--accent); background: transparent;
+    color: #fff; font-size: 19px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .tick-btn.done {
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent-glow);
+    transform: scale(1.03);
+  }
+  .tick-btn.frozen {
+    border-color: var(--info);
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--info);
+  }
+  .tick-btn:disabled { border-color: var(--border-strong); opacity: 0.5; cursor: default; }
+  .tick-btn.done:disabled { border-color: var(--accent); opacity: 1; }
+
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-name { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+  .habit-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-muted); margin-top: 3px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    background: var(--bg-soft); color: var(--text-muted);
+  }
+  .badge.streak { background: var(--gold-soft); color: var(--gold); }
+
+  .spark-7 { display: flex; gap: 3px; }
+  .sp-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--border); }
+  .sp-dot.co { background: var(--accent); }
+  .sp-dot.freeze { background: var(--info); }
+  .sp-dot.nghi { background: transparent; border: 1px dashed var(--border-strong); }
+
+  @media (max-width: 480px) { .spark-7 { display: none; } }
+
+  .icon-btn {
+    border: 0; background: transparent; color: var(--text-muted);
+    width: 34px; height: 34px; border-radius: 9px; font-size: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: var(--bg-soft); color: var(--text); }
+  .icon-btn.del:hover { color: var(--danger); background: var(--danger-soft); }
+
+  /* Mục tiêu theo phút / số lần */
+  .goal-box {
+    margin-top: 10px; padding-left: 50px;
+  }
+  .goal-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--text-muted); margin-bottom: 5px;
+  }
+  .bar-track {
+    height: 8px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; margin-bottom: 8px;
+  }
+  .bar-fill {
+    height: 100%; background: var(--accent); width: 0; border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .goal-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mini-chip {
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+  }
+  .mini-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Bảng chỉnh sửa mở rộng */
+  .edit-drawer {
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* ===== 9. FORM TẠO THÓI QUEN & KẾ HOẠCH ===== */
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .input, select.input, textarea.input {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+    font-size: 14px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ===== 10. NHẬT KÝ NGÀY (MOOD + NOTE) ===== */
+  .mood-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mood-btn {
+    flex: 1; min-width: 72px;
+    padding: 7px 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg-soft);
+    font-size: 13px; font-weight: 600; text-align: center;
+  }
+  .mood-btn.active {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+  }
+
+  /* ===== 11. POMODORO STUDIO ===== */
+  .pomo-studio { text-align: center; }
+  .pomo-ring-wrap {
+    position: relative; width: 240px; height: 240px; margin: 16px auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pomo-time {
+    font-size: 52px; font-weight: 800; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .pomo-state { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .pomo-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+  .sound-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  @media (max-width: 480px) { .sound-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Pomodoro Toàn màn hình & Thu nhỏ */
+  .pomo-full {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; gap: 12px;
+  }
+  .pomo-full-mode { font-size: 20px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .pomo-full-time { font-size: min(26vw, 190px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .pomo-full-bar { width: min(82vw, 520px); }
+
+  .pomo-mini {
+    position: fixed; right: 16px; bottom: 86px; z-index: 150;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-elev); border: 1px solid var(--accent);
+    border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow);
+  }
+  @media (min-width: 900px) { .pomo-mini { bottom: 20px; } }
+  .pomo-mini-time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+  /* ===== 12. LỊCH & HEATMAP & THỐNG KÊ ===== */
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 4px 0; }
+  .cal-cell {
+    position: relative; aspect-ratio: 1.25;
+    border-radius: 10px; border: 2px solid transparent;
+    background: var(--bg-soft); color: var(--text);
+    font-size: 14px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .cal-cell:disabled { opacity: 0.3; cursor: default; }
+  .cal-cell.ngoai { opacity: 0.45; }
+  .cal-cell.hom-nay { border-color: var(--accent); }
+  .cal-cell.chon { outline: 2px solid var(--text); outline-offset: 1px; }
+  .note-dot {
+    position: absolute; bottom: 3px; width: 5px; height: 5px;
+    border-radius: 50%; background: var(--gold);
+  }
+
+  /* 12-Week Heatmap */
+  .heatmap-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .heatmap-grid {
+    display: grid; grid-template-rows: repeat(7, 14px);
+    grid-auto-flow: column; grid-auto-columns: 14px; gap: 4px;
+    width: max-content;
+  }
+  .hm-cell {
+    width: 14px; height: 14px; border-radius: 3px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+  }
+  .hm-1 { background: rgba(16, 185, 129, 0.28); border-color: transparent; }
+  .hm-2 { background: rgba(16, 185, 129, 0.52); border-color: transparent; }
+  .hm-3 { background: rgba(16, 185, 129, 0.78); border-color: transparent; }
+  .hm-4 { background: #10b981; border-color: transparent; }
+
+  .stat-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
+  .stat-kpi { background: var(--bg-soft); border-radius: 12px; padding: 10px 6px; }
+  .stat-big { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .tk-dong { border-top: 1px solid var(--border); padding: 11px 0; }
+  .tk-tren { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 14px; }
   .tk-hang { display: flex; gap: 4px; }
   .tk-o {
-    flex: 1; text-align: center; font-size: 11px; padding: 6px 0;
-    border-radius: 6px; background: var(--nen); color: var(--chu-nhat);
+    flex: 1; text-align: center; font-size: 11px; font-weight: 700;
+    padding: 6px 0; border-radius: 6px; background: var(--bg-soft); color: var(--text-muted);
   }
-  .tk-o.co { background: var(--xanh); color: #fff; }
-  .tk-o.bo { background: var(--bo-nen); color: var(--do); }
-  .tk-o.nghi { background: transparent; border: 1px dashed var(--vien); }
-  .tk-o.tuonglai { opacity: .6; }
-  .nut-thang:disabled { opacity: .35; cursor: default; }
+  .tk-o.co { background: var(--accent); color: #fff; }
+  .tk-o.freeze { background: rgba(56, 189, 248, 0.22); color: var(--info); }
+  .tk-o.bo { background: var(--danger-soft); color: var(--danger); }
+  .tk-o.nghi { background: transparent; border: 1px dashed var(--border); }
+  .tk-o.tuonglai { opacity: 0.45; }
 
-  /* --- Sao lưu dữ liệu --- */
-  .sao-luu { margin-top: 0; padding-top: 0; border-top: 0; margin-bottom: 12px; }
-  .sao-luu .nhan { font-size: 13px; color: var(--chu-nhat); margin-bottom: 8px; }
-  .sao-luu .chuoi { margin-top: 8px; }
-
-  /* --- Thống kê tháng --- */
-  .thong-ke summary { cursor: pointer; margin-bottom: 12px; }
-  .tk-cot-hang { display: flex; gap: 8px; margin: 4px 0 16px; }
+  .tk-cot-hang { display: flex; gap: 8px; margin: 8px 0 14px; }
   .tk-cot { flex: 1; text-align: center; }
-  .tk-cot-so { font-size: 12px; color: var(--chu-nhat); margin-bottom: 4px; }
   .tk-cot-thanh {
-    height: 70px; background: var(--nen); border-radius: 6px;
-    display: flex; align-items: flex-end; overflow: hidden;
+    height: 76px; background: var(--bg-soft); border-radius: 8px;
+    display: flex; align-items: flex-end; overflow: hidden; margin: 4px 0;
   }
-  .tk-cot-thanh div { width: 100%; background: var(--xanh); }
-  .tk-thanh { height: 8px; background: var(--vien); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
-  .tk-thanh div { height: 100%; background: var(--xanh); }
+  .tk-cot-thanh div { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; }
 
-  /* --- Tab kế hoạch --- */
-  .tab-hang { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .tab {
-    padding: 8px 14px; border-radius: 20px; font-size: 14px;
-    border: 1px solid var(--vien); background: var(--the); color: var(--chu);
+  .empty-state {
+    text-align: center; padding: 28px 16px; color: var(--text-muted);
+    background: var(--bg-elev); border: 1px dashed var(--border-strong); border-radius: 14px;
   }
-  .tab.chon { background: var(--xanh); border-color: var(--xanh); color: #fff; font-weight: 600; }
-  .tab.them-kh { border-style: dashed; color: var(--xanh); border-color: var(--xanh); }
-
-  /* --- Form tạo kế hoạch --- */
-  .form-kh {
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 16px; margin-bottom: 16px;
-  }
-  .form-kh label { display: block; font-size: 13px; color: var(--chu-nhat); margin-bottom: 10px; }
-  .form-kh input {
-    display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font-size: 16px;
-    border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
-  }
-  .hai-cot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .hang-nut { display: flex; gap: 8px; }
-  .phu {
-    padding: 12px 18px; border-radius: 8px; border: 1px solid var(--vien);
-    background: var(--the); color: var(--chu);
-  }
-
-  /* --- Thẻ thông tin kế hoạch --- */
-  .thong-tin-kh {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px;
-  }
-  .thong-tin-kh .dong { color: var(--chu-nhat); }
-  .thong-tin-kh strong { color: var(--chu); }
-  .xoa-kh { border: 0; background: none; color: var(--chu-nhat); font-size: 13px; text-decoration: underline; white-space: nowrap; }
-  .xoa-kh:hover { color: var(--do); }
-
-  .tien-do { background: var(--vien); border-radius: 8px; height: 10px; overflow: hidden; margin-bottom: 6px; }
-  .tien-do div { height: 100%; background: var(--xanh); width: 0; transition: width .3s; }
-  .tien-do-chu { font-size: 14px; color: var(--chu-nhat); margin-bottom: 10px; }
-  form { display: flex; gap: 8px; margin-bottom: 10px; }
-  input[type=text] {
-    flex: 1; padding: 12px 14px; font-size: 16px;
-    border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
-  }
-  .them {
-    padding: 12px 18px; border: 0; border-radius: 8px;
-    background: var(--xanh); color: #fff; font-weight: 600;
-  }
-
-  /* --- Chọn ngày trong tuần --- */
-  .chon-thu { margin-bottom: 12px; }
-  .chon-thu .nhan { font-size: 13px; color: var(--chu-nhat); margin-bottom: 6px; }
-  .chip-hang { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .chip {
-    min-width: 40px; padding: 6px 10px; border-radius: 16px; font-size: 13px;
-    border: 1px solid var(--vien); background: var(--the); color: var(--chu-nhat);
-  }
-  .chip.bat { background: var(--xanh); border-color: var(--xanh); color: #fff; font-weight: 600; }
-  .preset {
-    padding: 6px 10px; border-radius: 16px; font-size: 12px;
-    border: 1px dashed var(--xanh); background: var(--the); color: var(--xanh);
-  }
-
-  /* --- Lịch --- */
-  .lich {
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 16px; margin-bottom: 24px;
-  }
-  .lich-dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .nut-thang {
-    width: 36px; height: 36px; border-radius: 8px; font-size: 18px;
-    border: 1px solid var(--vien); background: var(--the); color: var(--chu);
-  }
-  .luoi { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-  .thu { text-align: center; font-size: 12px; color: var(--chu-nhat); padding: 4px 0; }
-  .ngay-o {
-    aspect-ratio: 1.4; border: 2px solid transparent; border-radius: 8px;
-    background: var(--nen); font-size: 14px; color: var(--chu);
-  }
-  .ngay-o:disabled { opacity: .35; cursor: default; }
-  .ngay-o.ngoai { opacity: .5; }
-  .ngay-o.hom-nay { border-color: var(--xanh); }
-  .ngay-o.chon { outline: 3px solid var(--chu); outline-offset: 1px; }
-  .chu-thich { font-size: 12px; color: var(--chu-nhat); margin-top: 10px; }
-
-  /* --- Danh sách --- */
-  .dang-xem { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; }
-  .ve-nay {
-    border: 1px solid var(--xanh); background: var(--the); color: var(--xanh);
-    border-radius: 8px; padding: 6px 12px; font-size: 14px;
-  }
-  .thoi-quen {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
-  }
-  .thoi-quen.nghi-hom .hang-tren { opacity: .5; }
-  .hang-tren { display: flex; align-items: center; gap: 14px; width: 100%; }
-  .tick {
-    width: 34px; height: 34px; border-radius: 50%; flex: none;
-    border: 2px solid var(--xanh); background: var(--the);
-    color: #fff; font-size: 18px; line-height: 1;
-  }
-  .tick.xong { background: var(--xanh); }
-  .tick:disabled { border-color: var(--vien); cursor: default; }
-  .thong-tin { flex: 1; min-width: 0; }
-  .ten { font-weight: 600; overflow-wrap: anywhere; }
-  .chuoi { font-size: 13px; color: var(--chu-nhat); }
-  .tuan { display: flex; gap: 4px; }
-  .o { width: 14px; height: 14px; border-radius: 3px; background: var(--vien); }
-  .o.co { background: var(--xanh); }
-  .o.nghi { background: transparent; border: 1px dashed var(--vien); }
-  .xoa { border: 0; background: none; color: var(--chu-nhat); font-size: 20px; padding: 4px 8px; }
-  .xoa:hover { color: var(--do); }
-  .sua-kh { border: 0; background: none; color: var(--chu-nhat); font-size: 16px; padding: 4px 8px; }
-  .sua-panel { width: 100%; padding-left: 48px; display: flex; flex-direction: column; gap: 8px; }
-  .sua-hanh-dong { display: flex; flex-wrap: wrap; gap: 6px; }
-
-  /* --- Ghi chú theo ngày --- */
-  .ghi-chu-hop {
-    background: var(--the); border: 1px solid var(--vien);
-    border-radius: 10px; padding: 12px 14px; margin: 12px 0;
-  }
-  .ghi-chu-dau {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; color: var(--chu-nhat); margin-bottom: 6px;
-  }
-  .ghi-chu-hop textarea {
-    width: 100%; min-height: 68px; resize: vertical;
-    padding: 8px 10px; font: inherit; font-size: 14px;
-    border: 1px solid var(--vien); border-radius: 8px;
-    background: var(--nen); color: var(--chu);
-  }
-
-  /* --- Thói quen theo thời gian / số lần --- */
-  .muc-tieu { width: 100%; padding-left: 48px; }
-  .muc-tieu-chu { font-size: 13px; color: var(--chu-nhat); margin-bottom: 6px; }
-  .muc-tieu-nut { display: flex; flex-wrap: wrap; gap: 6px; }
-  .sua-mt { border: 0; background: none; color: var(--xanh); text-decoration: underline; font-size: 12px; margin-left: 8px; }
-  .tick.xong:disabled { border-color: var(--xanh); }
-  .chon-thu select, .chon-thu input[type=number] {
-    padding: 6px 8px; font-size: 15px;
-    border: 1px solid var(--vien); border-radius: 8px; background: var(--the); color: var(--chu);
-  }
-  .chon-thu input[type=number] { width: 76px; }
-  .trong { text-align: center; color: var(--chu-nhat); padding: 24px 0; }
 </style>
 </head>
 <body>
-<main>
-  <div class="dau-trang">
-    <h1>Мои привычки</h1>
-    <button class="nut-theme" id="nut-theme" type="button">🌙 Tối</button>
-  </div>
-  <p class="ngay" id="ngay"></p>
 
-  <!-- THANH THÔNG BÁO OFFLINE -->
-  <div class="bao-offline" id="bao-offline" hidden>
-    Đang dùng ngoại tuyến (Offline) — mọi thay đổi vẫn được lưu trên máy và sẽ tự đồng bộ khi có mạng.
-  </div>
+<div class="app-shell">
+  <!-- ===== SIDEBAR (TABLET / DESKTOP) ===== -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-title">⚡ Мои привычки</div>
+      <div class="brand-sub">Personal Focus &amp; Habit OS</div>
+    </div>
+    <button class="nav-btn active" data-tab="today" type="button"><span class="nav-icon">🎯</span> Hôm nay · Сегодня</button>
+    <button class="nav-btn" data-tab="focus" type="button"><span class="nav-icon">⏱</span> Tập trung · Фокус</button>
+    <button class="nav-btn" data-tab="calendar" type="button"><span class="nav-icon">📅</span> Lịch · Календарь</button>
+    <button class="nav-btn" data-tab="stats" type="button"><span class="nav-icon">📊</span> Phân tích · Статистика</button>
+    <button class="nav-btn" data-tab="settings" type="button"><span class="nav-icon">⚙</span> Hệ thống · Система</button>
+  </aside>
 
-  <!-- POMODORO -->
-  <details class="pomo">
-    <summary>Đồng hồ Pomodoro · <span id="p-sum">25:00</span></summary>
+  <!-- ===== KHÔNG GIAN CHÍNH ===== -->
+  <main>
+    <header class="top-header">
+      <div>
+        <h1 id="page-title">Мои привычки</h1>
+        <div class="clock-line" id="ngay"></div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="btn-zen" type="button" title="Chế độ tập trung không phân tâm">🧘 Zen</button>
+        <button class="pill-btn" id="btn-theme" type="button" title="Đổi giao diện">🌙 Tối</button>
+      </div>
+    </header>
 
-    <div class="pomo-che-do">
-      <button class="chip bat" id="p-che-focus" type="button">Tập trung</button>
-      <button class="chip" id="p-che-nghi" type="button">Nghỉ ngắn</button>
-      <button class="chip" id="p-che-dai" type="button">Nghỉ dài</button>
+    <!-- THANH BÁO OFFLINE -->
+    <div class="offline-banner" id="bao-offline" hidden>
+      <span>✈</span>
+      <span>Đang dùng ngoại tuyến (Offline) — dữ liệu lưu an toàn trên máy, tự đồng bộ khi có mạng.</span>
     </div>
 
-    <div class="pomo-gio" id="p-gio">25:00</div>
-    <div class="tien-do"><div id="p-thanh"></div></div>
-    <div class="pomo-trang-thai" id="p-trang-thai"></div>
-    <div class="pomo-trang-thai" id="p-chu-ky"></div>
-    <div class="pomo-trang-thai" id="p-dem"></div>
-
-    <div class="hang-nut pomo-nut">
-      <button class="them" id="p-bat-dau" type="button">Bắt đầu</button>
-      <button class="phu" id="p-dat-lai" type="button">Đặt lại</button>
-      <button class="phu" id="p-bo-qua" type="button">Bỏ qua</button>
-      <button class="phu" id="p-toan-man" type="button">⛶ Toàn màn hình</button>
-      <button class="phu" id="p-thu-nho" type="button">Thu nhỏ</button>
-      <button class="phu" id="p-noi" type="button">Cửa sổ nổi</button>
-    </div>
-
-    <details class="pomo-cai-dat">
-      <summary>Cài đặt</summary>
-      <div class="pomo-dong">
-        <span class="nhan">Thời gian tập trung (phút)</span>
-        <div class="chip-hang">
-          <span class="chip-hang" id="p-chip-focus"></span>
-          <input type="number" id="p-nhap-focus" min="1" max="180" aria-label="Số phút tập trung">
+    <!-- ================= TAB 1: HÔM NAY (TODAY) ================= -->
+    <section id="view-today">
+      <!-- HERO DASHBOARD -->
+      <div class="card hero-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+            <circle class="ring-fg" id="hero-ring" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="hero-pct">0%</div>
+            <div class="ring-sub" id="hero-frac">0/0</div>
+          </div>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric-box">
+            <div class="metric-val" id="m-deepwork">0p</div>
+            <div class="metric-lbl">Tập trung · Фокус</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="m-streak">🔥 0</div>
+            <div class="metric-lbl">Chuỗi tốt nhất</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="m-pomo">0</div>
+            <div class="metric-lbl">Pomodoro hôm nay</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="m-rank">Lv.1</div>
+            <div class="metric-lbl" id="m-rank-name">Tân binh</div>
+          </div>
+        </div>
+        <div class="quote-strip hide-in-zen" id="quote-box" title="Bấm để đổi câu châm ngôn">
+          <div>
+            <div class="quote-ru" id="quote-ru"></div>
+            <div class="quote-vi" id="quote-vi"></div>
+          </div>
+          <span class="muted">↻</span>
         </div>
       </div>
-      <div class="pomo-dong">
-        <span class="nhan">Thời gian nghỉ ngắn (phút)</span>
-        <div class="chip-hang">
-          <span class="chip-hang" id="p-chip-nghi"></span>
-          <input type="number" id="p-nhap-nghi" min="1" max="180" aria-label="Số phút nghỉ ngắn">
+
+      <!-- TAB KẾ HOẠCH -->
+      <div class="scroll-row hide-in-zen" id="tab-hang"></div>
+
+      <!-- FORM TẠO KẾ HOẠCH -->
+      <div class="card" id="form-kh" hidden>
+        <div class="card-title">Tạo kế hoạch mới / Новый план</div>
+        <div class="field">
+          <label>Tên kế hoạch</label>
+          <input class="input" type="text" id="kh-ten" maxlength="40" placeholder="Ví dụ: Học kỳ 1 · Kỷ luật thép">
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Bắt đầu</label><input class="input" type="date" id="kh-bat-dau"></div>
+          <div class="field"><label>Kết thúc</label><input class="input" type="date" id="kh-ket-thuc"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" id="kh-luu" type="button">Tạo kế hoạch</button>
+          <button class="btn-secondary" id="kh-huy" type="button">Hủy</button>
         </div>
       </div>
-      <div class="pomo-dong">
-        <span class="nhan">Thời gian nghỉ dài (phút)</span>
-        <div class="chip-hang">
-          <span class="chip-hang" id="p-chip-dai"></span>
-          <input type="number" id="p-nhap-dai" min="1" max="180" aria-label="Số phút nghỉ dài">
+
+      <!-- THÔNG TIN KẾ HOẠCH -->
+      <div class="plan-bar hide-in-zen" id="thong-tin-kh"></div>
+
+      <!-- BỘ LỌC DANH MỤC & BUỔI -->
+      <div class="scroll-row hide-in-zen" id="filter-cat-row"></div>
+      <div class="scroll-row hide-in-zen" id="filter-time-row"></div>
+
+      <!-- THÊM THÓI QUEN (GẬP GỌN) -->
+      <details class="card hide-in-zen" id="add-habit-box">
+        <summary style="font-weight:700;cursor:pointer;">+ Thêm thói quen mới / Новая привычка</summary>
+        <form id="form" style="margin-top:12px;">
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input class="input" type="text" id="o-nhap" placeholder="Tên thói quen (ví dụ: Học 20 từ tiếng Nga, Chạy 5km...)" maxlength="80" required>
+            <button class="btn-primary" type="submit" style="white-space:nowrap;">Thêm</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Lĩnh vực / Сфера</label>
+              <select class="input" id="dm-moi">
+                <option value="hoctap">📚 Học tập · Учёба</option>
+                <option value="theluc">💪 Thể lực · Спорт</option>
+                <option value="kyluat">⚡ Kỷ luật · Дисциплина</option>
+                <option value="duan">💻 Dự án · Проекты</option>
+                <option value="chung" selected>🌿 Chung · Общее</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Buổi thực hiện / Время дня</label>
+              <select class="input" id="buoi-moi">
+                <option value="batky">🕒 Bất kỳ · Любое</option>
+                <option value="sang">🌅 Sáng · Утро</option>
+                <option value="chieu">☀️ Chiều · День</option>
+                <option value="toi">🌙 Tối · Вечер</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Loại mục tiêu</label>
+              <select class="input" id="loai-moi">
+                <option value="tick">✓ Đánh dấu xong</option>
+                <option value="thoigian">⏱ Theo thời gian (phút)</option>
+                <option value="solan">🔢 Theo số lần</option>
+              </select>
+            </div>
+            <div class="field" id="muc-tieu-hop" hidden>
+              <label>Mục tiêu mỗi ngày (<span id="don-vi-moi">phút</span>)</label>
+              <input class="input" type="number" id="muc-tieu-moi" min="1" max="1000" value="40">
+            </div>
+          </div>
+          <div class="field">
+            <label>Ngày làm trong tuần</label>
+            <div class="edit-row" id="chon-thu"></div>
+          </div>
+        </form>
+      </details>
+
+      <!-- TIÊU ĐỀ NGÀY ĐANG XEM + DANH SÁCH THÓI QUEN -->
+      <div class="day-header">
+        <span class="day-title" id="dang-xem-ten">Сегодня</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn-ghost" id="ve-nay" type="button" hidden>Về hôm nay</button>
         </div>
       </div>
-      <div class="pomo-dong">
-        <span class="nhan">Nghỉ dài sau mỗi (phiên tập trung)</span>
-        <div class="chip-hang">
-          <input type="number" id="p-nhap-sophien" min="1" max="10" aria-label="Số phiên trước khi nghỉ dài">
+
+      <div id="danh-sach"></div>
+
+      <!-- NHẬT KÝ NHANH THEO NGÀY -->
+      <div class="card hide-in-zen">
+        <div class="card-title">
+          <span>📝 Nhật ký ngày · Дневник дня</span>
+          <span class="muted" id="ghi-chu-trang-thai"></span>
+        </div>
+        <div class="mood-row" id="mood-row">
+          <button class="mood-btn" data-mood="peak" type="button">🔥 Đỉnh</button>
+          <button class="mood-btn" data-mood="good" type="button">🙂 Tốt</button>
+          <button class="mood-btn" data-mood="ok" type="button">😐 Ổn</button>
+          <button class="mood-btn" data-mood="tired" type="button">🪫 Mệt</button>
+        </div>
+        <textarea class="input" id="ghi-chu-o" rows="3" maxlength="500" placeholder="Tổng kết nhanh hôm nay: điều làm tốt, bài học, hoặc lý do bỏ lỡ..."></textarea>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: TẬP TRUNG (POMODORO STUDIO) ================= -->
+    <section id="view-focus" hidden>
+      <div class="card pomo-studio">
+        <div class="edit-row" style="justify-content:center;margin-bottom:8px;">
+          <button class="chip bat" id="p-che-focus" type="button">Tập trung · Фокус</button>
+          <button class="chip" id="p-che-nghi" type="button">Nghỉ ngắn</button>
+          <button class="chip" id="p-che-dai" type="button">Nghỉ dài</button>
+        </div>
+
+        <div class="pomo-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="44"></circle>
+            <circle class="ring-fg" id="p-ring" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="pomo-time" id="p-gio">25:00</div>
+            <div class="pomo-state" id="p-trang-thai">Sẵn sàng</div>
+          </div>
+        </div>
+
+        <div class="muted" id="p-chu-ky"></div>
+        <div class="muted" id="p-dem" style="margin-top:4px;"></div>
+
+        <div class="pomo-btns">
+          <button class="btn-primary" id="p-bat-dau" type="button" style="min-width:128px;">▶ Bắt đầu</button>
+          <button class="btn-secondary" id="p-dat-lai" type="button">↺ Đặt lại</button>
+          <button class="btn-secondary" id="p-bo-qua" type="button">⏭ Bỏ qua</button>
+        </div>
+        <div class="pomo-btns">
+          <button class="btn-ghost" id="p-toan-man" type="button">⛶ Toàn màn hình</button>
+          <button class="btn-ghost" id="p-thu-nho" type="button">🗗 Thu nhỏ</button>
+          <button class="btn-ghost" id="p-noi" type="button">⧉ Cửa sổ nổi</button>
         </div>
       </div>
-      <div class="pomo-dong">
-        <span class="nhan">Mỗi phiên tập trung xong, tự cộng phút vào thói quen:</span>
-        <select id="p-noi-thoi-quen"></select>
-        <div class="chuoi" id="p-noi-tien-do"></div>
+
+      <!-- ÂM THANH TẬP TRUNG OFFLINE -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎧 Âm thanh tập trung (Offline) · Фоновый звук</span>
+          <span class="muted" id="sound-status">Tắt</span>
+        </div>
+        <div class="sound-grid" id="sound-grid">
+          <button class="btn-secondary" data-sound="off" type="button">🔇 Tắt</button>
+          <button class="btn-secondary" data-sound="rain" type="button">🌧 Mưa rơi</button>
+          <button class="btn-secondary" data-sound="brown" type="button">🌊 Deep Noise</button>
+          <button class="btn-secondary" data-sound="drone" type="button">✨ Focus Tone</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
+          <span class="muted">Âm lượng:</span>
+          <input type="range" id="sound-vol" min="0.05" max="1" step="0.05" value="0.35" style="flex:1;accent-color:var(--accent);">
+        </div>
       </div>
-      <label class="pomo-tu-dong">
-        <input type="checkbox" id="p-tudong"> Tự động chạy phiên tiếp theo
-      </label>
-    </details>
-  </details>
 
-  <!-- TAB KẾ HOẠCH -->
-  <div class="tab-hang" id="tab-hang"></div>
-
-  <!-- FORM TẠO KẾ HOẠCH -->
-  <div class="form-kh" id="form-kh" hidden>
-    <label>Tên kế hoạch
-      <input type="text" id="kh-ten" maxlength="40" placeholder="Ví dụ: Kế hoạch quý 4">
-    </label>
-    <div class="hai-cot">
-      <label>Bắt đầu <input type="date" id="kh-bat-dau"></label>
-      <label>Kết thúc <input type="date" id="kh-ket-thuc"></label>
-    </div>
-    <div class="hang-nut">
-      <button class="them" id="kh-luu" type="button">Tạo kế hoạch</button>
-      <button class="phu" id="kh-huy" type="button">Hủy</button>
-    </div>
-  </div>
-
-  <!-- THÔNG TIN KẾ HOẠCH -->
-  <div class="thong-tin-kh" id="thong-tin-kh"></div>
-
-  <div class="tien-do"><div id="thanh"></div></div>
-  <div class="tien-do-chu" id="tien-do-chu"></div>
-
-  <!-- THÊM THÓI QUEN -->
-  <details class="khoi">
-    <summary>+ Thêm thói quen</summary>
-    <form id="form">
-      <input type="text" id="o-nhap" placeholder="Thêm thói quen vào kế hoạch này" maxlength="80" required>
-      <button class="them" type="submit">Thêm</button>
-    </form>
-
-    <div class="chon-thu">
-      <div class="nhan">Ngày làm trong tuần:</div>
-      <div class="chip-hang" id="chon-thu"></div>
-    </div>
-
-    <div class="chon-thu">
-      <div class="nhan">Loại thói quen:</div>
-      <div class="chip-hang">
-        <select id="loai-moi">
-          <option value="tick">Đánh dấu xong</option>
-          <option value="thoigian">Theo thời gian (phút)</option>
-          <option value="solan">Theo số lần</option>
-        </select>
-        <span id="muc-tieu-hop" hidden>
-          Mục tiêu mỗi ngày:
-          <input type="number" id="muc-tieu-moi" min="1" max="1000" value="40">
-          <span id="don-vi-moi">phút</span>
-        </span>
+      <!-- CÀI ĐẶT POMODORO -->
+      <div class="card">
+        <div class="card-title">⚙ Cài đặt Pomodoro &amp; Nối thói quen</div>
+        <div class="field">
+          <label>Tự cộng phút vào thói quen khi xong phiên tập trung:</label>
+          <select class="input" id="p-noi-thoi-quen"></select>
+          <div class="muted" id="p-noi-tien-do" style="margin-top:5px;"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Tập trung (phút)</label>
+            <div class="edit-row" id="p-chip-focus" style="margin-bottom:6px;"></div>
+            <input class="input" type="number" id="p-nhap-focus" min="1" max="180">
+          </div>
+          <div class="field">
+            <label>Nghỉ ngắn (phút)</label>
+            <div class="edit-row" id="p-chip-nghi" style="margin-bottom:6px;"></div>
+            <input class="input" type="number" id="p-nhap-nghi" min="1" max="180">
+          </div>
+          <div class="field">
+            <label>Nghỉ dài (phút)</label>
+            <div class="edit-row" id="p-chip-dai" style="margin-bottom:6px;"></div>
+            <input class="input" type="number" id="p-nhap-dai" min="1" max="180">
+          </div>
+          <div class="field">
+            <label>Nghỉ dài sau mỗi (phiên)</label>
+            <input class="input" type="number" id="p-nhap-sophien" min="1" max="10">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin-top:6px;">
+          <input type="checkbox" id="p-tudong"> Tự động chạy phiên tiếp theo
+        </label>
       </div>
-    </div>
-  </details>
+    </section>
 
-  <!-- DANH SÁCH THÓI QUEN -->
-  <div class="dang-xem" id="dang-xem"></div>
-  <div id="danh-sach"></div>
-
-  <!-- GHI CHÚ NHANH THEO NGÀY -->
-  <div class="ghi-chu-hop">
-    <div class="ghi-chu-dau">
-      <span>📝 Ghi chú ngày / Заметка за день</span>
-      <span id="ghi-chu-trang-thai"></span>
-    </div>
-    <textarea id="ghi-chu-o" maxlength="500" placeholder="Hôm nay làm tốt điều gì? Hoặc lý do bỏ lỡ thói quen..."></textarea>
-  </div>
-
-  <!-- LỊCH -->
-  <details class="khoi">
-    <summary>📅 Lịch</summary>
-    <div class="lich" id="lich"></div>
-  </details>
-
-  <!-- THỐNG KÊ -->
-  <details class="khoi">
-    <summary>📊 Thống kê</summary>
-    <div class="thong-ke" id="thong-ke"></div>
-    <details class="thong-ke">
-      <summary><strong>Thống kê tháng</strong></summary>
-      <div id="thong-ke-thang"></div>
-    </details>
-  </details>
-
-  <!-- ĐỒNG BỘ & SAO LƯU -->
-  <details class="khoi">
-    <summary>⚙ Đồng bộ &amp; sao lưu</summary>
-    <div class="sao-luu">
-      <div class="nhan">Đồng bộ giữa các thiết bị</div>
-      <div class="hang-nut">
-        <button class="phu" id="dong-bo-dang-nhap" type="button" hidden>Đăng nhập bằng Google</button>
-        <button class="phu" id="dong-bo-dang-xuat" type="button" hidden>Đăng xuất</button>
+    <!-- ================= TAB 3: LỊCH (CALENDAR) ================= -->
+    <section id="view-calendar" hidden>
+      <div class="card">
+        <div id="lich"></div>
       </div>
-      <div class="chuoi" id="dong-bo-tai-khoan"></div>
-      <div class="chuoi" id="dong-bo-trang-thai"></div>
-    </div>
-    <div class="sao-luu">
-      <div class="nhan">Sao lưu dữ liệu</div>
-      <div class="hang-nut">
-        <button class="phu" id="xuat-du-lieu" type="button">⬇ Xuất ra file</button>
-        <button class="phu" id="nhap-du-lieu" type="button">⬆ Nhập từ file</button>
-        <input type="file" id="chon-file" accept=".json,application/json" hidden>
+      <div class="card" id="cal-day-preview"></div>
+    </section>
+
+    <!-- ================= TAB 4: PHÂN TÍCH (STATS & HEATMAP) ================= -->
+    <section id="view-stats" hidden>
+      <!-- HEATMAP 12 TUẦN -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 Bản đồ kỷ luật 12 tuần · Тепловая карта</span>
+          <span class="muted">84 ngày gần nhất</span>
+        </div>
+        <div class="heatmap-wrap"><div class="heatmap-grid" id="heatmap"></div></div>
+        <div class="muted" style="margin-top:8px;display:flex;align-items:center;gap:6px;">
+          <span>Ít</span>
+          <span class="hm-cell"></span>
+          <span class="hm-cell hm-1"></span>
+          <span class="hm-cell hm-2"></span>
+          <span class="hm-cell hm-3"></span>
+          <span class="hm-cell hm-4"></span>
+          <span>Đủ 100%</span>
+        </div>
       </div>
-      <div class="chuoi">Nên xuất định kỳ (ví dụ mỗi tuần) và cất file ở nơi an toàn như USB hoặc Google Drive.</div>
-    </div>
-  </details>
-</main>
+
+      <!-- CÂN BẰNG LĨNH VỰC -->
+      <div class="card">
+        <div class="card-title">🧭 Cân bằng lĩnh vực (30 ngày) · Баланс сфер</div>
+        <div id="pillar-stats"></div>
+      </div>
+
+      <!-- THỐNG KÊ TUẦN -->
+      <div class="card" id="thong-ke"></div>
+
+      <!-- THỐNG KÊ THÁNG -->
+      <div class="card">
+        <div class="card-title">📆 Thống kê tháng · Месяц</div>
+        <div id="thong-ke-thang"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: HỆ THỐNG (SETTINGS & SYNC) ================= -->
+    <section id="view-settings" hidden>
+      <div class="card">
+        <div class="card-title">🎨 Giao diện &amp; Trải nghiệm</div>
+        <div class="edit-row" style="margin-bottom:12px;">
+          <button class="chip" data-set-theme="dark" type="button">🌙 Tối Obsidian</button>
+          <button class="chip" data-set-theme="paper" type="button">📓 Giấy kẻ ngang</button>
+          <button class="chip" data-set-theme="light" type="button">☀ Sáng tối giản</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="opt-sound-tick" checked> Phát âm thanh nhẹ khi tick xong thói quen
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;">
+          <input type="checkbox" id="opt-show-quote" checked> Hiển thị châm ngôn tiếng Nga hằng ngày
+        </label>
+      </div>
+
+      <!-- MẪU THÓI QUEN NHANH -->
+      <div class="card">
+        <div class="card-title">🚀 Bộ mẫu khởi đầu nhanh · Быстрый шаблон</div>
+        <p class="muted" style="margin:0 0 10px;">Thêm nhanh 4 thói quen cốt lõi (Học tiếng Nga, Deep Work, Rèn thể lực, Đọc sách) vào kế hoạch đang chọn — không xóa dữ liệu cũ của bạn.</p>
+        <button class="btn-secondary" id="btn-add-template" type="button">+ Thêm bộ mẫu vào kế hoạch hiện tại</button>
+      </div>
+
+      <!-- ĐỒNG BỘ GOOGLE FIREBASE -->
+      <div class="card">
+        <div class="card-title">☁ Đồng bộ đám mây (Google)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn-primary" id="dong-bo-dang-nhap" type="button" hidden>Đăng nhập bằng Google</button>
+          <button class="btn-secondary" id="dong-bo-dang-xuat" type="button" hidden>Đăng xuất</button>
+        </div>
+        <div class="muted" id="dong-bo-tai-khoan"></div>
+        <div class="muted" id="dong-bo-trang-thai" style="margin-top:4px;"></div>
+      </div>
+
+      <!-- SAO LƯU JSON -->
+      <div class="card">
+        <div class="card-title">💾 Sao lưu &amp; Khôi phục (Offline JSON)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn-secondary" id="xuat-du-lieu" type="button">⬇ Xuất file .JSON</button>
+          <button class="btn-secondary" id="nhap-du-lieu" type="button">⬆ Nhập từ .JSON</button>
+          <input type="file" id="chon-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="muted">Tương thích hoàn toàn với các bản sao lưu cũ của app. Nên xuất định kỳ mỗi tuần để cất trên Drive/USB.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== BOTTOM NAV (MOBILE) ===== -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-tab="today" type="button"><span class="nav-icon">🎯</span>Hôm nay</button>
+  <button class="bnav-btn" data-tab="focus" type="button"><span class="nav-icon">⏱</span>Tập trung</button>
+  <button class="bnav-btn" data-tab="calendar" type="button"><span class="nav-icon">📅</span>Lịch</button>
+  <button class="bnav-btn" data-tab="stats" type="button"><span class="nav-icon">📊</span>Phân tích</button>
+  <button class="bnav-btn" data-tab="settings" type="button"><span class="nav-icon">⚙</span>Hệ thống</button>
+</nav>
 
 <!-- POMODORO TOÀN MÀN HÌNH -->
-<div class="pomo-toan" id="pomo-toan" hidden>
-  <div class="pomo-toan-che-do" id="pt-che-do"></div>
-  <div class="pomo-toan-gio" id="pt-gio">25:00</div>
-  <div class="tien-do pomo-toan-thanh"><div id="pt-thanh"></div></div>
-  <div class="pomo-trang-thai" id="pt-chu-ky"></div>
-  <div class="hang-nut pomo-nut">
-    <button class="them" id="pt-bat-dau" type="button">Bắt đầu</button>
-    <button class="phu" id="pt-bo-qua" type="button">Bỏ qua</button>
-    <button class="phu" id="pt-thoat" type="button">Thoát</button>
+<div class="pomo-full" id="pomo-toan" hidden>
+  <div class="pomo-full-mode" id="pt-che-do">TẬP TRUNG</div>
+  <div class="pomo-full-time" id="pt-gio">25:00</div>
+  <div class="bar-track pomo-full-bar"><div class="bar-fill" id="pt-thanh"></div></div>
+  <div class="muted" id="pt-chu-ky"></div>
+  <div class="pomo-btns">
+    <button class="btn-primary" id="pt-bat-dau" type="button" style="min-width:130px;">Bắt đầu</button>
+    <button class="btn-secondary" id="pt-bo-qua" type="button">Bỏ qua</button>
+    <button class="btn-ghost" id="pt-thoat" type="button">✕ Thoát</button>
   </div>
 </div>
 
 <!-- POMODORO THU NHỎ Ở GÓC -->
 <div class="pomo-mini" id="pomo-mini" hidden>
   <div>
-    <div class="pomo-mini-gio" id="pm-gio">25:00</div>
-    <div class="pomo-mini-che-do" id="pm-che-do"></div>
+    <div class="pomo-mini-time" id="pm-gio">25:00</div>
+    <div class="muted" id="pm-che-do" style="font-size:11px;">Tập trung</div>
   </div>
-  <button class="phu" id="pm-bat-dau" type="button">▶</button>
-  <button class="phu" id="pm-noi" type="button" title="Cửa sổ nổi trên mọi tab">Nổi</button>
-  <button class="phu" id="pm-mo-rong" type="button" aria-label="Phóng to">⤢</button>
+  <button class="btn-secondary" id="pm-bat-dau" type="button" style="padding:7px 11px;">▶</button>
+  <button class="btn-ghost" id="pm-noi" type="button" title="Cửa sổ nổi">⧉</button>
+  <button class="btn-ghost" id="pm-mo-rong" type="button" title="Mở rộng">⤢</button>
 </div>
 
 <script>
-  // ===== 2. DỮ LIỆU =====
-  let keHoach = [];
-  let idDangChon = null;
-
+  // ===== 1. HẰNG SỐ & CẤU HÌNH =====
   const CHU_THU = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   const TAT_CA = [0, 1, 2, 3, 4, 5, 6];
+  const TEN_THANG = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+
+  const DANH_MUC = {
+    all:    { ten: "Tất cả", icon: "✦", mau: "#10b981" },
+    hoctap: { ten: "Học tập", icon: "📚", mau: "#38bdf8" },
+    theluc: { ten: "Thể lực", icon: "💪", mau: "#f59e0b" },
+    kyluat: { ten: "Kỷ luật", icon: "⚡", mau: "#a78bfa" },
+    duan:   { ten: "Dự án",   icon: "💻", mau: "#ec4899" },
+    chung:  { ten: "Chung",   icon: "🌿", mau: "#10b981" }
+  };
+
+  const BUOI_MAP = {
+    all:   "Tất cả buổi",
+    sang:  "🌅 Sáng",
+    chieu: "☀️ Chiều",
+    toi:   "🌙 Tối",
+    batky: "🕒 Bất kỳ"
+  };
+
+  const CHAM_NGON = [
+    { ru: "Дорогу осилит идущий.", vi: "Đường đi sẽ khuất phục trước bước chân người kiên trì." },
+    { ru: "Терпение и труд всё перетрут.", vi: "Kiên nhẫn và lao động sẽ vượt qua mọi trở ngại." },
+    { ru: "Повторение — мать учения.", vi: "Ôn luyện lặp lại là mẹ của sự học." },
+    { ru: "Дело мастера боится.", vi: "Việc khó cũng phải chịu thua người rèn luyện thành thạo." },
+    { ru: "Тише едешь — дальше будешь.", vi: "Đi chắc từng bước sẽ đi được xa hơn." },
+    { ru: "Глаза боятся, а руки делают.", vi: "Mắt thì sợ, nhưng bắt tay vào làm là xong." },
+    { ru: "В здоровом теле — здоровый дух.", vi: "Một tinh thần minh mẫn trong một cơ thể khỏe mạnh." },
+    { ru: "Ученье — свет, а неученье — тьма.", vi: "Học hành là ánh sáng, không học là bóng tối." },
+    { ru: "Маленькими шагами к большой цели.", vi: "Từng bước nhỏ mỗi ngày dẫn đến mục tiêu lớn." },
+    { ru: "Дисциплина — это свобода.", vi: "Kỷ luật chính là tự do." },
+    { ru: "Сегодня лучше, чем вчера.", vi: "Hôm nay tốt hơn chính mình của ngày hôm qua." },
+    { ru: "Без труда не вытащишь и рыбку из пруда.", vi: "Không nỗ lực thì không thể đạt được thành quả." }
+  ];
+
+  // ===== 2. TRẠNG THÁI ỨNG DỤNG & LOCALSTORAGE =====
+  let keHoach = [];
+  let idDangChon = null;
+  let tabHienTai = "today";
+  let locDanhMuc = "all";
+  let locBuoi = "all";
   let thuMoi = TAT_CA.slice();
   const moRong = new Set();
+  let chiSoQuote = new Date().getDate() % CHAM_NGON.length;
+
+  let tuyChon = { theme: "dark", amThanhTick: true, hienQuote: true };
 
   function luuAnToan(key, val) {
-    try { localStorage.setItem(key, val); } catch (e) { console.error("Lỗi lưu localStorage:", e); }
+    try { localStorage.setItem(key, val); } catch (e) { console.error("Storage error:", e); }
   }
 
-  function kh() {
-    return keHoach.find(k => k.id === idDangChon);
+  function docTuyChon() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("habitOsPrefs"));
+      if (saved) tuyChon = Object.assign(tuyChon, saved);
+      else if (localStorage.getItem("giaoDienToi") === "0") tuyChon.theme = "light";
+    } catch (e) {}
   }
+  function luuTuyChon() {
+    luuAnToan("habitOsPrefs", JSON.stringify(tuyChon));
+    luuAnToan("giaoDienToi", tuyChon.theme === "dark" ? "1" : "0");
+  }
+
+  function kh() { return keHoach.find(k => k.id === idDangChon) || keHoach[0]; }
 
   function luu() {
     luuAnToan("keHoachV2", JSON.stringify(keHoach));
@@ -553,88 +1046,118 @@
     sauKhiLuu();
   }
 
-  function doc() {
-    let data = null;
-    try { data = JSON.parse(localStorage.getItem("keHoachV2")); } catch (e) {}
-
-    if (!Array.isArray(data) || data.length === 0) {
-      let cu = [];
-      try { cu = JSON.parse(localStorage.getItem("thoiQuen")) || []; } catch (e) {}
-      data = [{ id: Date.now(), ten: "Chung", batDau: "", ketThuc: "", thoiQuen: cu, ghiChu: {} }];
-    }
-
+  function chuanHoaKeHoach(data) {
     data.forEach(k => {
       if (!k.ghiChu || typeof k.ghiChu !== "object") k.ghiChu = {};
+      if (!k.tamTrang || typeof k.tamTrang !== "object") k.tamTrang = {};
+      if (!Array.isArray(k.thoiQuen)) k.thoiQuen = [];
       k.thoiQuen.forEach(t => {
         if (!Array.isArray(t.thu) || t.thu.length === 0) t.thu = TAT_CA.slice();
         if (!t.loai) t.loai = "tick";
         if (!(t.mucTieu >= 1)) t.mucTieu = 1;
-        if (!t.tienDo) t.tienDo = {};
+        if (!t.tienDo || typeof t.tienDo !== "object") t.tienDo = {};
+        if (!Array.isArray(t.ngay)) t.ngay = [];
+        if (!Array.isArray(t.nghiPhep)) t.nghiPhep = [];
+        if (!t.danhMuc || !DANH_MUC[t.danhMuc]) t.danhMuc = "chung";
+        if (!t.buoi || !BUOI_MAP[t.buoi]) t.buoi = "batky";
       });
     });
+    return data;
+  }
 
-    keHoach = data;
+  function doc() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem("keHoachV2")); } catch (e) {}
+    if (!Array.isArray(data) || data.length === 0) {
+      let cu = [];
+      try { cu = JSON.parse(localStorage.getItem("thoiQuen")) || []; } catch (e) {}
+      data = [{ id: Date.now(), ten: "Chung", batDau: "", ketThuc: "", thoiQuen: cu, ghiChu: {}, tamTrang: {} }];
+    }
+    keHoach = chuanHoaKeHoach(data);
     const luuId = Number(localStorage.getItem("keHoachDangChon"));
     idDangChon = keHoach.some(k => k.id === luuId) ? luuId : keHoach[0].id;
     luu();
   }
 
-  // ===== 2B. CHẾ ĐỘ SÁNG / TỐI =====
-  function apDungTheme(toi) {
-    document.body.classList.toggle("toi", toi);
-    document.getElementById("nut-theme").textContent = toi ? "☀ Sáng" : "🌙 Tối";
-    luuAnToan("giaoDienToi", toi ? "1" : "0");
+  // ===== 3. GIAO DIỆN, ZEN MODE & ĐIỀU HƯỚNG TAB =====
+  function apDungTheme(theme) {
+    tuyChon.theme = ["dark", "paper", "light"].includes(theme) ? theme : "dark";
+    document.body.classList.remove("theme-paper", "theme-light");
+    if (tuyChon.theme === "paper") document.body.classList.add("theme-paper");
+    if (tuyChon.theme === "light") document.body.classList.add("theme-light");
+
+    const nhan = { dark: "🌙 Tối", paper: "📓 Giấy", light: "☀ Sáng" };
+    document.getElementById("btn-theme").textContent = nhan[tuyChon.theme];
+    const meta = document.getElementById("meta-theme-color");
+    if (meta) meta.content = tuyChon.theme === "dark" ? "#0c100f" : (tuyChon.theme === "paper" ? "#f8f4ea" : "#f2f6f4");
+
+    document.querySelectorAll("[data-set-theme]").forEach(b => {
+      b.classList.toggle("bat", b.dataset.setTheme === tuyChon.theme);
+    });
+    luuTuyChon();
   }
-  function khoiDongTheme() {
-    const daLuu = localStorage.getItem("giaoDienToi");
-    apDungTheme(daLuu === "1");
-    document.getElementById("nut-theme").onclick = () => {
-      apDungTheme(!document.body.classList.contains("toi"));
+
+  function chuyenTab(tab) {
+    tabHienTai = tab;
+    ["today", "focus", "calendar", "stats", "settings"].forEach(t => {
+      document.getElementById("view-" + t).hidden = (t !== tab);
+    });
+    document.querySelectorAll("[data-tab]").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    const titles = {
+      today: "Мои привычки",
+      focus: "Tập trung · Фокус",
+      calendar: "Lịch · Календарь",
+      stats: "Phân tích · Статистика",
+      settings: "Hệ thống · Система"
     };
+    document.getElementById("page-title").textContent = titles[tab];
+    if (tab === "calendar") veLich();
+    if (tab === "stats") veThongKe();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  // ===== 3. HÀM HỖ TRỢ VỀ NGÀY =====
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    b.onclick = () => chuyenTab(b.dataset.tab);
+  });
+
+  document.getElementById("btn-theme").onclick = () => {
+    const order = ["dark", "paper", "light"];
+    apDungTheme(order[(order.indexOf(tuyChon.theme) + 1) % order.length]);
+  };
+  document.querySelectorAll("[data-set-theme]").forEach(b => {
+    b.onclick = () => apDungTheme(b.dataset.setTheme);
+  });
+
+  document.getElementById("btn-zen").onclick = () => {
+    const bat = document.body.classList.toggle("zen-mode");
+    document.getElementById("btn-zen").classList.toggle("active", bat);
+  };
+
+  // ===== 4. HÀM NGÀY THÁNG =====
   function chuoiNgay(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const t = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${t}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-  function lui(soNgay) {
-    const d = new Date();
-    d.setDate(d.getDate() - soNgay);
-    return chuoiNgay(d);
-  }
+  function lui(n) { const d = new Date(); d.setDate(d.getDate() - n); return chuoiNgay(d); }
   const homNay = () => lui(0);
+  function ghepNgay(y, m, d) { return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; }
+  function chenhLech(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+  function congNgay(s, n) { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return chuoiNgay(d); }
+  function dinhDang(s) { const [y, m, d] = s.split("-"); return `${d}.${m}.${y}`; }
+  function chiSoThu(s) { return (new Date(s + "T00:00:00").getDay() + 6) % 7; }
+  function coLich(tq, s) { return tq.thu.includes(chiSoThu(s)); }
+  const laNgay = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-  function ghepNgay(y, m, d) {
-    return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  }
-  function chenhLech(a, b) {
-    return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
-  }
-  function congNgay(s, n) {
-    const d = new Date(s + "T00:00:00");
-    d.setDate(d.getDate() + n);
-    return chuoiNgay(d);
-  }
-  function dinhDang(s) {
-    const [y, m, d] = s.split("-");
-    return `${d}.${m}.${y}`;
-  }
-  function chiSoThu(s) {
-    return (new Date(s + "T00:00:00").getDay() + 6) % 7;
-  }
-  function coLich(tq, s) {
-    return tq.thu.includes(chiSoThu(s));
-  }
-
+  // Chuỗi liên tiếp: ngày nghỉ phép (nghiPhep) giữ nguyên chuỗi không bị đứt
   function tinhChuoi(tq) {
     let dem = 0;
+    const freeze = tq.nghiPhep || [];
     for (let i = 0; i < 400; i++) {
       const s = lui(i);
       if (!coLich(tq, s)) continue;
       if (tq.ngay.includes(s)) dem++;
+      else if (freeze.includes(s)) continue;
       else if (i === 0) continue;
       else break;
     }
@@ -649,7 +1172,7 @@
     for (let i = 0; i < soNgay; i++) {
       const s = congNgay(k.batDau, i);
       k.thoiQuen.forEach(t => {
-        if (coLich(t, s)) {
+        if (coLich(t, s) && !(t.nghiPhep || []).includes(s)) {
           canLam++;
           if (t.ngay.includes(s)) xong++;
         }
@@ -658,30 +1181,150 @@
     return canLam === 0 ? 0 : Math.round(xong / canLam * 100);
   }
 
-  // ===== 4. TRẠNG THÁI LỊCH =====
-  let ngayChon = homNay();
-  let thangXem = new Date();
-  thangXem.setDate(1);
-  const TEN_THANG = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+  // ===== 5. ÂM THANH MICRO-FEEDBACK & AMBIENT ENGINE (100% OFFLINE) =====
+  let pAudio = null;
+  function layAudio() {
+    pAudio = pAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if (pAudio.state === "suspended") pAudio.resume().catch(() => {});
+    return pAudio;
+  }
+  function amThanhTick() {
+    if (!tuyChon.amThanhTick) return;
+    try {
+      const ac = layAudio();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(660, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(990, ac.currentTime + 0.08);
+      g.gain.setValueAtTime(0.12, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.14);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 0.15);
+    } catch (e) {}
+  }
+  function beep() {
+    try {
+      const ac = layAudio();
+      [0, 0.35, 0.7].forEach(t => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.connect(g); g.connect(ac.destination);
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.18, ac.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.25);
+        o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.25);
+      });
+    } catch (e) {}
+  }
 
-  // ===== 5. HÀNH ĐỘNG =====
+  // Bộ tạo âm thanh tập trung (Web Audio API — không cần tải file)
+  let ambMode = "off", ambNodes = [], ambGain = null;
+  function tatAmThanhNen() {
+    ambNodes.forEach(n => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (e) {} });
+    ambNodes = []; ambGain = null;
+  }
+  function batAmThanhNen(mode) {
+    tatAmThanhNen();
+    ambMode = mode;
+    const labels = { off: "Tắt", rain: "Đang phát: Mưa rơi", brown: "Đang phát: Deep Noise", drone: "Đang phát: Focus Tone" };
+    document.getElementById("sound-status").textContent = labels[mode] || "Tắt";
+    document.querySelectorAll("#sound-grid button").forEach(b => {
+      b.className = b.dataset.sound === mode ? "btn-primary" : "btn-secondary";
+    });
+    if (mode === "off") return;
+
+    try {
+      const ac = layAudio();
+      const vol = Number(document.getElementById("sound-vol").value) || 0.35;
+      ambGain = ac.createGain();
+      ambGain.gain.value = vol * 0.25;
+      ambGain.connect(ac.destination);
+
+      if (mode === "drone") {
+        [174, 261.63, 348].forEach(freq => {
+          const osc = ac.createOscillator();
+          osc.type = "sine"; osc.frequency.value = freq;
+          const g = ac.createGain(); g.gain.value = 0.16;
+          osc.connect(g); g.connect(ambGain);
+          osc.start(); ambNodes.push(osc, g);
+        });
+      } else {
+        const bufferSize = ac.sampleRate * 3;
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (mode === "brown") {
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          } else {
+            data[i] = (lastOut + 0.08 * white) / 1.08;
+            lastOut = data[i];
+            data[i] *= 1.6;
+          }
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buffer; src.loop = true;
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = mode === "brown" ? 320 : 1200;
+        src.connect(filter); filter.connect(ambGain);
+        src.start(); ambNodes.push(src, filter);
+      }
+    } catch (e) { console.error(e); }
+  }
+  document.querySelectorAll("#sound-grid button").forEach(b => {
+    b.onclick = () => batAmThanhNen(b.dataset.sound);
+  });
+  document.getElementById("sound-vol").oninput = e => {
+    if (ambGain) ambGain.gain.value = Number(e.target.value) * 0.25;
+  };
+
+  // ===== 6. TRẠNG THÁI NGÀY & HÀNH ĐỘNG THÓI QUEN =====
+  let ngayChon = homNay();
+  let thangXem = new Date(); thangXem.setDate(1);
+
   function them(ten) {
     const loai = document.getElementById("loai-moi").value;
+    const danhMuc = document.getElementById("dm-moi").value;
+    const buoi = document.getElementById("buoi-moi").value;
     let muc = Math.round(Number(document.getElementById("muc-tieu-moi").value));
     if (!(muc >= 1)) muc = loai === "thoigian" ? 40 : 2;
     muc = Math.min(muc, 1000);
     kh().thoiQuen.push({
       id: Date.now(), ten: ten.trim(), ngay: [], thu: thuMoi.slice(),
-      loai: loai, mucTieu: loai === "tick" ? 1 : muc, tienDo: {}
+      loai, mucTieu: loai === "tick" ? 1 : muc, tienDo: {},
+      nghiPhep: [], danhMuc, buoi
     });
     luu(); ve();
   }
+
   function bamTick(id) {
     const tq = kh().thoiQuen.find(x => x.id === id);
-    if (tq.ngay.includes(ngayChon)) tq.ngay = tq.ngay.filter(n => n !== ngayChon);
-    else tq.ngay.push(ngayChon);
+    if (!tq) return;
+    tq.nghiPhep = (tq.nghiPhep || []).filter(n => n !== ngayChon);
+    if (tq.ngay.includes(ngayChon)) {
+      tq.ngay = tq.ngay.filter(n => n !== ngayChon);
+    } else {
+      tq.ngay.push(ngayChon);
+      amThanhTick();
+    }
     luu(); ve();
   }
+
+  function bamNghiPhep(id) {
+    const tq = kh().thoiQuen.find(x => x.id === id);
+    if (!tq) return;
+    if (!tq.nghiPhep) tq.nghiPhep = [];
+    if (tq.nghiPhep.includes(ngayChon)) {
+      tq.nghiPhep = tq.nghiPhep.filter(n => n !== ngayChon);
+    } else {
+      tq.ngay = tq.ngay.filter(n => n !== ngayChon);
+      tq.nghiPhep.push(ngayChon);
+    }
+    luu(); ve();
+  }
+
   function xoa(id) {
     const tq = kh().thoiQuen.find(x => x.id === id);
     if (confirm(`Xóa thói quen "${tq.ten}"?`)) {
@@ -689,17 +1332,14 @@
       luu(); ve();
     }
   }
-  // Đổi tên thói quen
   function doiTen(id) {
     const tq = kh().thoiQuen.find(x => x.id === id);
     const moi = prompt("Nhập tên mới cho thói quen:", tq.ten);
     if (moi === null) return;
     const sach = moi.trim().slice(0, 80);
     if (!sach) return;
-    tq.ten = sach;
-    luu(); ve();
+    tq.ten = sach; luu(); ve();
   }
-  // Đổi vị trí thói quen lên (-1) hoặc xuống (+1)
   function doiViTri(id, huong) {
     const ds = kh().thoiQuen;
     const idx = ds.findIndex(x => x.id === id);
@@ -711,19 +1351,18 @@
   function doiThu(id, idx) {
     const tq = kh().thoiQuen.find(x => x.id === id);
     if (tq.thu.includes(idx)) {
-      if (tq.thu.length === 1) { alert("Thói quen cần ít nhất 1 ngày trong tuần."); return; }
+      if (tq.thu.length === 1) { alert("Cần giữ ít nhất 1 ngày trong tuần."); return; }
       tq.thu = tq.thu.filter(n => n !== idx);
-    } else {
-      tq.thu.push(idx);
-      tq.thu.sort();
-    }
+    } else { tq.thu.push(idx); tq.thu.sort(); }
     luu(); ve();
   }
   function doiTienDo(id, soLuong) {
     const tq = kh().thoiQuen.find(x => x.id === id);
     if (!tq.tienDo) tq.tienDo = {};
+    const truoc = tq.ngay.includes(ngayChon);
     tq.tienDo[ngayChon] = Math.max(0, (tq.tienDo[ngayChon] || 0) + soLuong);
     dongBoNgay(tq, ngayChon);
+    if (!truoc && tq.ngay.includes(ngayChon)) amThanhTick();
     luu(); ve();
   }
   function dongBoNgay(tq, ngay) {
@@ -741,9 +1380,9 @@
     Object.keys(tq.tienDo || {}).forEach(n => dongBoNgay(tq, n));
     luu(); ve();
   }
+
   function chonKeHoach(id) {
-    idDangChon = id;
-    ngayChon = homNay();
+    idDangChon = id; ngayChon = homNay();
     thangXem = new Date(); thangXem.setDate(1);
     luu(); ve();
   }
@@ -759,11 +1398,9 @@
 
   function moForm() {
     const t = new Date();
-    const dau = new Date(t.getFullYear(), t.getMonth(), 1);
-    const cuoi = new Date(t.getFullYear(), t.getMonth() + 3, 0);
     document.getElementById("kh-ten").value = "";
-    document.getElementById("kh-bat-dau").value = chuoiNgay(dau);
-    document.getElementById("kh-ket-thuc").value = chuoiNgay(cuoi);
+    document.getElementById("kh-bat-dau").value = chuoiNgay(new Date(t.getFullYear(), t.getMonth(), 1));
+    document.getElementById("kh-ket-thuc").value = chuoiNgay(new Date(t.getFullYear(), t.getMonth() + 3, 0));
     document.getElementById("form-kh").hidden = false;
     document.getElementById("kh-ten").focus();
   }
@@ -774,49 +1411,154 @@
     const kt = document.getElementById("kh-ket-thuc").value;
     if (!ten) { alert("Hãy nhập tên kế hoạch."); return; }
     if (bd && kt && kt < bd) { alert("Ngày kết thúc phải sau ngày bắt đầu."); return; }
-    const moi = { id: Date.now(), ten: ten, batDau: bd, ketThuc: kt, thoiQuen: [], ghiChu: {} };
-    keHoach.push(moi);
-    dongForm();
-    chonKeHoach(moi.id);
+    const moi = { id: Date.now(), ten, batDau: bd, ketThuc: kt, thoiQuen: [], ghiChu: {}, tamTrang: {} };
+    keHoach.push(moi); dongForm(); chonKeHoach(moi.id);
   }
 
-  // ===== 5B. GHI CHÚ NHANH THEO NGÀY =====
+  // Thêm bộ mẫu nhanh
+  document.getElementById("btn-add-template").onclick = () => {
+    const k = kh();
+    const base = Date.now();
+    const mau = [
+      { id: base + 1, ten: "Ôn từ vựng & ngữ pháp tiếng Nga", ngay: [], thu: [0,1,2,3,4,5,6], loai: "thoigian", mucTieu: 30, tienDo: {}, nghiPhep: [], danhMuc: "hoctap", buoi: "sang" },
+      { id: base + 2, ten: "Deep Work (Học chuyên ngành / Code)", ngay: [], thu: [0,1,2,3,4,5], loai: "thoigian", mucTieu: 60, tienDo: {}, nghiPhep: [], danhMuc: "duan", buoi: "chieu" },
+      { id: base + 3, ten: "Rèn luyện thể lực", ngay: [], thu: [0,1,2,3,4,5], loai: "tick", mucTieu: 1, tienDo: {}, nghiPhep: [], danhMuc: "theluc", buoi: "chieu" },
+      { id: base + 4, ten: "Đọc sách & tổng kết cuối ngày", ngay: [], thu: [0,1,2,3,4,5,6], loai: "tick", mucTieu: 1, tienDo: {}, nghiPhep: [], danhMuc: "kyluat", buoi: "toi" }
+    ];
+    k.thoiQuen.push(...mau);
+    luu(); ve();
+    alert("Đã thêm 4 thói quen mẫu vào kế hoạch \"" + k.ten + "\"!");
+    chuyenTab("today");
+  };
+
+  // ===== 7. NHẬT KÝ NGÀY (MOOD + GHI CHÚ) =====
   let henLuuGhiChu = null;
   function veGhiChu() {
     const k = kh();
     if (!k.ghiChu) k.ghiChu = {};
-    const o = document.getElementById("ghi-chu-o");
-    o.value = k.ghiChu[ngayChon] || "";
+    if (!k.tamTrang) k.tamTrang = {};
+    document.getElementById("ghi-chu-o").value = k.ghiChu[ngayChon] || "";
     document.getElementById("ghi-chu-trang-thai").textContent = "";
+    const curMood = k.tamTrang[ngayChon] || "";
+    document.querySelectorAll("#mood-row .mood-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.mood === curMood);
+    });
   }
+  document.querySelectorAll("#mood-row .mood-btn").forEach(b => {
+    b.onclick = () => {
+      const k = kh();
+      if (!k.tamTrang) k.tamTrang = {};
+      k.tamTrang[ngayChon] = k.tamTrang[ngayChon] === b.dataset.mood ? "" : b.dataset.mood;
+      luu(); veGhiChu();
+    };
+  });
   document.getElementById("ghi-chu-o").addEventListener("input", e => {
     const k = kh();
     if (!k.ghiChu) k.ghiChu = {};
-    const noiDung = e.target.value.trim();
-    if (noiDung) k.ghiChu[ngayChon] = e.target.value;
+    if (e.target.value.trim()) k.ghiChu[ngayChon] = e.target.value;
     else delete k.ghiChu[ngayChon];
-
     document.getElementById("ghi-chu-trang-thai").textContent = "Đang lưu...";
     clearTimeout(henLuuGhiChu);
     henLuuGhiChu = setTimeout(() => {
       luu();
       document.getElementById("ghi-chu-trang-thai").textContent = "Đã lưu ✓";
-    }, 400);
+    }, 380);
   });
 
-  // ===== 6. VẼ TAB + THÔNG TIN KẾ HOẠCH =====
+  // ===== 8. VẼ HERO, BỘ LỌC & DANH SÁCH THÓI QUEN =====
+  function tinhCapDo() {
+    let tongTick = 0;
+    keHoach.forEach(k => k.thoiQuen.forEach(t => { tongTick += t.ngay.length; }));
+    const tongPomo = Object.values(pomo.dem || {}).reduce((a, b) => a + b, 0);
+    const xp = tongTick * 10 + tongPomo * 15;
+    const lv = Math.floor(Math.sqrt(xp / 25)) + 1;
+    const ranks = ["Tân binh", "Kỷ luật", "Bền bỉ", "Bản lĩnh", "Tinh nhuệ", "Bậc thầy"];
+    const name = ranks[Math.min(ranks.length - 1, Math.floor((lv - 1) / 2))];
+    return { lv, name, xp };
+  }
+
+  function veHero() {
+    const k = kh();
+    const homNayLam = k.thoiQuen.filter(t => coLich(t, ngayChon) && !(t.nghiPhep || []).includes(ngayChon));
+    const tong = homNayLam.length;
+    const xong = homNayLam.filter(t => t.ngay.includes(ngayChon)).length;
+    const pt = tong ? Math.round(xong / tong * 100) : 0;
+
+    document.getElementById("hero-pct").textContent = pt + "%";
+    document.getElementById("hero-frac").textContent = `${xong}/${tong}`;
+    const circ = 263.89;
+    document.getElementById("hero-ring").style.strokeDashoffset = circ * (1 - pt / 100);
+
+    // Tổng phút tập trung trong ngày đang chọn (thói quen thời gian + Pomodoro)
+    let phutTQ = 0;
+    k.thoiQuen.forEach(t => {
+      if (t.loai === "thoigian") phutTQ += (t.tienDo && t.tienDo[ngayChon]) || 0;
+    });
+    const soPomo = (pomo.dem && pomo.dem[ngayChon]) || 0;
+    const phutTong = Math.max(phutTQ, soPomo * pomo.focus);
+    document.getElementById("m-deepwork").textContent = phutTong >= 60
+      ? `${Math.floor(phutTong / 60)}h${phutTong % 60 ? (phutTong % 60) + "p" : ""}`
+      : `${phutTong}p`;
+
+    let maxStreak = 0;
+    k.thoiQuen.forEach(t => { maxStreak = Math.max(maxStreak, tinhChuoi(t)); });
+    document.getElementById("m-streak").textContent = "🔥 " + maxStreak;
+    document.getElementById("m-pomo").textContent = String(soPomo);
+
+    const r = tinhCapDo();
+    document.getElementById("m-rank").textContent = "Lv." + r.lv;
+    document.getElementById("m-rank-name").textContent = r.name;
+
+    const qBox = document.getElementById("quote-box");
+    qBox.hidden = !tuyChon.hienQuote;
+    const q = CHAM_NGON[chiSoQuote % CHAM_NGON.length];
+    document.getElementById("quote-ru").textContent = "«" + q.ru + "»";
+    document.getElementById("quote-vi").textContent = q.vi;
+  }
+
+  document.getElementById("quote-box").onclick = () => {
+    chiSoQuote = (chiSoQuote + 1) % CHAM_NGON.length;
+    veHero();
+  };
+
+  function veBoLoc() {
+    const catRow = document.getElementById("filter-cat-row");
+    catRow.innerHTML = "";
+    Object.keys(DANH_MUC).forEach(key => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (locDanhMuc === key ? " bat" : "");
+      b.textContent = `${DANH_MUC[key].icon} ${DANH_MUC[key].ten}`;
+      b.onclick = () => { locDanhMuc = key; ve(); };
+      catRow.appendChild(b);
+    });
+
+    const timeRow = document.getElementById("filter-time-row");
+    timeRow.innerHTML = "";
+    Object.keys(BUOI_MAP).forEach(key => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (locBuoi === key ? " bat" : "");
+      b.textContent = BUOI_MAP[key];
+      b.onclick = () => { locBuoi = key; ve(); };
+      timeRow.appendChild(b);
+    });
+  }
+
   function veTab() {
     const hang = document.getElementById("tab-hang");
     hang.innerHTML = "";
     keHoach.forEach(k => {
       const nut = document.createElement("button");
-      nut.className = "tab" + (k.id === idDangChon ? " chon" : "");
+      nut.type = "button";
+      nut.className = "chip" + (k.id === idDangChon ? " bat" : "");
       nut.textContent = k.ten;
       nut.onclick = () => chonKeHoach(k.id);
       hang.appendChild(nut);
     });
     const nutThem = document.createElement("button");
-    nutThem.className = "tab them-kh";
+    nutThem.type = "button";
+    nutThem.className = "chip dashed";
     nutThem.textContent = "+ Kế hoạch";
     nutThem.onclick = moForm;
     hang.appendChild(nutThem);
@@ -824,31 +1566,24 @@
 
   function veThongTin() {
     const k = kh();
-    let dong1 = "Không giới hạn thời gian";
+    let dong1 = "Kế hoạch linh hoạt (không giới hạn ngày)";
     let dong2 = "";
     if (k.batDau && k.ketThuc) {
       dong1 = `${dinhDang(k.batDau)} – ${dinhDang(k.ketThuc)}`;
       const tong = chenhLech(k.batDau, k.ketThuc) + 1;
       const h = homNay();
       if (h < k.batDau) dong2 = `Bắt đầu sau ${chenhLech(h, k.batDau)} ngày`;
-      else if (h > k.ketThuc) dong2 = "Kế hoạch đã kết thúc";
-      else {
-        const d = chenhLech(k.batDau, h) + 1;
-        dong2 = `Ngày ${d}/${tong} · còn ${tong - d} ngày`;
-      }
+      else if (h > k.ketThuc) dong2 = "Đã kết thúc";
+      else { const d = chenhLech(k.batDau, h) + 1; dong2 = `Ngày ${d}/${tong} · còn ${tong - d} ngày`; }
       const pt = tinhPhanTram(k);
       if (pt !== null) dong2 += ` · Hoàn thành ${pt}%`;
     }
     document.getElementById("thong-tin-kh").innerHTML = `
-      <div>
-        <div><strong>${dong1}</strong></div>
-        <div class="dong">${dong2}</div>
-      </div>
-      <button class="xoa-kh" id="xoa-kh">Xóa kế hoạch</button>`;
+      <div><strong>${dong1}</strong>${dong2 ? `<div class="muted">${dong2}</div>` : ""}</div>
+      <button class="btn-danger-link" id="xoa-kh" type="button">Xóa kế hoạch</button>`;
     document.getElementById("xoa-kh").onclick = xoaKeHoach;
   }
 
-  // ===== 7. VẼ NÚT CHỌN NGÀY CHO THÓI QUEN MỚI =====
   function veChonThu() {
     const hang = document.getElementById("chon-thu");
     hang.innerHTML = "";
@@ -858,45 +1593,221 @@
       nut.className = "chip" + (thuMoi.includes(idx) ? " bat" : "");
       nut.textContent = ten;
       nut.onclick = () => {
-        if (thuMoi.includes(idx)) {
-          if (thuMoi.length === 1) return;
-          thuMoi = thuMoi.filter(n => n !== idx);
-        } else {
-          thuMoi.push(idx);
-          thuMoi.sort();
-        }
+        if (thuMoi.includes(idx)) { if (thuMoi.length === 1) return; thuMoi = thuMoi.filter(n => n !== idx); }
+        else { thuMoi.push(idx); thuMoi.sort(); }
         veChonThu();
       };
       hang.appendChild(nut);
     });
-    [["Mỗi ngày", [0,1,2,3,4,5,6]], ["T2–T6", [0,1,2,3,4]], ["T2·T4·T6", [0,2,4]]].forEach(([nhan, thu]) => {
+    [["Mỗi ngày", [0,1,2,3,4,5,6]], ["T2–T6", [0,1,2,3,4]], ["T2·T4·T6", [0,2,4]], ["T3·T5", [1,3]]].forEach(([nhan, thu]) => {
       const nut = document.createElement("button");
-      nut.type = "button";
-      nut.className = "preset";
-      nut.textContent = nhan;
+      nut.type = "button"; nut.className = "mini-chip"; nut.textContent = nhan;
       nut.onclick = () => { thuMoi = thu.slice(); veChonThu(); };
       hang.appendChild(nut);
     });
   }
 
-  // ===== 8. VẼ LỊCH =====
+  function ve() {
+    const k = kh();
+    const laHomNay = ngayChon === homNay();
+    veHero();
+    veTab();
+    veThongTin();
+    veBoLoc();
+    veChonThu();
+    veGhiChu();
+
+    const tenNgay = new Date(ngayChon + "T00:00:00").toLocaleDateString("ru-RU",
+      { weekday: "long", day: "numeric", month: "long" });
+    document.getElementById("dang-xem-ten").textContent = laHomNay ? "Сегодня · Hôm nay" : (tenNgay.charAt(0).toUpperCase() + tenNgay.slice(1));
+    document.getElementById("ve-nay").hidden = laHomNay;
+
+    const ds = document.getElementById("danh-sach");
+    ds.innerHTML = "";
+
+    let list = k.thoiQuen.filter(t => {
+      if (locDanhMuc !== "all" && t.danhMuc !== locDanhMuc) return false;
+      if (locBuoi !== "all" && t.buoi !== locBuoi) return false;
+      return true;
+    });
+
+    if (list.length === 0) {
+      ds.innerHTML = `<div class="empty-state">Chưa có thói quen nào khớp bộ lọc.<br>Hãy thêm mới ở mục <strong>+ Thêm thói quen mới</strong> phía trên.</div>`;
+    } else {
+      const coLichTruoc = list.filter(t => coLich(t, ngayChon)).concat(list.filter(t => !coLich(t, ngayChon)));
+      coLichTruoc.forEach(tq => {
+        const lamHomNay = coLich(tq, ngayChon);
+        const nghiPhep = (tq.nghiPhep || []).includes(ngayChon);
+        const xong = lamHomNay && !nghiPhep && tq.ngay.includes(ngayChon);
+        const chuoi = tinhChuoi(tq);
+        const viTriGoc = k.thoiQuen.findIndex(x => x.id === tq.id);
+        const cat = DANH_MUC[tq.danhMuc] || DANH_MUC.chung;
+
+        let spark = "";
+        for (let i = 6; i >= 0; i--) {
+          const s = lui(i);
+          let lop = "";
+          if (!coLich(tq, s)) lop = "nghi";
+          else if ((tq.nghiPhep || []).includes(s)) lop = "freeze";
+          else if (tq.ngay.includes(s)) lop = "co";
+          spark += `<div class="sp-dot ${lop}" title="${s}"></div>`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "habit-card" + (xong ? " done-today" : "") + (!lamHomNay ? " rest-day" : "") + (nghiPhep ? " frozen-day" : "");
+        card.style.setProperty("--cat-color", cat.mau);
+
+        const tickLabel = nghiPhep ? "🛡" : (xong ? "✓" : "");
+        const tickClass = "tick-btn" + (xong ? " done" : "") + (nghiPhep ? " frozen" : "");
+
+        card.innerHTML = `
+          <div class="habit-top">
+            <button class="${tickClass}" ${lamHomNay && tq.loai === "tick" ? "" : "disabled"} aria-label="Đánh dấu">${tickLabel}</button>
+            <div class="habit-info">
+              <div class="habit-name"></div>
+              <div class="habit-meta">
+                ${chuoi > 0 ? `<span class="badge streak">🔥 ${chuoi}</span>` : ""}
+                <span class="badge">${cat.icon} ${cat.ten}</span>
+                ${tq.buoi !== "batky" ? `<span class="badge">${BUOI_MAP[tq.buoi]}</span>` : ""}
+                ${!lamHomNay ? `<span class="badge">Ngày nghỉ</span>` : ""}
+                ${nghiPhep ? `<span class="badge" style="color:var(--info);">🛡 Nghỉ phép</span>` : ""}
+              </div>
+            </div>
+            <div class="spark-7">${spark}</div>
+            <button class="icon-btn btn-cfg" type="button" title="Tùy chỉnh">⚙</button>
+            <button class="icon-btn del btn-del" type="button" title="Xóa">×</button>
+          </div>
+          <div class="edit-drawer" hidden></div>`;
+
+        card.querySelector(".habit-name").textContent = tq.ten;
+        card.querySelector(".tick-btn").onclick = () => bamTick(tq.id);
+        card.querySelector(".btn-del").onclick = () => xoa(tq.id);
+
+        // Khối mục tiêu theo thời gian / số lần
+        if (tq.loai !== "tick" && lamHomNay && !nghiPhep) {
+          const donVi = tq.loai === "thoigian" ? "phút" : "lần";
+          const da = (tq.tienDo && tq.tienDo[ngayChon]) || 0;
+          const pt = Math.min(100, Math.round(da / tq.mucTieu * 100));
+          const box = document.createElement("div");
+          box.className = "goal-box";
+          box.innerHTML = `
+            <div class="goal-top">
+              <span><strong>${da}</strong> / ${tq.mucTieu} ${donVi} (${pt}%)</span>
+              <button class="btn-danger-link btn-goal" type="button">Sửa mục tiêu</button>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pt}%"></div></div>
+            <div class="goal-actions"></div>`;
+          const act = box.querySelector(".goal-actions");
+          const addBtn = (lbl, fn) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "mini-chip"; b.textContent = lbl; b.onclick = fn;
+            act.appendChild(b);
+          };
+          if (tq.loai === "solan") {
+            addBtn("−1", () => doiTienDo(tq.id, -1));
+            addBtn("+1", () => doiTienDo(tq.id, 1));
+            addBtn("+5", () => doiTienDo(tq.id, 5));
+          } else {
+            addBtn("+10p", () => doiTienDo(tq.id, 10));
+            addBtn("+25p", () => doiTienDo(tq.id, 25));
+            addBtn("+45p", () => doiTienDo(tq.id, 45));
+            addBtn("Khác...", () => {
+              const v = Math.round(Number(prompt("Nhập số phút cộng thêm (số âm để trừ):", "15")));
+              if (v) doiTienDo(tq.id, v);
+            });
+          }
+          box.querySelector(".btn-goal").onclick = () => doiMucTieu(tq.id);
+          card.querySelector(".habit-top").after(box);
+        }
+
+        // Khung cài đặt mở rộng (⚙)
+        const drawer = card.querySelector(".edit-drawer");
+        drawer.hidden = !moRong.has(tq.id);
+        card.querySelector(".btn-cfg").onclick = () => {
+          moRong.has(tq.id) ? moRong.delete(tq.id) : moRong.add(tq.id);
+          ve();
+        };
+
+        if (!drawer.hidden) {
+          const row1 = document.createElement("div");
+          row1.className = "edit-row";
+          const mkBtn = (txt, fn, dis = false) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "mini-chip"; b.textContent = txt;
+            b.disabled = dis; if (dis) b.style.opacity = ".4";
+            b.onclick = fn; row1.appendChild(b);
+          };
+          mkBtn("✎ Đổi tên", () => doiTen(tq.id));
+          mkBtn("↑ Lên", () => doiViTri(tq.id, -1), viTriGoc === 0);
+          mkBtn("↓ Xuống", () => doiViTri(tq.id, 1), viTriGoc === k.thoiQuen.length - 1);
+          if (lamHomNay) mkBtn(nghiPhep ? "🛡 Hủy nghỉ phép" : "🛡 Nghỉ phép (giữ chuỗi)", () => bamNghiPhep(tq.id));
+
+          // Đổi danh mục & buổi nhanh
+          const row2 = document.createElement("div");
+          row2.className = "edit-row";
+          const selCat = document.createElement("select");
+          selCat.className = "input"; selCat.style.width = "auto"; selCat.style.padding = "5px 8px";
+          Object.keys(DANH_MUC).filter(x => x !== "all").forEach(key => {
+            const o = document.createElement("option");
+            o.value = key; o.textContent = `${DANH_MUC[key].icon} ${DANH_MUC[key].ten}`;
+            if (tq.danhMuc === key) o.selected = true;
+            selCat.appendChild(o);
+          });
+          selCat.onchange = () => { tq.danhMuc = selCat.value; luu(); ve(); };
+
+          const selTime = document.createElement("select");
+          selTime.className = "input"; selTime.style.width = "auto"; selTime.style.padding = "5px 8px";
+          Object.keys(BUOI_MAP).filter(x => x !== "all").forEach(key => {
+            const o = document.createElement("option");
+            o.value = key; o.textContent = BUOI_MAP[key];
+            if (tq.buoi === key) o.selected = true;
+            selTime.appendChild(o);
+          });
+          selTime.onchange = () => { tq.buoi = selTime.value; luu(); ve(); };
+          row2.append(selCat, selTime);
+
+          // Sửa ngày trong tuần
+          const row3 = document.createElement("div");
+          row3.className = "edit-row";
+          CHU_THU.forEach((ten, idx) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "chip" + (tq.thu.includes(idx) ? " bat" : "");
+            b.textContent = ten; b.onclick = () => doiThu(tq.id, idx);
+            row3.appendChild(b);
+          });
+
+          drawer.append(row1, row2, row3);
+        }
+
+        ds.appendChild(card);
+      });
+    }
+
+    vePomoNoi();
+    if (tabHienTai === "calendar") veLich();
+    if (tabHienTai === "stats") veThongKe();
+  }
+
+  document.getElementById("ve-nay").onclick = () => {
+    ngayChon = homNay(); thangXem = new Date(); thangXem.setDate(1); ve();
+  };
+
+  // ===== 9. LỊCH & XEM NHANH NGÀY =====
   function veLich() {
     const k = kh();
-    const y = thangXem.getFullYear();
-    const m = thangXem.getMonth();
+    const y = thangXem.getFullYear(), m = thangXem.getMonth();
     const soNgay = new Date(y, m + 1, 0).getDate();
     const lech = (new Date(y, m, 1).getDay() + 6) % 7;
-    const h = homNay();
-    const coHan = k.batDau && k.ketThuc;
+    const h = homNay(), coHan = k.batDau && k.ketThuc;
 
     let html = `
-      <div class="lich-dau">
-        <button class="nut-thang" id="thang-truoc" aria-label="Tháng trước">‹</button>
+      <div class="cal-head">
+        <button class="btn-secondary" id="thang-truoc" type="button">‹</button>
         <strong>${TEN_THANG[m]} ${y}</strong>
-        <button class="nut-thang" id="thang-sau" aria-label="Tháng sau">›</button>
+        <button class="btn-secondary" id="thang-sau" type="button">›</button>
       </div>
-      <div class="luoi">`;
-    CHU_THU.forEach(t => { html += `<div class="thu">${t}</div>`; });
+      <div class="cal-grid">`;
+    CHU_THU.forEach(t => { html += `<div class="cal-dow">${t}</div>`; });
     for (let i = 0; i < lech; i++) html += "<div></div>";
 
     for (let d = 1; d <= soNgay; d++) {
@@ -906,183 +1817,49 @@
       const coLichHomDo = k.thoiQuen.filter(t => coLich(t, s));
       const xong = coLichHomDo.filter(t => t.ngay.includes(s)).length;
       const ty = coLichHomDo.length ? xong / coLichHomDo.length : 0;
-      const kieu = ty > 0 ? `background: rgba(31,122,92,${0.25 + 0.75 * ty}); color: ${ty > 0.5 ? "#fff" : "inherit"};` : "";
-      const lop = "ngay-o" + (s === h ? " hom-nay" : "") + (s === ngayChon ? " chon" : "") + (ngoaiHan ? " ngoai" : "");
-      html += `<button class="${lop}" style="${kieu}" data-ngay="${s}" ${tuongLai ? "disabled" : ""} title="${xong}/${coLichHomDo.length}">${d}</button>`;
+      const coNote = Boolean((k.ghiChu && k.ghiChu[s]) || (k.tamTrang && k.tamTrang[s]));
+
+      const kieu = ty > 0 ? `background: rgba(16,185,129,${0.22 + 0.78 * ty}); color: ${ty > 0.55 ? "#fff" : "inherit"};` : "";
+      const lop = "cal-cell" + (s === h ? " hom-nay" : "") + (s === ngayChon ? " chon" : "") + (ngoaiHan ? " ngoai" : "");
+      html += `<button class="${lop}" style="${kieu}" data-ngay="${s}" ${tuongLai ? "disabled" : ""} title="${xong}/${coLichHomDo.length}">
+        <span>${d}</span>${coNote ? '<span class="note-dot"></span>' : ""}
+      </button>`;
     }
-    html += `</div><div class="chu-thich">Màu càng đậm là hôm đó làm càng nhiều (chỉ tính thói quen có lịch hôm đó). Ngày mờ là ngoài thời hạn kế hoạch.</div>`;
+    html += `</div><div class="muted" style="margin-top:10px;">Chấm vàng = ngày có ghi chú/tâm trạng. Chạm vào bất kỳ ngày nào để xem hoặc đánh dấu bù.</div>`;
 
     const lich = document.getElementById("lich");
     lich.innerHTML = html;
-    lich.querySelectorAll(".ngay-o").forEach(nut => { nut.onclick = () => { ngayChon = nut.dataset.ngay; ve(); }; });
+    lich.querySelectorAll(".cal-cell").forEach(nut => {
+      nut.onclick = () => { ngayChon = nut.dataset.ngay; veLich(); vePreviewNgay(); };
+    });
     document.getElementById("thang-truoc").onclick = () => { thangXem.setMonth(thangXem.getMonth() - 1); veLich(); };
     document.getElementById("thang-sau").onclick = () => { thangXem.setMonth(thangXem.getMonth() + 1); veLich(); };
+    vePreviewNgay();
   }
 
-  // ===== 9. VẼ GIAO DIỆN CHÍNH =====
-  function ve() {
+  function vePreviewNgay() {
     const k = kh();
-    const laHomNay = ngayChon === homNay();
-    veTab();
-    veThongTin();
-    veChonThu();
-    veGhiChu();
+    const box = document.getElementById("cal-day-preview");
+    const coLichHomDo = k.thoiQuen.filter(t => coLich(t, ngayChon));
+    const xong = coLichHomDo.filter(t => t.ngay.includes(ngayChon)).length;
+    const note = (k.ghiChu && k.ghiChu[ngayChon]) || "";
+    const moodMap = { peak: "🔥 Đỉnh", good: "🙂 Tốt", ok: "😐 Ổn", tired: "🪫 Mệt" };
+    const mood = (k.tamTrang && moodMap[k.tamTrang[ngayChon]]) || "";
 
-    const tenNgay = new Date(ngayChon + "T00:00:00").toLocaleDateString("ru-RU",
-      { weekday: "long", day: "numeric", month: "numeric", year: "numeric" });
-    const dx = document.getElementById("dang-xem");
-    dx.innerHTML = `<span>${laHomNay ? "Сегодня" : tenNgay}</span>` +
-      (laHomNay ? "" : `<button class="ve-nay" id="ve-nay">Về hôm nay</button>`);
-    if (!laHomNay) {
-      document.getElementById("ve-nay").onclick = () => {
-        ngayChon = homNay();
-        thangXem = new Date(); thangXem.setDate(1);
-        ve();
-      };
-    }
-
-    const ds = document.getElementById("danh-sach");
-    ds.innerHTML = "";
-    if (k.thoiQuen.length === 0) {
-      ds.innerHTML = '<div class="trong">Kế hoạch này chưa có thói quen nào. Hãy thêm ở mục "+ Thêm thói quen".</div>';
-    }
-
-    const coLichTruoc = k.thoiQuen.filter(t => coLich(t, ngayChon))
-      .concat(k.thoiQuen.filter(t => !coLich(t, ngayChon)));
-
-    coLichTruoc.forEach(tq => {
-      const lamHomNay = coLich(tq, ngayChon);
-      const xong = lamHomNay && tq.ngay.includes(ngayChon);
-      const chuoi = tinhChuoi(tq);
-      const viTriGoc = k.thoiQuen.findIndex(x => x.id === tq.id);
-
-      let o = "";
-      for (let i = 6; i >= 0; i--) {
-        const s = lui(i);
-        const lop = !coLich(tq, s) ? "nghi" : (tq.ngay.includes(s) ? "co" : "");
-        o += `<div class="o ${lop}" title="${s}"></div>`;
-      }
-
-      let dongPhu;
-      if (!lamHomNay) dongPhu = "Nghỉ ngày này";
-      else if (chuoi > 0) dongPhu = "🔥 " + chuoi + " lần liên tiếp";
-      else dongPhu = "Bắt đầu chuỗi mới";
-      dongPhu += ` · ${tq.thu.length} lần/tuần`;
-
-      const div = document.createElement("div");
-      div.className = "thoi-quen" + (lamHomNay ? "" : " nghi-hom");
-      div.innerHTML = `
-        <div class="hang-tren">
-          <button class="tick ${xong ? "xong" : ""}" ${lamHomNay && tq.loai === "tick" ? "" : "disabled"} aria-label="Đánh dấu">${xong ? "✓" : ""}</button>
-          <div class="thong-tin">
-            <div class="ten"></div>
-            <div class="chuoi">${dongPhu}</div>
-          </div>
-          <div class="tuan">${o}</div>
-          <button class="xoa" aria-label="Xóa">×</button>
-        </div>
-        <div class="sua-panel">
-          <div class="sua-hanh-dong"></div>
-          <div class="chip-hang"></div>
-        </div>`;
-      div.querySelector(".ten").textContent = tq.ten;
-      div.querySelector(".tick").onclick = () => bamTick(tq.id);
-      div.querySelector(".xoa").onclick = () => xoa(tq.id);
-
-      if (tq.loai !== "tick" && lamHomNay) {
-        const donVi = tq.loai === "thoigian" ? "phút" : "lần";
-        const da = (tq.tienDo && tq.tienDo[ngayChon]) || 0;
-        const phanTram = Math.min(100, Math.round(da / tq.mucTieu * 100));
-
-        const box = document.createElement("div");
-        box.className = "muc-tieu";
-        box.innerHTML = `
-          <div class="muc-tieu-chu">${da}/${tq.mucTieu} ${donVi}
-            <button class="sua-mt" type="button">Sửa mục tiêu</button></div>
-          <div class="tien-do"><div style="width:${phanTram}%"></div></div>
-          <div class="muc-tieu-nut"></div>`;
-
-        const nuts = box.querySelector(".muc-tieu-nut");
-        const taoNut = (chu, hanhDong) => {
-          const n = document.createElement("button");
-          n.type = "button";
-          n.className = "chip";
-          n.textContent = chu;
-          n.onclick = hanhDong;
-          nuts.appendChild(n);
-        };
-
-        if (tq.loai === "solan") {
-          taoNut("−1", () => doiTienDo(tq.id, -1));
-          taoNut("+1", () => doiTienDo(tq.id, 1));
-        } else {
-          taoNut("+10", () => doiTienDo(tq.id, 10));
-          taoNut("+25", () => doiTienDo(tq.id, 25));
-          taoNut("Số phút khác", () => {
-            const v = Math.round(Number(prompt("Thêm bao nhiêu phút? (gõ số âm để trừ bớt)", "15")));
-            if (v) doiTienDo(tq.id, v);
-          });
-        }
-        box.querySelector(".sua-mt").onclick = () => doiMucTieu(tq.id);
-        div.querySelector(".hang-tren").after(box);
-      }
-
-      // Khung cài đặt (⚙): Đổi tên, Lên/Xuống, Chọn ngày trong tuần
-      const panel = div.querySelector(".sua-panel");
-      panel.hidden = !moRong.has(tq.id);
-      const nutSua = document.createElement("button");
-      nutSua.type = "button"; nutSua.className = "sua-kh"; nutSua.textContent = "⚙";
-      nutSua.setAttribute("aria-label", "Sửa thói quen");
-      nutSua.onclick = () => { moRong.has(tq.id) ? moRong.delete(tq.id) : moRong.add(tq.id); ve(); };
-      div.querySelector(".xoa").before(nutSua);
-
-      const hanhDong = panel.querySelector(".sua-hanh-dong");
-      const taoNutSua = (nhan, fn, tat = false) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "preset";
-        b.textContent = nhan;
-        b.disabled = tat;
-        if (tat) b.style.opacity = ".4";
-        b.onclick = fn;
-        hanhDong.appendChild(b);
-      };
-      taoNutSua("✎ Đổi tên", () => doiTen(tq.id));
-      taoNutSua("↑ Lên", () => doiViTri(tq.id, -1), viTriGoc === 0);
-      taoNutSua("↓ Xuống", () => doiViTri(tq.id, 1), viTriGoc === k.thoiQuen.length - 1);
-
-      const chips = panel.querySelector(".chip-hang");
-      CHU_THU.forEach((ten, idx) => {
-        const nut = document.createElement("button");
-        nut.className = "chip" + (tq.thu.includes(idx) ? " bat" : "");
-        nut.textContent = ten;
-        nut.onclick = () => doiThu(tq.id, idx);
-        chips.appendChild(nut);
-      });
-
-      ds.appendChild(div);
-    });
-
-    const homNayLam = k.thoiQuen.filter(t => coLich(t, ngayChon));
-    const tong = homNayLam.length;
-    const hoanThanh = homNayLam.filter(t => t.ngay.includes(ngayChon)).length;
-    document.getElementById("thanh").style.width = tong ? (hoanThanh / tong * 100) + "%" : "0";
-
-    let chuTienDo = "";
-    if (k.thoiQuen.length > 0) {
-      chuTienDo = tong
-        ? `${laHomNay ? "Сегодня" : "Выбранный день"}: ${hoanThanh} из ${tong}`
-        : "Нет привычек на этот день";
-    }
-    document.getElementById("tien-do-chu").textContent = chuTienDo;
-    vePomoNoi();
-    veThongKe();
-    veLich();
+    box.innerHTML = `
+      <div class="card-title">
+        <span>Ngày ${dinhDang(ngayChon)} ${mood ? "· " + mood : ""}</span>
+        <button class="btn-primary" id="btn-open-day" type="button" style="padding:7px 12px;font-size:13px;">Mở chỉnh sửa</button>
+      </div>
+      <div class="muted">Hoàn thành: <strong>${xong}/${coLichHomDo.length}</strong> thói quen · Pomodoro: <strong>${(pomo.dem && pomo.dem[ngayChon]) || 0}</strong> phiên</div>
+      ${note ? `<div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--bg-soft);font-size:14px;white-space:pre-wrap;"></div>` : ""}`;
+    if (note) box.querySelector("div[style*='pre-wrap']").textContent = note;
+    document.getElementById("btn-open-day").onclick = () => { ve(); chuyenTab("today"); };
   }
 
-  // ===== 10. POMODORO =====
+  // ===== 10. POMODORO STUDIO =====
   const POMO_KEY = "pomodoroV1";
-  let pomo = { focus: 25, nghi: 5, dai: 15, soPhien: 3, tuDong: false, dem: {} };
+  let pomo = { focus: 25, nghi: 5, dai: 15, soPhien: 3, tuDong: false, dem: {}, noi: "" };
   try {
     const daLuu = JSON.parse(localStorage.getItem(POMO_KEY));
     if (daLuu) pomo = Object.assign(pomo, daLuu);
@@ -1093,57 +1870,46 @@
   if (!(pomo.soPhien >= 1)) pomo.soPhien = 3;
   if (typeof pomo.dem !== "object" || pomo.dem === null) pomo.dem = {};
 
-  function luuPomo() {
-    luuAnToan(POMO_KEY, JSON.stringify(pomo));
-    sauKhiLuu();
-  }
+  function luuPomo() { luuAnToan(POMO_KEY, JSON.stringify(pomo)); sauKhiLuu(); }
 
-  let pCheDo = "focus", pChay = false, pKetThuc = 0;
-  let pConLai = pomo.focus * 60000, pChuKy = 0, pAudio = null;
+  let pCheDo = "focus", pChay = false, pKetThuc = 0, pConLai = pomo.focus * 60000, pChuKy = 0;
+  let pToanManHinh = false, pipWin = null;
+  const pmMini = document.getElementById("pomo-mini");
   const TEN_CHE_DO = { focus: "Tập trung", nghi: "Nghỉ ngắn", dai: "Nghỉ dài" };
   const pTong = () => pomo[pCheDo] * 60000;
 
   function pDinhDang(ms) {
     const giay = Math.max(0, Math.ceil(ms / 1000));
-    const p = String(Math.floor(giay / 60)).padStart(2, "0");
-    const g = String(giay % 60).padStart(2, "0");
-    return `${p}:${g}`;
-  }
-
-  function beep() {
-    try {
-      pAudio = pAudio || new (window.AudioContext || window.webkitAudioContext)();
-      const ac = pAudio;
-      [0, 0.35, 0.7].forEach(t => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.connect(g); g.connect(ac.destination);
-        o.frequency.value = 880;
-        g.gain.setValueAtTime(0.2, ac.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.25);
-        o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.25);
-      });
-    } catch (e) {}
+    return `${String(Math.floor(giay / 60)).padStart(2, "0")}:${String(giay % 60).padStart(2, "0")}`;
   }
 
   function vePomoGio() {
     const gio = pDinhDang(pConLai);
+    const tyLe = Math.min(1, Math.max(0, 1 - pConLai / pTong()));
     document.getElementById("p-gio").textContent = gio;
-    document.getElementById("p-sum").textContent = gio + (pChay ? " ▶" : "");
-    const tyLe = 1 - pConLai / pTong();
-    document.getElementById("p-thanh").style.width = Math.min(100, Math.max(0, tyLe * 100)) + "%";
-    document.title = pChay ? `${gio} · ${TEN_CHE_DO[pCheDo]}` : "Мои привычки";
-    veManHinhPhu();
+    document.getElementById("p-ring").style.strokeDashoffset = 276.46 * (1 - tyLe);
+    document.title = pChay ? `${gio} · ${TEN_CHE_DO[pCheDo]}` : "Мои привычки · Focus OS";
+
+    // Màn hình phụ
+    document.getElementById("pt-gio").textContent = gio;
+    document.getElementById("pt-che-do").textContent = TEN_CHE_DO[pCheDo];
+    document.getElementById("pt-bat-dau").textContent = pChay ? "⏸ Tạm dừng" : "▶ Bắt đầu";
+    document.getElementById("pt-thanh").style.width = (tyLe * 100) + "%";
+    document.getElementById("pt-chu-ky").textContent = `Chu kỳ: ${pChuKy}/${pomo.soPhien} phiên`;
+
+    pmMini.querySelector("#pm-gio").textContent = gio;
+    pmMini.querySelector("#pm-che-do").textContent = TEN_CHE_DO[pCheDo];
+    pmMini.querySelector("#pm-bat-dau").textContent = pChay ? "⏸" : "▶";
   }
 
   function vePomo() {
     ["focus", "nghi", "dai"].forEach(loai => {
       document.getElementById("p-che-" + loai).className = "chip" + (pCheDo === loai ? " bat" : "");
     });
-    document.getElementById("p-bat-dau").textContent = pChay ? "Tạm dừng" : "Bắt đầu";
-    let tt;
-    if (pChay) tt = pCheDo === "focus" ? "Đang tập trung..." : (pCheDo === "dai" ? "Đang nghỉ dài..." : "Đang nghỉ ngắn...");
+    document.getElementById("p-bat-dau").textContent = pChay ? "⏸ Tạm dừng" : "▶ Bắt đầu";
+    let tt = "Sẵn sàng";
+    if (pChay) tt = pCheDo === "focus" ? "Đang tập trung sâu..." : (pCheDo === "dai" ? "Đang nghỉ dài..." : "Đang nghỉ ngắn...");
     else if (pConLai < pTong()) tt = "Đã tạm dừng";
-    else tt = "Sẵn sàng";
     document.getElementById("p-trang-thai").textContent = tt;
 
     document.getElementById("p-chu-ky").textContent = pCheDo === "dai"
@@ -1153,15 +1919,14 @@
   }
 
   function vePomoCaiDat() {
-    const nhanh = { focus: [15, 20, 25, 50], nghi: [5, 10, 15], dai: [10, 15, 20, 30] };
+    const nhanh = { focus: [15, 25, 45, 50], nghi: [5, 10, 15], dai: [15, 20, 30] };
     ["focus", "nghi", "dai"].forEach(loai => {
       const hang = document.getElementById("p-chip-" + loai);
       hang.innerHTML = "";
       nhanh[loai].forEach(phut => {
         const nut = document.createElement("button");
-        nut.type = "button";
-        nut.className = "chip" + (pomo[loai] === phut ? " bat" : "");
-        nut.textContent = phut;
+        nut.type = "button"; nut.className = "chip" + (pomo[loai] === phut ? " bat" : "");
+        nut.textContent = phut + "p";
         nut.onclick = () => datThoiGian(loai, phut);
         hang.appendChild(nut);
       });
@@ -1180,19 +1945,14 @@
   function batDauTamDung() {
     if (pChay) { pConLai = pKetThuc - Date.now(); pChay = false; }
     else {
-      try {
-        pAudio = pAudio || new (window.AudioContext || window.webkitAudioContext)();
-        if (pAudio.state === "suspended") pAudio.resume();
-      } catch (e) {}
+      try { layAudio(); } catch (e) {}
       if (pConLai <= 0) pConLai = pTong();
       pKetThuc = Date.now() + pConLai;
       pChay = true;
     }
     vePomo(); vePomoGio();
   }
-
   function datLai() { pChay = false; pConLai = pTong(); vePomo(); vePomoGio(); }
-
   function chuyenCheDo(kieu) {
     if (kieu === pCheDo) return;
     if (pChay && !confirm("Đồng hồ đang chạy. Chuyển chế độ sẽ đặt lại thời gian. Tiếp tục?")) return;
@@ -1200,12 +1960,11 @@
     pCheDo = kieu; pChay = false; pConLai = pTong();
     vePomo(); vePomoGio();
   }
-
   function hoanThanhPhien() {
     beep();
     if (pCheDo === "focus") {
       pomo.dem[homNay()] = (pomo.dem[homNay()] || 0) + 1;
-      luuPomo(); congPhutChoThoiQuen(pomo.focus); veThongKe();
+      luuPomo(); congPhutChoThoiQuen(pomo.focus); veHero();
       pChuKy++;
       pCheDo = pChuKy >= pomo.soPhien ? "dai" : "nghi";
     } else {
@@ -1213,102 +1972,10 @@
       pCheDo = "focus";
     }
     pConLai = pTong();
-    if (pomo.tuDong) { pKetThuc = Date.now() + pConLai; pChay = true; }
-    else pChay = false;
+    if (pomo.tuDong) { pKetThuc = Date.now() + pConLai; pChay = true; } else pChay = false;
     vePomo(); vePomoGio();
   }
 
-  function khoiDongPomo() {
-    document.getElementById("p-bat-dau").onclick = batDauTamDung;
-    document.getElementById("p-dat-lai").onclick = datLai;
-    document.getElementById("p-bo-qua").onclick = () => chuyenCheDo(pCheDo === "focus" ? "nghi" : "focus");
-    document.getElementById("p-che-focus").onclick = () => chuyenCheDo("focus");
-    document.getElementById("p-che-nghi").onclick = () => chuyenCheDo("nghi");
-    document.getElementById("p-che-dai").onclick = () => chuyenCheDo("dai");
-
-    ["focus", "nghi", "dai"].forEach(loai => {
-      const o = document.getElementById("p-nhap-" + loai);
-      o.onchange = () => {
-        let v = Math.round(Number(o.value));
-        if (!(v >= 1)) v = pomo[loai];
-        datThoiGian(loai, Math.min(v, 180));
-      };
-    });
-
-    const oSoPhien = document.getElementById("p-nhap-sophien");
-    oSoPhien.onchange = () => {
-      let v = Math.round(Number(oSoPhien.value));
-      if (!(v >= 1)) v = pomo.soPhien;
-      pomo.soPhien = Math.min(v, 10);
-      luuPomo(); vePomoCaiDat(); vePomo();
-    };
-    document.getElementById("p-tudong").onchange = e => { pomo.tuDong = e.target.checked; luuPomo(); };
-
-    setInterval(() => {
-      if (!pChay) return;
-      pConLai = pKetThuc - Date.now();
-      if (pConLai <= 0) hoanThanhPhien();
-      else vePomoGio();
-    }, 250);
-
-    vePomoCaiDat(); vePomo(); vePomoGio();
-  }
-
-  // ===== 10B & 10C. POMODORO TOÀN MÀN HÌNH, THU NHỎ & CỬA SỔ NỔI =====
-  let pToanManHinh = false, pThuNho = false, pipWin = null;
-  const pmMini = document.getElementById("pomo-mini");
-
-  function veManHinhPhu() {
-    const gio = pDinhDang(pConLai), che = TEN_CHE_DO[pCheDo];
-    document.getElementById("pt-gio").textContent = gio;
-    document.getElementById("pt-che-do").textContent = che;
-    document.getElementById("pt-bat-dau").textContent = pChay ? "Tạm dừng" : "Bắt đầu";
-    document.getElementById("pt-thanh").style.width = Math.min(100, Math.max(0, (1 - pConLai / pTong()) * 100)) + "%";
-    document.getElementById("pt-chu-ky").textContent = `Chu kỳ: ${pChuKy}/${pomo.soPhien} phiên`;
-    pmMini.querySelector("#pm-gio").textContent = gio;
-    pmMini.querySelector("#pm-che-do").textContent = che;
-    pmMini.querySelector("#pm-bat-dau").textContent = pChay ? "⏸" : "▶";
-  }
-
-  function moToanManHinh() {
-    pToanManHinh = true; document.getElementById("pomo-toan").hidden = false; veManHinhPhu();
-    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
-  }
-  function dongToanManHinh() {
-    pToanManHinh = false; document.getElementById("pomo-toan").hidden = true;
-    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
-  }
-  function thuNho() { pThuNho = true; document.querySelector(".pomo").hidden = true; pmMini.hidden = false; veManHinhPhu(); }
-  function phongTo() { pThuNho = false; if (pipWin) pipWin.close(); document.querySelector(".pomo").hidden = false; pmMini.hidden = true; }
-
-  document.getElementById("p-toan-man").onclick = moToanManHinh;
-  document.getElementById("p-thu-nho").onclick = thuNho;
-  document.getElementById("pt-thoat").onclick = dongToanManHinh;
-  document.getElementById("pt-bat-dau").onclick = batDauTamDung;
-  document.getElementById("pt-bo-qua").onclick = () => chuyenCheDo(pCheDo === "focus" ? "nghi" : "focus");
-  document.getElementById("pm-bat-dau").onclick = batDauTamDung;
-  document.getElementById("pm-mo-rong").onclick = phongTo;
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && pToanManHinh) dongToanManHinh(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && pToanManHinh) dongToanManHinh(); });
-
-  function pNhip() { if (!pChay) return; pConLai = pKetThuc - Date.now(); if (pConLai <= 0) hoanThanhPhien(); else vePomoGio(); }
-  async function chuyenCuaSoNoi() {
-    if (pipWin) { pipWin.close(); return; }
-    if (!("documentPictureInPicture" in window)) { alert("Trình duyệt này chưa hỗ trợ cửa sổ nổi. Hãy dùng Chrome hoặc Edge bản mới."); return; }
-    try { pipWin = await documentPictureInPicture.requestWindow({ width: 300, height: 110 }); } catch (e) { pipWin = null; return; }
-    document.querySelectorAll("style").forEach(s => pipWin.document.head.appendChild(s.cloneNode(true)));
-    pipWin.document.body.className = document.body.className;
-    pipWin.document.body.style.cssText = "margin:0; padding:0;";
-    pmMini.hidden = false;
-    pipWin.document.body.append(pmMini);
-    pipWin.setInterval(pNhip, 250);
-    veManHinhPhu();
-    pipWin.addEventListener("pagehide", () => { document.body.append(pmMini); pipWin = null; });
-  }
-  document.getElementById("p-noi").onclick = chuyenCuaSoNoi;
-  document.getElementById("pm-noi").onclick = chuyenCuaSoNoi;
-
-  // ===== 10D. POMODORO NỐI VỚI THÓI QUEN =====
   function timThoiQuenNoi() {
     for (const k of keHoach) {
       const t = k.thoiQuen.find(x => String(x.id) === String(pomo.noi) && x.loai === "thoigian");
@@ -1342,182 +2009,211 @@
   }
   document.getElementById("p-noi-thoi-quen").onchange = e => { pomo.noi = e.target.value; luuPomo(); vePomoNoi(); };
 
-  // ===== 10E. THỐNG KÊ THEO TUẦN =====
-  let tuanDau = null;
+  function pNhip() { if (!pChay) return; pConLai = pKetThuc - Date.now(); if (pConLai <= 0) hoanThanhPhien(); else vePomoGio(); }
+  function khoiDongPomo() {
+    document.getElementById("p-bat-dau").onclick = batDauTamDung;
+    document.getElementById("p-dat-lai").onclick = datLai;
+    document.getElementById("p-bo-qua").onclick = () => chuyenCheDo(pCheDo === "focus" ? "nghi" : "focus");
+    document.getElementById("p-che-focus").onclick = () => chuyenCheDo("focus");
+    document.getElementById("p-che-nghi").onclick = () => chuyenCheDo("nghi");
+    document.getElementById("p-che-dai").onclick = () => chuyenCheDo("dai");
+
+    ["focus", "nghi", "dai"].forEach(loai => {
+      const o = document.getElementById("p-nhap-" + loai);
+      o.onchange = () => { let v = Math.round(Number(o.value)); if (!(v >= 1)) v = pomo[loai]; datThoiGian(loai, Math.min(v, 180)); };
+    });
+    document.getElementById("p-nhap-sophien").onchange = e => {
+      let v = Math.round(Number(e.target.value)); if (!(v >= 1)) v = pomo.soPhien;
+      pomo.soPhien = Math.min(v, 10); luuPomo(); vePomoCaiDat(); vePomo();
+    };
+    document.getElementById("p-tudong").onchange = e => { pomo.tuDong = e.target.checked; luuPomo(); };
+
+    document.getElementById("p-toan-man").onclick = () => {
+      pToanManHinh = true; document.getElementById("pomo-toan").hidden = false; vePomoGio();
+      try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+    };
+    const dongToan = () => {
+      pToanManHinh = false; document.getElementById("pomo-toan").hidden = true;
+      try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    };
+    document.getElementById("pt-thoat").onclick = dongToan;
+    document.getElementById("pt-bat-dau").onclick = batDauTamDung;
+    document.getElementById("pt-bo-qua").onclick = () => chuyenCheDo(pCheDo === "focus" ? "nghi" : "focus");
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && pToanManHinh) dongToan(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && pToanManHinh) dongToan(); });
+
+    document.getElementById("p-thu-nho").onclick = () => { pmMini.hidden = false; chuyenTab("today"); vePomoGio(); };
+    document.getElementById("pm-bat-dau").onclick = batDauTamDung;
+    document.getElementById("pm-mo-rong").onclick = () => { if (pipWin) pipWin.close(); pmMini.hidden = true; chuyenTab("focus"); };
+
+    const chuyenNoi = async () => {
+      if (pipWin) { pipWin.close(); return; }
+      if (!("documentPictureInPicture" in window)) { alert("Trình duyệt chưa hỗ trợ cửa sổ nổi. Hãy dùng Chrome/Edge bản mới."); return; }
+      try { pipWin = await documentPictureInPicture.requestWindow({ width: 300, height: 110 }); } catch (e) { pipWin = null; return; }
+      document.querySelectorAll("style").forEach(s => pipWin.document.head.appendChild(s.cloneNode(true)));
+      pipWin.document.body.className = document.body.className;
+      pipWin.document.body.style.cssText = "margin:0;padding:10px;background:var(--bg);";
+      pmMini.hidden = false; pmMini.style.position = "static";
+      pipWin.document.body.append(pmMini);
+      pipWin.setInterval(pNhip, 250);
+      vePomoGio();
+      pipWin.addEventListener("pagehide", () => { pmMini.style.position = ""; document.body.append(pmMini); pipWin = null; });
+    };
+    document.getElementById("p-noi").onclick = chuyenNoi;
+    document.getElementById("pm-noi").onclick = chuyenNoi;
+
+    setInterval(pNhip, 250);
+    vePomoCaiDat(); vePomo(); vePomoGio();
+  }
+
+  // ===== 11. PHÂN TÍCH: HEATMAP 12 TUẦN, LĨNH VỰC, TUẦN & THÁNG =====
+  let tuanDau = null, thangTK = null;
   const thuHai = s => congNgay(s, -chiSoThu(s));
+  function dinhDangPhut(p) { return p >= 60 ? `${Math.floor(p / 60)} giờ ${p % 60} phút` : `${p} phút`; }
+
+  function veHeatmap() {
+    const k = kh();
+    const hm = document.getElementById("heatmap");
+    hm.innerHTML = "";
+    const h = homNay();
+    const start = congNgay(thuHai(h), -11 * 7);
+    for (let i = 0; i < 84; i++) {
+      const s = congNgay(start, i);
+      const cell = document.createElement("div");
+      cell.className = "hm-cell";
+      if (s <= h) {
+        const co = k.thoiQuen.filter(t => coLich(t, s));
+        const xong = co.filter(t => t.ngay.includes(s)).length;
+        const ty = co.length ? xong / co.length : 0;
+        if (ty > 0) cell.classList.add(ty >= 0.99 ? "hm-4" : ty >= 0.66 ? "hm-3" : ty >= 0.33 ? "hm-2" : "hm-1");
+        cell.title = `${dinhDang(s)}: ${xong}/${co.length}`;
+      } else {
+        cell.style.opacity = "0.25";
+      }
+      hm.appendChild(cell);
+    }
+  }
+
+  function vePillarStats() {
+    const k = kh();
+    const box = document.getElementById("pillar-stats");
+    const counts = {};
+    Object.keys(DANH_MUC).filter(x => x !== "all").forEach(c => { counts[c] = { can: 0, xong: 0 }; });
+
+    for (let i = 0; i < 30; i++) {
+      const s = lui(i);
+      k.thoiQuen.forEach(t => {
+        if (!coLich(t, s)) return;
+        const c = counts[t.danhMuc] ? t.danhMuc : "chung";
+        counts[c].can++;
+        if (t.ngay.includes(s)) counts[c].xong++;
+      });
+    }
+
+    const activeCats = Object.keys(counts).filter(c => counts[c].can > 0);
+    if (activeCats.length === 0) {
+      box.innerHTML = '<div class="muted">Chưa có dữ liệu 30 ngày gần nhất.</div>';
+      return;
+    }
+    box.innerHTML = activeCats.map(c => {
+      const pt = Math.round(counts[c].xong / counts[c].can * 100);
+      const dm = DANH_MUC[c];
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+            <span><strong>${dm.icon} ${dm.ten}</strong></span>
+            <span class="muted">${counts[c].xong}/${counts[c].can} · <strong>${pt}%</strong></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pt}%;background:${dm.mau};"></div></div>
+        </div>`;
+    }).join("");
+  }
+
+  function trangThaiNgay(k, tq, s) {
+    const lam = tq.ngay.includes(s);
+    const freeze = (tq.nghiPhep || []).includes(s);
+    const trongKH = !(k.batDau && k.ketThuc) || (s >= k.batDau && s <= k.ketThuc);
+    const lich = trongKH && coLich(tq, s) && (s >= chuoiNgay(new Date(tq.id)) || lam || freeze);
+    if (!lich) return "nghi";
+    if (s > homNay()) return "tuonglai";
+    if (freeze) return "freeze";
+    return lam ? "co" : "bo";
+  }
 
   function thongKeTuan(k, dau) {
-    const h = homNay(), khungKH = k.batDau && k.ketThuc;
     let canLam = 0, xong = 0, hoanHao = 0;
     const dsTQ = k.thoiQuen.map(tq => {
-      const ngayTao = chuoiNgay(new Date(tq.id));
       let coLichTuan = 0, xongTuan = 0, tong = 0;
       const o = [];
       for (let i = 0; i < 7; i++) {
-        const s = congNgay(dau, i), lam = tq.ngay.includes(s);
-        const trongKH = !khungKH || (s >= k.batDau && s <= k.ketThuc);
-        const lich = trongKH && coLich(tq, s) && (s >= ngayTao || lam);
-        if (lich) { coLichTuan++; if (lam) xongTuan++; if (s <= h) { canLam++; if (lam) xong++; } }
+        const s = congNgay(dau, i);
+        const tt = trangThaiNgay(k, tq, s);
+        if (tt === "co" || tt === "bo") {
+          coLichTuan++;
+          if (tt === "co") xongTuan++;
+          canLam++;
+          if (tt === "co") xong++;
+        } else if (tt === "tuonglai") {
+          coLichTuan++;
+        }
         tong += (tq.tienDo && tq.tienDo[s]) || 0;
-        o.push(!lich ? "nghi" : (s > h ? "tuonglai" : (lam ? "co" : "bo")));
+        o.push(tt);
       }
       return { tq, coLichTuan, xongTuan, tong, o };
     });
     for (let i = 0; i < 7; i++) {
-      const trangThai = dsTQ.map(d => d.o[i]).filter(t => t === "co" || t === "bo");
-      if (trangThai.length > 0 && trangThai.every(t => t === "co")) hoanHao++;
+      const st = dsTQ.map(d => d.o[i]).filter(t => t === "co" || t === "bo");
+      if (st.length > 0 && st.every(t => t === "co")) hoanHao++;
     }
     return { dsTQ, canLam, xong, hoanHao, phanTram: canLam ? Math.round(xong / canLam * 100) : null };
   }
 
   function veThongKe() {
+    veHeatmap();
+    vePillarStats();
     const k = kh();
     if (!tuanDau) tuanDau = thuHai(homNay());
     const cuoi = congNgay(tuanDau, 6), laTuanNay = tuanDau === thuHai(homNay());
     const tk = thongKeTuan(k, tuanDau), tkTruoc = thongKeTuan(k, congNgay(tuanDau, -7));
     let phien = 0;
     for (let i = 0; i < 7; i++) phien += pomo.dem[congNgay(tuanDau, i)] || 0;
+
     let delta = "";
     if (tk.phanTram !== null && tkTruoc.phanTram !== null) {
       const d = tk.phanTram - tkTruoc.phanTram;
-      delta = `<div class="chuoi tk-delta">${d > 0 ? "+" : ""}${d}% so với tuần trước</div>`;
+      delta = `<div class="muted" style="text-align:center;margin-bottom:10px;">${d > 0 ? "+" : ""}${d}% so với tuần trước</div>`;
     }
+
     const khung = document.getElementById("thong-ke");
     khung.innerHTML = `
-      <div class="lich-dau">
-        <button class="nut-thang" id="tuan-truoc" aria-label="Tuần trước">‹</button>
-        <strong>Tuần ${dinhDang(tuanDau).slice(0, 5)} – ${dinhDang(cuoi)}${laTuanNay ? " (tuần này)" : ""}</strong>
-        <button class="nut-thang" id="tuan-sau" aria-label="Tuần sau" ${laTuanNay ? "disabled" : ""}>›</button>
+      <div class="cal-head">
+        <button class="btn-secondary" id="tuan-truoc" type="button">‹</button>
+        <strong>Tuần ${dinhDang(tuanDau).slice(0, 5)} – ${dinhDang(cuoi)}${laTuanNay ? " (nay)" : ""}</strong>
+        <button class="btn-secondary" id="tuan-sau" type="button" ${laTuanNay ? "disabled" : ""}>›</button>
       </div>
-      <div class="tk-so">
-        <div><div class="tk-lon">${tk.phanTram === null ? "–" : tk.phanTram + "%"}</div><div class="chuoi">Hoàn thành</div></div>
-        <div><div class="tk-lon">${tk.hoanHao}</div><div class="chuoi">Ngày làm đủ</div></div>
-        <div><div class="tk-lon">${phien}</div><div class="chuoi">Phiên Pomodoro</div></div>
+      <div class="stat-kpis">
+        <div class="stat-kpi"><div class="stat-big">${tk.phanTram === null ? "–" : tk.phanTram + "%"}</div><div class="muted">Hoàn thành</div></div>
+        <div class="stat-kpi"><div class="stat-big">${tk.hoanHao}</div><div class="muted">Ngày đủ 100%</div></div>
+        <div class="stat-kpi"><div class="stat-big">${phien}</div><div class="muted">Pomodoro</div></div>
       </div>${delta}`;
 
     const ds = document.createElement("div");
-    if (tk.dsTQ.length === 0) ds.innerHTML = '<div class="chuoi">Kế hoạch này chưa có thói quen nào.</div>';
+    if (tk.dsTQ.length === 0) ds.innerHTML = '<div class="muted">Kế hoạch chưa có thói quen nào.</div>';
     tk.dsTQ.forEach(d => {
       let chu = `${d.xongTuan}/${d.coLichTuan} ngày`;
-      if (d.tq.loai === "thoigian") chu += ` · ${d.tong}/${d.tq.mucTieu * d.coLichTuan} phút`;
-      if (d.tq.loai === "solan") chu += ` · ${d.tong}/${d.tq.mucTieu * d.coLichTuan} lần`;
-      let oHtml = "";
-      d.o.forEach((trangThai, i) => { oHtml += `<span class="tk-o ${trangThai}" title="${congNgay(tuanDau, i)}">${CHU_THU[i]}</span>`; });
+      if (d.tq.loai === "thoigian") chu += ` · ${d.tong} phút`;
+      if (d.tq.loai === "solan") chu += ` · ${d.tong} lần`;
+      const oHtml = d.o.map((tt, i) => `<span class="tk-o ${tt}" title="${congNgay(tuanDau, i)}">${CHU_THU[i]}</span>`).join("");
       const dong = document.createElement("div");
       dong.className = "tk-dong";
-      dong.innerHTML = `<div class="tk-tren"><span class="ten"></span><span class="chuoi">${chu}</span></div><div class="tk-hang">${oHtml}</div>`;
-      dong.querySelector(".ten").textContent = d.tq.ten;
+      dong.innerHTML = `<div class="tk-tren"><strong class="tname"></strong><span class="muted">${chu}</span></div><div class="tk-hang">${oHtml}</div>`;
+      dong.querySelector(".tname").textContent = d.tq.ten;
       ds.appendChild(dong);
     });
     khung.appendChild(ds);
     khung.querySelector("#tuan-truoc").onclick = () => { tuanDau = congNgay(tuanDau, -7); veThongKe(); };
     khung.querySelector("#tuan-sau").onclick = () => { tuanDau = congNgay(tuanDau, 7); veThongKe(); };
     veThongKeThang();
-  }
-
-  // ===== 10F. XUẤT / NHẬP DỮ LIỆU =====
-  const laNgay = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-
-  function xuatDuLieu() {
-    const goi = {
-      app: "theo-doi-thoi-quen", phienBan: 1, xuatLuc: new Date().toISOString(),
-      keHoach: keHoach, keHoachDangChon: idDangChon, pomo: pomo
-    };
-    const blob = new Blob([JSON.stringify(goi, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `thoi-quen-${homNay()}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function lamSachDuLieu(d) {
-    if (!d || !Array.isArray(d.keHoach) || d.keHoach.length === 0) return null;
-    const keHoachMoi = d.keHoach.map((k, i) => {
-      const ghiChu = {};
-      if (k.ghiChu && typeof k.ghiChu === "object") {
-        Object.keys(k.ghiChu).forEach(n => {
-          if (laNgay(n) && typeof k.ghiChu[n] === "string") ghiChu[n] = k.ghiChu[n].slice(0, 500);
-        });
-      }
-      return {
-        id: Number(k.id) || Date.now() + i,
-        ten: String(k.ten || "Kế hoạch").slice(0, 40),
-        batDau: laNgay(k.batDau) ? k.batDau : "",
-        ketThuc: laNgay(k.ketThuc) ? k.ketThuc : "",
-        ghiChu: ghiChu,
-        thoiQuen: (Array.isArray(k.thoiQuen) ? k.thoiQuen : []).map((t, j) => {
-          const loai = ["tick", "thoigian", "solan"].includes(t.loai) ? t.loai : "tick";
-          const tienDo = {};
-          if (t.tienDo && typeof t.tienDo === "object") {
-            Object.keys(t.tienDo).forEach(n => {
-              if (laNgay(n) && Number(t.tienDo[n]) >= 0) tienDo[n] = Number(t.tienDo[n]);
-            });
-          }
-          const thu = (Array.isArray(t.thu) ? t.thu : TAT_CA).filter(x => Number.isInteger(x) && x >= 0 && x <= 6);
-          return {
-            id: Number(t.id) || Date.now() + 1000 + j,
-            ten: String(t.ten || "Thói quen").slice(0, 80),
-            ngay: (Array.isArray(t.ngay) ? t.ngay : []).filter(laNgay),
-            thu: thu.length ? thu : TAT_CA.slice(),
-            loai: loai,
-            mucTieu: loai === "tick" ? 1 : Math.min(1000, Math.max(1, Math.round(Number(t.mucTieu)) || 1)),
-            tienDo: tienDo
-          };
-        })
-      };
-    });
-
-    const p = d.pomo || {};
-    const phutHopLe = (v, macDinh, toiDa) => Math.min(toiDa, Math.max(1, Math.round(Number(v)) || macDinh));
-    const pomoMoi = {
-      focus: phutHopLe(p.focus, 25, 180), nghi: phutHopLe(p.nghi, 5, 180),
-      dai: phutHopLe(p.dai, 15, 180), soPhien: phutHopLe(p.soPhien, 3, 10),
-      tuDong: !!p.tuDong,
-      noi: p.noi && /^\d+$/.test(String(p.noi)) ? String(p.noi) : "",
-      dem: {}
-    };
-    if (p.dem && typeof p.dem === "object") {
-      Object.keys(p.dem).forEach(n => {
-        if (laNgay(n) && Number(p.dem[n]) >= 0) pomoMoi.dem[n] = Math.round(Number(p.dem[n]));
-      });
-    }
-    return { keHoach: keHoachMoi, dangChon: Number(d.keHoachDangChon), pomo: pomoMoi };
-  }
-
-  function nhapDuLieu(file) {
-    if (!file) return;
-    const docFile = new FileReader();
-    docFile.onload = () => {
-      let du = null;
-      try { du = lamSachDuLieu(JSON.parse(docFile.result)); } catch (e) { du = null; }
-      if (!du) { alert("File không hợp lệ. Hãy chọn file .json đã xuất từ app này."); return; }
-      const soTQ = du.keHoach.reduce((n, k) => n + k.thoiQuen.length, 0);
-      if (!confirm(`Nhập ${du.keHoach.length} kế hoạch và ${soTQ} thói quen từ file?\n\nDữ liệu hiện tại trên trình duyệt này sẽ bị THAY THẾ.`)) return;
-      luuAnToan("saoLuuTruocKhiNhap", JSON.stringify({ keHoach: keHoach, pomo: pomo }));
-      luuAnToan("keHoachV2", JSON.stringify(du.keHoach));
-      luuAnToan("keHoachDangChon", String(du.dangChon));
-      luuAnToan(POMO_KEY, JSON.stringify(du.pomo));
-      location.reload();
-    };
-    docFile.readAsText(file);
-  }
-
-  document.getElementById("xuat-du-lieu").onclick = xuatDuLieu;
-  document.getElementById("nhap-du-lieu").onclick = () => document.getElementById("chon-file").click();
-  document.getElementById("chon-file").onchange = e => { nhapDuLieu(e.target.files[0]); e.target.value = ""; };
-
-  // ===== 10G. THỐNG KÊ THEO THÁNG =====
-  let thangTK = null;
-  function dinhDangPhut(p) { return p >= 60 ? `${Math.floor(p / 60)} giờ ${p % 60} phút` : `${p} phút`; }
-
-  function trangThaiNgay(k, tq, s) {
-    const lam = tq.ngay.includes(s);
-    const trongKH = !(k.batDau && k.ketThuc) || (s >= k.batDau && s <= k.ketThuc);
-    const lich = trongKH && coLich(tq, s) && (s >= chuoiNgay(new Date(tq.id)) || lam);
-    if (!lich) return "nghi";
-    if (s > homNay()) return "tuonglai";
-    return lam ? "co" : "bo";
   }
 
   function thongKeThang(k, y, m) {
@@ -1552,55 +2248,47 @@
     if (!thangTK) thangTK = new Date(bay.getFullYear(), bay.getMonth(), 1);
     const y = thangTK.getFullYear(), m = thangTK.getMonth();
     const laThangNay = (y === bay.getFullYear() && m === bay.getMonth());
-    const thangTruoc = new Date(y, m - 1, 1);
-    const tk = thongKeThang(k, y, m), tkTruoc = thongKeThang(k, thangTruoc.getFullYear(), thangTruoc.getMonth());
+    const tk = thongKeThang(k, y, m);
 
     let phien = 0;
     const soNgay = new Date(y, m + 1, 0).getDate();
     for (let d = 1; d <= soNgay; d++) phien += pomo.dem[ghepNgay(y, m, d)] || 0;
 
-    let delta = "";
-    if (tk.phanTram !== null && tkTruoc.phanTram !== null) {
-      const chenh = tk.phanTram - tkTruoc.phanTram;
-      delta = `<div class="chuoi tk-delta">${chenh > 0 ? "+" : ""}${chenh}% so với tháng trước</div>`;
-    }
-    let cot = "";
-    tk.tuan.forEach((t, i) => {
+    const cot = tk.tuan.map((t, i) => {
       const pt = t.can ? Math.round(t.xong / t.can * 100) : 0;
-      cot += `<div class="tk-cot"><div class="tk-cot-so">${t.can ? pt + "%" : "–"}</div><div class="tk-cot-thanh"><div style="height:${pt}%"></div></div><div class="chuoi">Tuần ${i + 1}</div></div>`;
-    });
+      return `<div class="tk-cot"><div class="muted" style="font-size:11px;">${t.can ? pt + "%" : "–"}</div><div class="tk-cot-thanh"><div style="height:${pt}%"></div></div><div class="muted" style="font-size:11px;">T${i + 1}</div></div>`;
+    }).join("");
 
     const khung = document.getElementById("thong-ke-thang");
     khung.innerHTML = `
-      <div class="lich-dau">
-        <button class="nut-thang" id="thang-tk-truoc" aria-label="Tháng trước">‹</button>
-        <strong>${TEN_THANG[m]} ${y}${laThangNay ? " (tháng này)" : ""}</strong>
-        <button class="nut-thang" id="thang-tk-sau" aria-label="Tháng sau" ${laThangNay ? "disabled" : ""}>›</button>
+      <div class="cal-head">
+        <button class="btn-secondary" id="thang-tk-truoc" type="button">‹</button>
+        <strong>${TEN_THANG[m]} ${y}</strong>
+        <button class="btn-secondary" id="thang-tk-sau" type="button" ${laThangNay ? "disabled" : ""}>›</button>
       </div>
-      <div class="tk-so">
-        <div><div class="tk-lon">${tk.phanTram === null ? "–" : tk.phanTram + "%"}</div><div class="chuoi">Hoàn thành</div></div>
-        <div><div class="tk-lon">${tk.hoanHao}</div><div class="chuoi">Ngày làm đủ</div></div>
-        <div><div class="tk-lon">${phien}</div><div class="chuoi">Phiên Pomodoro</div></div>
-      </div>${delta}
-      ${tk.canLam ? `<div class="chuoi">Hoàn thành theo tuần (Tuần 1 là tuần có ngày mùng 1)</div><div class="tk-cot-hang">${cot}</div>` : ""}`;
+      <div class="stat-kpis">
+        <div class="stat-kpi"><div class="stat-big">${tk.phanTram === null ? "–" : tk.phanTram + "%"}</div><div class="muted">Hoàn thành</div></div>
+        <div class="stat-kpi"><div class="stat-big">${tk.hoanHao}</div><div class="muted">Ngày đủ</div></div>
+        <div class="stat-kpi"><div class="stat-big">${phien}</div><div class="muted">Pomodoro</div></div>
+      </div>
+      ${tk.canLam ? `<div class="tk-cot-hang">${cot}</div>` : ""}`;
 
     const ds = document.createElement("div");
-    if (tk.dsTQ.length === 0) ds.innerHTML = '<div class="chuoi">Kế hoạch này chưa có thói quen nào.</div>';
-    else if (!tk.canLam) ds.innerHTML = '<div class="chuoi">Tháng này chưa có ngày nào cần làm trong kế hoạch.</div>';
+    if (!tk.canLam) ds.innerHTML = '<div class="muted">Tháng này chưa có ngày nào cần làm.</div>';
     else {
       tk.dsTQ.forEach(x => {
         const pt = x.canLam ? Math.round(x.xong / x.canLam * 100) : 0;
         const chiTiet = [];
         if (x.tq.loai === "thoigian") chiTiet.push(`Tổng ${dinhDangPhut(x.tong)}`);
         if (x.tq.loai === "solan") chiTiet.push(`Tổng ${x.tong} lần`);
-        if (x.chuoiDai > 0) chiTiet.push(`Chuỗi dài nhất ${x.chuoiDai} lần`);
+        if (x.chuoiDai > 0) chiTiet.push(`Chuỗi dài nhất ${x.chuoiDai}`);
         const dong = document.createElement("div");
         dong.className = "tk-dong";
         dong.innerHTML = `
-          <div class="tk-tren"><span class="ten"></span><span class="chuoi">${x.xong}/${x.canLam} ngày · ${pt}%</span></div>
-          <div class="tk-thanh"><div style="width:${pt}%"></div></div>
-          ${chiTiet.length ? `<div class="chuoi">${chiTiet.join(" · ")}</div>` : ""}`;
-        dong.querySelector(".ten").textContent = x.tq.ten;
+          <div class="tk-tren"><strong class="tname"></strong><span class="muted">${x.xong}/${x.canLam} · ${pt}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pt}%"></div></div>
+          ${chiTiet.length ? `<div class="muted" style="font-size:12px;">${chiTiet.join(" · ")}</div>` : ""}`;
+        dong.querySelector(".tname").textContent = x.tq.ten;
         ds.appendChild(dong);
       });
     }
@@ -1609,7 +2297,96 @@
     khung.querySelector("#thang-tk-sau").onclick = () => { thangTK = new Date(y, m + 1, 1); veThongKeThang(); };
   }
 
-  // ===== 10H. ĐỒNG BỘ BẰNG TÀI KHOẢN GOOGLE (Firebase) =====
+  // ===== 12. XUẤT / NHẬP JSON (TƯƠNG THÍCH NGƯỢC 100%) =====
+  function xuatDuLieu() {
+    const goi = {
+      app: "theo-doi-thoi-quen", phienBan: 2, xuatLuc: new Date().toISOString(),
+      keHoach, keHoachDangChon: idDangChon, pomo
+    };
+    const blob = new Blob([JSON.stringify(goi, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `habit-os-${homNay()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function lamSachDuLieu(d) {
+    if (!d || !Array.isArray(d.keHoach) || d.keHoach.length === 0) return null;
+    const keHoachMoi = d.keHoach.map((k, i) => {
+      const ghiChu = {}, tamTrang = {};
+      if (k.ghiChu && typeof k.ghiChu === "object") {
+        Object.keys(k.ghiChu).forEach(n => { if (laNgay(n) && typeof k.ghiChu[n] === "string") ghiChu[n] = k.ghiChu[n].slice(0, 500); });
+      }
+      if (k.tamTrang && typeof k.tamTrang === "object") {
+        Object.keys(k.tamTrang).forEach(n => { if (laNgay(n) && ["peak","good","ok","tired"].includes(k.tamTrang[n])) tamTrang[n] = k.tamTrang[n]; });
+      }
+      return {
+        id: Number(k.id) || Date.now() + i,
+        ten: String(k.ten || "Kế hoạch").slice(0, 40),
+        batDau: laNgay(k.batDau) ? k.batDau : "",
+        ketThuc: laNgay(k.ketThuc) ? k.ketThuc : "",
+        ghiChu, tamTrang,
+        thoiQuen: (Array.isArray(k.thoiQuen) ? k.thoiQuen : []).map((t, j) => {
+          const loai = ["tick", "thoigian", "solan"].includes(t.loai) ? t.loai : "tick";
+          const tienDo = {};
+          if (t.tienDo && typeof t.tienDo === "object") {
+            Object.keys(t.tienDo).forEach(n => { if (laNgay(n) && Number(t.tienDo[n]) >= 0) tienDo[n] = Number(t.tienDo[n]); });
+          }
+          const thu = (Array.isArray(t.thu) ? t.thu : TAT_CA).filter(x => Number.isInteger(x) && x >= 0 && x <= 6);
+          return {
+            id: Number(t.id) || Date.now() + 1000 + j,
+            ten: String(t.ten || "Thói quen").slice(0, 80),
+            ngay: (Array.isArray(t.ngay) ? t.ngay : []).filter(laNgay),
+            nghiPhep: (Array.isArray(t.nghiPhep) ? t.nghiPhep : []).filter(laNgay),
+            thu: thu.length ? thu : TAT_CA.slice(),
+            loai,
+            mucTieu: loai === "tick" ? 1 : Math.min(1000, Math.max(1, Math.round(Number(t.mucTieu)) || 1)),
+            tienDo,
+            danhMuc: DANH_MUC[t.danhMuc] ? t.danhMuc : "chung",
+            buoi: BUOI_MAP[t.buoi] ? t.buoi : "batky"
+          };
+        })
+      };
+    });
+
+    const p = d.pomo || {};
+    const phutHopLe = (v, md, max) => Math.min(max, Math.max(1, Math.round(Number(v)) || md));
+    const pomoMoi = {
+      focus: phutHopLe(p.focus, 25, 180), nghi: phutHopLe(p.nghi, 5, 180),
+      dai: phutHopLe(p.dai, 15, 180), soPhien: phutHopLe(p.soPhien, 3, 10),
+      tuDong: !!p.tuDong,
+      noi: p.noi && /^\d+$/.test(String(p.noi)) ? String(p.noi) : "",
+      dem: {}
+    };
+    if (p.dem && typeof p.dem === "object") {
+      Object.keys(p.dem).forEach(n => { if (laNgay(n) && Number(p.dem[n]) >= 0) pomoMoi.dem[n] = Math.round(Number(p.dem[n])); });
+    }
+    return { keHoach: keHoachMoi, dangChon: Number(d.keHoachDangChon), pomo: pomoMoi };
+  }
+
+  function nhapDuLieu(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let du = null;
+      try { du = lamSachDuLieu(JSON.parse(reader.result)); } catch (e) {}
+      if (!du) { alert("File không hợp lệ. Hãy chọn file .json đã xuất từ app."); return; }
+      const soTQ = du.keHoach.reduce((n, k) => n + k.thoiQuen.length, 0);
+      if (!confirm(`Nhập ${du.keHoach.length} kế hoạch và ${soTQ} thói quen?\nDữ liệu hiện tại sẽ được thay thế.`)) return;
+      luuAnToan("saoLuuTruocKhiNhap", JSON.stringify({ keHoach, pomo }));
+      luuAnToan("keHoachV2", JSON.stringify(du.keHoach));
+      luuAnToan("keHoachDangChon", String(du.dangChon));
+      luuAnToan(POMO_KEY, JSON.stringify(du.pomo));
+      location.reload();
+    };
+    reader.readAsText(file);
+  }
+  document.getElementById("xuat-du-lieu").onclick = xuatDuLieu;
+  document.getElementById("nhap-du-lieu").onclick = () => document.getElementById("chon-file").click();
+  document.getElementById("chon-file").onchange = e => { nhapDuLieu(e.target.files[0]); e.target.value = ""; };
+
+  // ===== 13. ĐỒNG BỘ GOOGLE (FIREBASE — GIỮ NGUYÊN CẤU HÌNH CŨ) =====
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCaB2aWazNU8Wqzi6cxUvVrpAn327nFW2Q",
     authDomain: "habit-app-0409nmt.firebaseapp.com",
@@ -1618,27 +2395,23 @@
     messagingSenderId: "288401488015",
     appId: "1:288401488015:web:626d814942d677db8458fa"
   };
-
   const FB_GOC = "https://www.gstatic.com/firebasejs/12.15.0/";
   let fb = null, fbUser = null, fbDoc = null, fbHuyNghe = null, fbHen = null;
   let fbJsonCuoi = "", fbSanSang = false, fbDangNhan = false, fbDangTai = false;
 
-  const fbGoi = () => JSON.stringify({ keHoach: keHoach, pomo: pomo });
+  const fbGoi = () => JSON.stringify({ keHoach, pomo });
   function fbTrangThai(chu) { document.getElementById("dong-bo-trang-thai").textContent = chu; }
-
   function veDongBo() {
     document.getElementById("dong-bo-dang-nhap").hidden = !!fbUser;
     document.getElementById("dong-bo-dang-xuat").hidden = !fbUser;
-    document.getElementById("dong-bo-tai-khoan").textContent =
-      fbUser ? "Tài khoản: " + (fbUser.email || fbUser.displayName || "") : "Chưa đăng nhập";
+    document.getElementById("dong-bo-tai-khoan").textContent = fbUser
+      ? "Tài khoản: " + (fbUser.email || fbUser.displayName || "") : "Chưa đăng nhập";
   }
-
   function sauKhiLuu() {
     if (!fbSanSang || fbDangNhan) return;
     luuAnToan("chuaDongBo", "1");
     if (navigator.onLine) dayLenCloud();
   }
-
   function dayLenCloud() {
     if (!fb || !fbUser || !fbDoc || !navigator.onLine) return;
     clearTimeout(fbHen);
@@ -1647,24 +2420,19 @@
       if (json === fbJsonCuoi) { localStorage.removeItem("chuaDongBo"); return; }
       try {
         fbTrangThai("Đang đồng bộ...");
-        await fb.setDoc(fbDoc, { json: json, capNhat: Date.now() });
+        await fb.setDoc(fbDoc, { json, capNhat: Date.now() });
         fbJsonCuoi = json;
         if (fbGoi() === json) localStorage.removeItem("chuaDongBo");
         fbTrangThai("Đã đồng bộ lúc " + new Date().toLocaleTimeString("ru-RU"));
-      } catch (e) {
-        console.error(e);
-        fbTrangThai("Lỗi đồng bộ, sẽ tự thử lại khi có mạng");
-      }
+      } catch (e) { fbTrangThai("Lỗi đồng bộ, sẽ tự thử lại khi có mạng"); }
     }, 1000);
   }
-
   function apDungTuCloud(json) {
     let du = null;
-    try { du = lamSachDuLieu(JSON.parse(json)); } catch (e) { du = null; }
+    try { du = lamSachDuLieu(JSON.parse(json)); } catch (e) {}
     if (!du) return false;
     fbDangNhan = true;
-    keHoach = du.keHoach;
-    pomo = du.pomo;
+    keHoach = du.keHoach; pomo = du.pomo;
     if (!keHoach.some(k => k.id === idDangChon)) idDangChon = keHoach[0].id;
     luuAnToan("keHoachV2", JSON.stringify(keHoach));
     luuAnToan("keHoachDangChon", String(idDangChon));
@@ -1674,7 +2442,6 @@
     fbDangNhan = false;
     return true;
   }
-
   function fbNghe() {
     if (fbHuyNghe) fbHuyNghe();
     fbHuyNghe = fb.onSnapshot(fbDoc, snap => {
@@ -1687,18 +2454,13 @@
         fbJsonCuoi = json;
         fbTrangThai("Đã nhận dữ liệu mới lúc " + new Date().toLocaleTimeString("ru-RU"));
       }
-    }, err => {
-      console.error(err);
-      fbTrangThai("Đang ngoại tuyến — sẽ tự nối lại khi có mạng");
-    });
+    }, () => fbTrangThai("Đang ngoại tuyến — tự nối lại khi có mạng"));
   }
-
   async function fbBatDauDongBo(user) {
     fbUser = user;
     fbDoc = fb.doc(fb.db, "users", user.uid);
     const daLienKet = localStorage.getItem("dongBoUid") === user.uid;
     const chuaGui = localStorage.getItem("chuaDongBo") === "1";
-
     try {
       const snap = await fb.getDoc(fbDoc);
       if (!snap.exists()) {
@@ -1707,14 +2469,10 @@
         localStorage.removeItem("chuaDongBo");
       } else if (!daLienKet) {
         luuAnToan("saoLuuTruocKhiDongBo", fbGoi());
-        const dungCloud = confirm(
-          "Tài khoản Google này đã có dữ liệu trên đám mây.\n\n" +
-          "OK = dùng dữ liệu trên đám mây (dữ liệu trên máy này sẽ bị THAY THẾ)\n" +
-          "Hủy = dùng dữ liệu trên máy này (dữ liệu trên đám mây sẽ bị GHI ĐÈ)"
-        );
+        const dungCloud = confirm("Tài khoản Google này đã có dữ liệu trên đám mây.\nOK = dùng dữ liệu đám mây\nHủy = ghi đè bằng dữ liệu trên máy này");
         if (dungCloud) { if (apDungTuCloud(snap.data().json)) fbJsonCuoi = snap.data().json; }
         else {
-          if (!confirm("Chắc chắn ghi đè dữ liệu trên đám mây bằng dữ liệu của máy này?")) { await dangXuat(); return; }
+          if (!confirm("Chắc chắn ghi đè dữ liệu trên đám mây?")) { await dangXuat(); return; }
           fbJsonCuoi = fbGoi();
           await fb.setDoc(fbDoc, { json: fbJsonCuoi, capNhat: Date.now() });
         }
@@ -1723,35 +2481,27 @@
       luuAnToan("dongBoUid", user.uid);
       fbTrangThai("Đã kết nối đồng bộ");
       fbNghe();
-    } catch (e) {
-      console.error(e);
-      fbTrangThai("Chưa kết nối được (có thể đang offline). App vẫn dùng bình thường.");
-    }
+    } catch (e) { fbTrangThai("Chưa kết nối được (đang offline). App vẫn dùng bình thường."); }
   }
-
   async function dangNhapGoogle() {
-    if (!fb) { alert("Chưa tải được dịch vụ đồng bộ (đang offline). Hãy kết nối mạng rồi thử lại."); return; }
+    if (!fb) { alert("Đang ngoại tuyến, chưa tải được dịch vụ đồng bộ."); return; }
     try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
-    catch (e) { console.error(e); alert("Đăng nhập chưa thành công: " + (e.code || e.message)); }
+    catch (e) { alert("Đăng nhập chưa thành công: " + (e.code || e.message)); }
   }
-
   async function dangXuat() {
     if (!fb) return;
     if (fbHuyNghe) { fbHuyNghe(); fbHuyNghe = null; }
     localStorage.removeItem("dongBoUid");
     await fb.signOut(fb.auth);
   }
-
   async function khoiDongDongBo() {
     document.getElementById("dong-bo-dang-nhap").onclick = dangNhapGoogle;
     document.getElementById("dong-bo-dang-xuat").onclick = dangXuat;
-    if (FIREBASE_CONFIG.apiKey === "DÁN-VÀO-ĐÂY") {
-      document.getElementById("dong-bo-tai-khoan").textContent = "Chưa cấu hình đồng bộ."; return;
-    }
     fbSanSang = true;
     if (fb || fbDangTai) return;
     if (!navigator.onLine) {
-      document.getElementById("dong-bo-tai-khoan").textContent = "Đang ngoại tuyến — dữ liệu lưu trên máy."; return;
+      document.getElementById("dong-bo-tai-khoan").textContent = "Đang ngoại tuyến — dữ liệu lưu trên máy.";
+      return;
     }
     fbDangTai = true;
     document.getElementById("dong-bo-tai-khoan").textContent = "Đang tải dịch vụ đồng bộ...";
@@ -1772,9 +2522,7 @@
         doc: fsM.doc, getDoc: fsM.getDoc, setDoc: fsM.setDoc, onSnapshot: fsM.onSnapshot
       };
     } catch (e) {
-      console.error(e);
-      document.getElementById("dong-bo-tai-khoan").textContent =
-        "Chưa tải được dịch vụ đồng bộ (đang offline). App vẫn dùng bình thường.";
+      document.getElementById("dong-bo-tai-khoan").textContent = "Chưa tải được đồng bộ (đang offline). App vẫn dùng bình thường.";
       fbDangTai = false; return;
     }
     fbDangTai = false;
@@ -1788,11 +2536,11 @@
     });
   }
 
-  // ===== 10I. THEO DÕI TRẠNG THÁI MẠNG =====
+  // ===== 14. MẠNG, TÙY CHỌN & KHỞI ĐỘNG =====
   function capNhatTrangThaiMang() {
-    const dangOffline = !navigator.onLine;
-    document.getElementById("bao-offline").hidden = !dangOffline;
-    if (!dangOffline) {
+    const off = !navigator.onLine;
+    document.getElementById("bao-offline").hidden = !off;
+    if (!off) {
       if (!fb) khoiDongDongBo();
       else if (localStorage.getItem("chuaDongBo") === "1") dayLenCloud();
     }
@@ -1800,12 +2548,11 @@
   window.addEventListener("online", capNhatTrangThaiMang);
   window.addEventListener("offline", capNhatTrangThaiMang);
 
-  // ===== 11. KHỞI ĐỘNG =====
   function capNhatDongHo() {
-    const bayGio = new Date();
-    let ngay = bayGio.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const now = new Date();
+    let ngay = now.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     ngay = ngay.charAt(0).toUpperCase() + ngay.slice(1);
-    document.getElementById("ngay").textContent = ngay + " · " + bayGio.toLocaleTimeString("ru-RU");
+    document.getElementById("ngay").textContent = ngay + " · " + now.toLocaleTimeString("ru-RU");
   }
   capNhatDongHo();
   setInterval(capNhatDongHo, 1000);
@@ -1813,18 +2560,26 @@
   document.getElementById("form").addEventListener("submit", e => {
     e.preventDefault();
     const o = document.getElementById("o-nhap");
-    if (o.value.trim()) { them(o.value); o.value = ""; }
+    if (o.value.trim()) {
+      them(o.value);
+      o.value = "";
+      document.getElementById("add-habit-box").open = false;
+    }
   });
   document.getElementById("kh-luu").onclick = taoKeHoach;
   document.getElementById("kh-huy").onclick = dongForm;
 
-  function capNhatLoaiMoi() {
+  document.getElementById("loai-moi").onchange = () => {
     const loai = document.getElementById("loai-moi").value;
     document.getElementById("muc-tieu-hop").hidden = (loai === "tick");
     document.getElementById("don-vi-moi").textContent = loai === "thoigian" ? "phút" : "lần";
     document.getElementById("muc-tieu-moi").value = loai === "thoigian" ? 40 : 2;
-  }
-  document.getElementById("loai-moi").onchange = capNhatLoaiMoi;
+  };
+
+  const optTick = document.getElementById("opt-sound-tick");
+  const optQuote = document.getElementById("opt-show-quote");
+  optTick.onchange = () => { tuyChon.amThanhTick = optTick.checked; luuTuyChon(); };
+  optQuote.onchange = () => { tuyChon.hienQuote = optQuote.checked; luuTuyChon(); veHero(); };
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -1840,7 +2595,10 @@
     });
   }
 
-  khoiDongTheme();
+  docTuyChon();
+  optTick.checked = tuyChon.amThanhTick;
+  optQuote.checked = tuyChon.hienQuote;
+  apDungTheme(tuyChon.theme);
   doc();
   ve();
   khoiDongPomo();

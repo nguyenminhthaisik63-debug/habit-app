@@ -1,4 +1,4 @@
-const CACHE_NAME = 'habit-app-pwa-v2';
+const CACHE_NAME = 'habit-os-pro-v3';
 const ASSETS = [
   './',
   './index.html',
