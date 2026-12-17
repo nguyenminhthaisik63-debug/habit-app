@@ -1,7 +1,7 @@
-# Мои привычки · Focus OS (PRO)
+# Focus & Habit OS (Мои привычки + Quản lí thời gian 24h)
 
-Ứng dụng theo dõi thói quen, Deep Work Pomodoro & Nhật ký cá nhân 100% Offline, tương thích ngược hoàn toàn với dữ liệu `keHoachV2` và đồng bộ Google Firebase.
+Ứng dụng hợp nhất **2 trong 1** (Theo dõi thói quen + Quản lí thời gian & kỹ năng 24h), chạy 100% offline trên trình duyệt và tự động biên dịch file `.apk` cho Android qua GitHub Actions (Capacitor 6).
 
-## Cách chạy nhanh / Быстрый запуск
-1. Mở trực tiếp `index.html` trên trình duyệt (điện thoại, máy tính bảng hoặc máy tính).
-2. Hoặc tải toàn bộ thư mục lên GitHub Pages — file `.github/workflows/build-apk.yml` sẽ tự động biên dịch file `.apk` trong tab **Actions**.
+## Cách chạy
+- Mở trực tiếp `index.html` trên trình duyệt.
+- Hoặc tải toàn bộ thư mục lên GitHub repo (nhánh `main`) → GitHub Pages tự chạy web và tab **Actions** tự build file `app-debug.apk` có sẵn icon & thông báo cục bộ.

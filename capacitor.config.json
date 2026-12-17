@@ -1,0 +1,18 @@
+{
+  "appId": "io.github.nguyenminhthaisik63.focushabitos",
+  "appName": "Focus & Habit OS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#10B981"
+    }
+  }
+}

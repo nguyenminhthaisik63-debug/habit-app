@@ -1,25 +1,25 @@
 {
-  "name": "Мои привычки · Focus OS",
-  "short_name": "Привычки",
-  "description": "Hệ điều hành theo dõi thói quen, Deep Work Pomodoro và nhật ký cá nhân 100% Offline",
+  "name": "Focus & Habit OS · Мои привычки",
+  "short_name": "Focus OS",
+  "description": "Ứng dụng hợp nhất Theo dõi thói quen & Quản lí thời gian 24h chạy 100% Offline",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0c100f",
-  "theme_color": "#0c100f",
+  "background_color": "#0b0f0e",
+  "theme_color": "#0b0f0e",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230c100f'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%2310b981' stroke-width='14'/%3E%3Cpath d='M70 98 L88 116 L126 76' fill='none' stroke='%23eef4f1' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230c100f'/%3E%3Ccircle cx='256' cy='256' r='156' fill='none' stroke='%2310b981' stroke-width='36'/%3E%3Cpath d='M186 262 L234 310 L334 202' fill='none' stroke='%23eef4f1' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

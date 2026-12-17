@@ -1,14 +1,14 @@
-const CACHE_NAME = 'habit-os-pro-v3';
+const CACHE_NAME = 'focus-habit-os-v4';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
@@ -24,7 +24,6 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-
   if (url.origin === location.origin) {
     event.respondWith(
       fetch(event.request)
@@ -36,9 +35,7 @@ self.addEventListener('fetch', event => {
         .catch(async () => {
           const cached = await caches.match(event.request, { ignoreSearch: true });
           if (cached) return cached;
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
+          if (event.request.mode === 'navigate') return caches.match('./index.html');
         })
     );
   }
