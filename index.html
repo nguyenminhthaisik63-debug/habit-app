@@ -431,15 +431,54 @@
   @media (min-width: 900px) { .pomo-mini { bottom: 20px; } }
   .pomo-mini-time { font-size: 20px; font-weight: 800; line-height: 1.1; }
 
-  /* ===== 9. KỸ NĂNG, MỤC TIÊU TUẦN & NHẮC NHỞ (PLAN TAB) ===== */
-  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  /* ===== 9. KHUNG THỜI GIAN, VIỆC LÀM, MỤC TIÊU TUẦN & NHẮC NHỞ ===== */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
   .skill-card {
     background: var(--bg-soft); border: 1px solid var(--border);
+    border-left: 4px solid var(--tb-color, var(--accent));
     border-radius: 13px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .skill-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .skill-card-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; min-width: 0; }
+  .skill-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .skill-card-name { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; min-width: 0; }
   .skill-card-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-tasks { list-style: none; margin: 2px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 5px; }
+  .tb-task-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 9px; padding: 6px 8px; font-size: 13px;
+  }
+  .tb-task-lbl { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; cursor: pointer; }
+  .tb-task-lbl span { overflow-wrap: anywhere; }
+  .tb-quick-form { display: flex; gap: 6px; margin-top: 2px; }
+  .tb-quick-input {
+    flex: 1; min-width: 0; padding: 7px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px;
+  }
+  .tb-quick-btn {
+    padding: 7px 11px; border-radius: 9px; border: 0;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; flex: none;
+  }
+  .focus-slot-tasks {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px;
+  }
+  .slot-task-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+  }
+  .slot-task-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .slot-task-pill.done { opacity: 0.55; text-decoration: line-through; }
+  .input-row { display: flex; gap: 6px; align-items: center; }
+  .input-row .input { flex: 1; min-width: 0; }
+  .sync-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--bg-soft); color: var(--text-muted); border: 1px solid var(--border);
+  }
+  .sync-badge.ok { background: var(--accent-soft); color: var(--accent); border-color: rgba(16, 185, 129, 0.35); }
+  .sync-badge.warn { background: var(--gold-soft); color: var(--gold); border-color: rgba(245, 158, 11, 0.35); }
+  .sync-badge.err { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 83, 80, 0.35); }
 
   .todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
   .todo-item {
@@ -585,7 +624,7 @@
     </div>
     <button class="nav-btn active" data-tab="habits" type="button"><span class="nav-icon">🎯</span> Thói quen · Привычки</button>
     <button class="nav-btn" data-tab="focus" type="button"><span class="nav-icon">⏱</span> Tập trung · Фокус</button>
-    <button class="nav-btn" data-tab="plan" type="button"><span class="nav-icon">📋</span> Kỹ năng &amp; Nhắc · План</button>
+    <button class="nav-btn" data-tab="plan" type="button"><span class="nav-icon">📋</span> Thời gian &amp; Việc · План</button>
     <button class="nav-btn" data-tab="analytics" type="button"><span class="nav-icon">📊</span> Phân tích · Аналитика</button>
     <button class="nav-btn" data-tab="settings" type="button"><span class="nav-icon">⚙</span> Hệ thống · Система</button>
   </aside>
@@ -634,7 +673,7 @@
           </div>
           <div class="metric-box">
             <div class="metric-val tabular" id="m-goal-pct">0%</div>
-            <div class="metric-lbl">Mục tiêu kỹ năng</div>
+            <div class="metric-lbl">Mục tiêu khung giờ</div>
           </div>
           <div class="metric-box">
             <div class="metric-val tabular" id="m-rank">Lv.1</div>
@@ -785,7 +824,7 @@
           <div class="ring-center">
             <div class="timer-skill-pill">
               <span class="dot" id="ring-skill-dot" style="background:var(--indigo);"></span>
-              <span id="ring-skill-name">Kỹ năng</span>
+              <span id="ring-skill-name">Khung giờ</span>
             </div>
             <div class="timer-display tabular" id="displayTime">00:00:00</div>
             <div class="timer-state" id="timerStatus">Sẵn sàng · Готов</div>
@@ -794,11 +833,12 @@
 
         <div class="muted" id="p-chu-ky" hidden></div>
 
-        <!-- CHỌN KỸ NĂNG + GHI CHÚ PHIÊN -->
+        <!-- CHỌN KHUNG THỜI GIAN + VIỆC LÀM TRONG KHUNG GIỜ -->
         <div style="text-align:left;margin-top:10px;" class="hide-in-zen">
-          <div class="muted" style="font-size:12px;margin-bottom:5px;font-weight:600;">Kỹ năng đang luyện / Навык:</div>
+          <div class="muted" style="font-size:12px;margin-bottom:5px;font-weight:600;">Khung thời gian đang thực hiện / Временной блок:</div>
           <div class="scroll-row" id="focusSkillPills"></div>
-          <input class="input" type="text" id="taskInput" maxlength="100" placeholder="Bạn đang tập trung làm gì? (VD: 30 từ tiếng Nga, Giải bài tập...)">
+          <div id="focusSlotTasks" class="focus-slot-tasks" hidden></div>
+          <input class="input" type="text" id="taskInput" maxlength="100" placeholder="Nội dung việc làm trong khoảng thời gian này...">
         </div>
 
         <!-- NÚT ĐIỀU KHIỂN -->
@@ -885,14 +925,15 @@
       </div>
     </section>
 
-    <!-- ================= TAB 3: KỸ NĂNG, MỤC TIÊU TUẦN & NHẮC NHỞ ================= -->
+    <!-- ================= TAB 3: THỜI GIAN, VIỆC LÀM, MỤC TIÊU TUẦN & NHẮC NHỞ ================= -->
     <section id="view-plan" hidden>
-      <!-- DANH SÁCH KỸ NĂNG (SKILLS) -->
+      <!-- DANH SÁCH KHUNG THỜI GIAN & NỘI DUNG VIỆC LÀM -->
       <div class="card">
         <div class="card-title">
-          <span>🎯 Kỹ năng &amp; Mục tiêu giờ/ngày · Навыки</span>
-          <button class="btn-primary" id="btn-add-skill-open" type="button" style="padding:7px 12px;font-size:13px;">+ Thêm kỹ năng</button>
+          <span>🕐 Khung thời gian &amp; Nội dung việc làm · Расписание</span>
+          <button class="btn-primary" id="btn-add-skill-open" type="button" style="padding:7px 12px;font-size:13px;">+ Thêm khung giờ</button>
         </div>
+        <div class="muted" style="margin:-6px 0 10px;">Tạo các khung thời gian trong ngày và thêm trực tiếp nội dung việc cần làm ứng với từng khung giờ.</div>
         <div class="skills-grid" id="skillsGrid"></div>
       </div>
 
@@ -969,7 +1010,7 @@
           <!-- SKILL DONUT -->
           <div class="card">
             <div class="card-title">
-              <span>🍩 Tỉ trọng kỹ năng · Доли навыков</span>
+              <span>🍩 Tỉ trọng khung giờ · Доли времени</span>
               <span class="muted">Chạm để xem</span>
             </div>
             <div class="svg-ring-box" id="skillDonutWrap"></div>
@@ -988,7 +1029,7 @@
 
         <!-- CHI TIẾT TỪNG KỸ NĂNG -->
         <div class="card">
-          <div class="card-title">📚 Chi tiết theo kỹ năng</div>
+          <div class="card-title">📚 Chi tiết theo khung thời gian</div>
           <div id="analyticsSkillBars"></div>
         </div>
       </div>
@@ -1058,13 +1099,39 @@
       </div>
 
       <div class="card">
-        <div class="card-title">☁ Đồng bộ đám mây (Google Firebase)</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <button class="btn-primary" id="dong-bo-dang-nhap" type="button" hidden>Đăng nhập bằng Google</button>
-          <button class="btn-secondary" id="dong-bo-dang-xuat" type="button" hidden>Đăng xuất</button>
+        <div class="card-title">
+          <span>🐙 Đồng bộ GitHub Gist · Синхронизация GitHub</span>
+          <span class="sync-badge" id="gh-sync-badge">Chưa cấu hình</span>
+        </div>
+        <div class="field">
+          <label>GitHub Token (mã ghp_... có quyền <code>gist</code>)</label>
+          <div class="input-row">
+            <input class="input" type="password" id="gh-token" autocomplete="off" placeholder="Dán mã ghp_... vào đây">
+            <button class="btn-secondary" id="gh-toggle-token" type="button" title="Hiện/ẩn mã">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Gist ID riêng của app này (để trống để tự tạo Gist bí mật mới)</label>
+          <div class="input-row">
+            <input class="input" type="text" id="gh-gist-id" autocomplete="off" placeholder="Tự điền sau khi đẩy lần đầu, hoặc dán ID từ máy khác">
+            <button class="btn-secondary" id="gh-copy-id" type="button" title="Sao chép Gist ID">📋</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin:8px 0 12px;">
+          <input type="checkbox" id="gh-auto-sync" checked> Tự động đẩy lên GitHub khi có thay đổi (Auto-sync)
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn-primary" id="gh-save-btn" type="button">💾 Lưu cấu hình</button>
+          <button class="btn-secondary" id="gh-test-btn" type="button">🔌 Kiểm tra</button>
+          <button class="btn-indigo" id="gh-push-btn" type="button">⬆ Đẩy lên GitHub</button>
+          <button class="btn-secondary" id="gh-pull-btn" type="button">⬇ Kéo về máy</button>
+          <button class="btn-ghost" id="gh-clear-btn" type="button">🗑 Ngắt kết nối</button>
         </div>
         <div class="muted" id="dong-bo-tai-khoan"></div>
         <div class="muted" id="dong-bo-trang-thai" style="margin-top:4px;"></div>
+        <div class="muted" style="margin-top:8px;font-size:12px;border-top:1px dashed var(--border);padding-top:8px;">
+          💡 Có thể dùng chung 1 mã <code>ghp_</code> cho nhiều app — mỗi app sẽ lưu vào 1 Gist bí mật riêng (tệp <code>focus-habit-os-data.json</code>) để không xung đột. Mã token chỉ lưu cục bộ trên máy này và không bao giờ bị xuất ra file JSON.
+        </div>
       </div>
 
       <div class="card">
@@ -1085,7 +1152,7 @@
 <nav class="bottom-nav">
   <button class="bnav-btn active" data-tab="habits" type="button"><span class="nav-icon">🎯</span>Thói quen</button>
   <button class="bnav-btn" data-tab="focus" type="button"><span class="nav-icon">⏱</span>Tập trung</button>
-  <button class="bnav-btn" data-tab="plan" type="button"><span class="nav-icon">📋</span>Kỹ năng</button>
+  <button class="bnav-btn" data-tab="plan" type="button"><span class="nav-icon">📋</span>Thời gian</button>
   <button class="bnav-btn" data-tab="analytics" type="button"><span class="nav-icon">📊</span>Phân tích</button>
   <button class="bnav-btn" data-tab="settings" type="button"><span class="nav-icon">⚙</span>Hệ thống</button>
 </nav>
@@ -1117,7 +1184,7 @@
 <div class="sheet-backdrop" id="sheet-manual" hidden>
   <div class="sheet">
     <div class="card-title"><span>＋ Ghi nhận thời gian thủ công</span><button class="icon-btn close-sheet" type="button">✕</button></div>
-    <div class="field"><label>Kỹ năng</label><select class="input" id="man-skill"></select></div>
+    <div class="field"><label>Khung thời gian</label><select class="input" id="man-skill"></select></div>
     <div class="field"><label>Nội dung công việc</label><input class="input" type="text" id="man-task" maxlength="100" placeholder="VD: Học 50 từ vựng, đọc tài liệu..."></div>
     <div class="grid-2">
       <div class="field"><label>Số phút</label><input class="input" type="number" id="man-mins" min="1" max="1440" value="30"></div>
@@ -1132,14 +1199,22 @@
 
 <div class="sheet-backdrop" id="sheet-skill" hidden>
   <div class="sheet">
-    <div class="card-title"><span id="skill-sheet-title">Thêm kỹ năng mới</span><button class="icon-btn close-sheet" type="button">✕</button></div>
+    <div class="card-title"><span id="skill-sheet-title">Thêm khung thời gian mới</span><button class="icon-btn close-sheet" type="button">✕</button></div>
     <input type="hidden" id="sk-edit-idx" value="-1">
-    <div class="field"><label>Tên kỹ năng</label><input class="input" type="text" id="sk-name" maxlength="60" placeholder="VD: Tiếng Nga / Русский язык"></div>
-    <div class="field"><label>Mục tiêu mỗi ngày (giờ)</label><input class="input" type="number" id="sk-goal" min="0.25" max="24" step="0.25" value="2"></div>
+    <div class="grid-2">
+      <div class="field"><label>Từ giờ / С</label><input class="input" type="time" id="sk-start" value="06:00"></div>
+      <div class="field"><label>Đến giờ / До</label><input class="input" type="time" id="sk-end" value="08:00"></div>
+    </div>
+    <div class="field"><label>Tên khung thời gian (tự tạo hoặc tự sửa)</label><input class="input" type="text" id="sk-name" maxlength="60" placeholder="VD: 06:00 – 08:00"></div>
+    <div class="field"><label>Thời lượng mục tiêu mỗi ngày (giờ)</label><input class="input" type="number" id="sk-goal" min="0.25" max="24" step="0.25" value="2"></div>
+    <div class="field">
+      <label>Nội dung việc làm trong khung giờ này (mỗi dòng 1 việc)</label>
+      <textarea class="input" id="sk-tasks" rows="4" placeholder="VD:&#10;Ôn 20 từ vựng tiếng Nga&#10;Đọc tài liệu chuyên ngành"></textarea>
+    </div>
     <div class="field"><label>Màu đại diện</label><div class="swatch-row" id="skillColorSwatches"></div></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
       <button class="btn-secondary close-sheet" type="button">Hủy</button>
-      <button class="btn-primary" id="sk-save" type="button">Lưu kỹ năng</button>
+      <button class="btn-primary" id="sk-save" type="button">Lưu khung giờ</button>
     </div>
   </div>
 </div>
@@ -1160,7 +1235,7 @@
   <div class="sheet">
     <div class="card-title"><span>✎ Chỉnh sửa phiên tập trung</span><button class="icon-btn close-sheet" type="button">✕</button></div>
     <input type="hidden" id="ea-id">
-    <div class="field"><label>Kỹ năng</label><select class="input" id="ea-skill"></select></div>
+    <div class="field"><label>Khung thời gian</label><select class="input" id="ea-skill"></select></div>
     <div class="field"><label>Nội dung</label><input class="input" type="text" id="ea-task" maxlength="100"></div>
     <div class="field"><label>Thời lượng (phút)</label><input class="input" type="number" id="ea-mins" min="1" max="1440"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
@@ -1227,7 +1302,7 @@
       await LocalNotifications.createChannel({
         id: NOTIF_CHANNEL_ID,
         name: 'Focus & Habit OS Alerts',
-        description: 'Báo hết Pomodoro, đạt mục tiêu kỹ năng và nhắc học hằng ngày',
+        description: 'Báo hết Pomodoro, đạt mục tiêu khung giờ và nhắc học hằng ngày',
         importance: 5, visibility: 1, vibration: true, lights: true
       });
       let perm = await LocalNotifications.checkPermissions();
@@ -1266,7 +1341,7 @@
       await LocalNotifications.schedule({
         notifications: [{
           id: GOAL_NOTIF_ID,
-          title: '🎉 Đạt mục tiêu kỹ năng! / Цель достигнута!',
+          title: '🎉 Hoàn thành khung thời gian! / Цель достигнута!',
           body: `Bạn đã đạt mục tiêu hôm nay cho: ${skillName}`,
           channelId: NOTIF_CHANNEL_ID,
           schedule: { at: new Date(Date.now() + remainingSecs * 1000), allowWhileIdle: true },
@@ -1363,11 +1438,35 @@
   let idDangChon = null;
   let pomo = { focus: 25, nghi: 5, dai: 15, soPhien: 3, tuDong: false, dem: {}, noi: '' };
 
-  // Dữ liệu Time Tracker App (tương thích 100% key skillTrackerData)
+  // Dữ liệu Khung thời gian & Việc làm (tương thích 100% key skillTrackerData)
   let skillData = {
     skills: [
-      { name: 'Tiếng Nga / Русский язык', goal: 2, color: '#6366f1' },
-      { name: 'Lập trình / Программирование', goal: 3, color: '#10b981' }
+      {
+        name: '06:00 – 07:30', startTime: '06:00', endTime: '07:30', goal: 1.5, color: '#38bdf8',
+        tasks: [
+          { id: 101, text: 'Luyện thở & đọc 15 phút', done: false },
+          { id: 102, text: 'Ôn từ vựng tiếng Nga', done: false }
+        ]
+      },
+      {
+        name: '08:30 – 11:30', startTime: '08:30', endTime: '11:30', goal: 3, color: '#6366f1',
+        tasks: [
+          { id: 103, text: 'Học trên lớp / Chuyên ngành', done: false }
+        ]
+      },
+      {
+        name: '14:00 – 16:30', startTime: '14:00', endTime: '16:30', goal: 2.5, color: '#10b981',
+        tasks: [
+          { id: 104, text: 'Deep Work / Lập trình', done: false }
+        ]
+      },
+      {
+        name: '19:30 – 21:30', startTime: '19:30', endTime: '21:30', goal: 2, color: '#f59e0b',
+        tasks: [
+          { id: 105, text: 'Ôn ngữ pháp & làm bài tập', done: false },
+          { id: 106, text: 'Tổng kết & viết nhật ký ngày', done: false }
+        ]
+      }
     ],
     activities: [],
     todos: [],
@@ -1515,11 +1614,25 @@
   function chuanHoaSkillData(parsed) {
     if (!parsed || typeof parsed !== 'object') return;
     if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
-      skillData.skills = parsed.skills.map((s, idx) =>
-        typeof s === 'string'
-          ? { name: s, goal: 1, color: CURATED_COLORS[idx % CURATED_COLORS.length] }
-          : { name: String(s.name || 'Kỹ năng').slice(0, 60), goal: Math.max(0.25, parseFloat(s.goal) || 1), color: s.color || CURATED_COLORS[idx % CURATED_COLORS.length] }
-      );
+      skillData.skills = parsed.skills.map((s, idx) => {
+        if (typeof s === 'string') {
+          return { name: s, startTime: '', endTime: '', goal: 1, color: CURATED_COLORS[idx % CURATED_COLORS.length], tasks: [] };
+        }
+        const tasks = Array.isArray(s.tasks)
+          ? s.tasks.map((t, j) => typeof t === 'string'
+              ? { id: Date.now() + idx * 100 + j, text: t.trim(), done: false }
+              : { id: t.id || (Date.now() + idx * 100 + j), text: String(t.text || '').trim().slice(0, 120), done: !!t.done }
+            ).filter(t => t.text)
+          : [];
+        return {
+          name: String(s.name || 'Khung giờ').slice(0, 60),
+          startTime: /^\d{2}:\d{2}$/.test(s.startTime || '') ? s.startTime : '',
+          endTime: /^\d{2}:\d{2}$/.test(s.endTime || '') ? s.endTime : '',
+          goal: Math.max(0.25, parseFloat(s.goal) || 1),
+          color: s.color || CURATED_COLORS[idx % CURATED_COLORS.length],
+          tasks
+        };
+      });
     }
     if (Array.isArray(parsed.activities)) {
       skillData.activities = parsed.activities.map((a, idx) => ({
@@ -1712,7 +1825,7 @@
     const titles = {
       habits: 'Мои привычки',
       focus: 'Tập trung · Фокус',
-      plan: 'Kỹ năng & Mục tiêu · План',
+      plan: 'Thời gian & Việc làm · Расписание',
       analytics: 'Phân tích · Аналитика',
       settings: 'Hệ thống · Система'
     };
@@ -2300,21 +2413,41 @@
   }
 
   function veFocusTab() {
-    // Skill pills
+    // Time block pills (Khung thời gian)
     const pills = document.getElementById('focusSkillPills');
     pills.innerHTML = '';
     skillData.skills.forEach(sk => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip' + (sk.name === selectedSkillName ? ' bat' : '');
-      b.innerHTML = `<span class="dot" style="background:${escapeHtml(sk.color)};"></span><span>${escapeHtml(sk.name.split('/')[0].trim())}</span>`;
+      b.innerHTML = `<span class="dot" style="background:${escapeHtml(sk.color)};"></span><span>${escapeHtml(sk.name)}</span>`;
       b.onclick = () => {
-        if (isRunning && !confirm('Đổi kỹ năng cho phiên đang chạy?')) return;
+        if (isRunning && !confirm('Đổi khung thời gian cho phiên đang chạy?')) return;
         selectedSkillName = sk.name;
         saveActiveSession();
         veFocusTab();
       };
       pills.appendChild(b);
     });
+
+    // Hiển thị nhanh danh sách nội dung việc làm ứng với khung thời gian đang chọn
+    const slotBox = document.getElementById('focusSlotTasks');
+    const activeSlot = getSkillByName(selectedSkillName);
+    const slotTasks = (activeSlot && Array.isArray(activeSlot.tasks)) ? activeSlot.tasks : [];
+    if (slotTasks.length === 0) {
+      slotBox.hidden = true;
+      slotBox.innerHTML = '';
+    } else {
+      slotBox.hidden = false;
+      slotBox.innerHTML = slotTasks.map(t =>
+        `<button type="button" class="slot-task-pill ${t.done ? 'done' : ''}" data-txt="${escapeHtml(t.text)}" title="Bấm để điền vào ô nội dung phiên">${t.done ? '✓' : '▸'} ${escapeHtml(t.text)}</button>`
+      ).join('');
+      slotBox.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById('taskInput').value = btn.dataset.txt;
+          showToast('Đã chọn việc: ' + btn.dataset.txt);
+        };
+      });
+    }
 
     // Mini strip
     const h = homNay();
@@ -2479,37 +2612,112 @@
     const h = homNay();
     const grid = document.getElementById('skillsGrid');
     if (skillData.skills.length === 0) {
-      grid.innerHTML = '<div class="empty-state">Chưa có kỹ năng nào. Bấm "+ Thêm kỹ năng".</div>';
+      grid.innerHTML = '<div class="empty-state">Chưa có khung thời gian nào. Bấm "+ Thêm khung giờ".</div>';
     } else {
       grid.innerHTML = skillData.skills.map((sk, idx) => {
         const loggedH = getSkillLoggedOnDate(sk.name, h) / 3600;
         const pct = sk.goal > 0 ? Math.min(100, Math.round(loggedH / sk.goal * 100)) : 0;
+        const tasks = Array.isArray(sk.tasks) ? sk.tasks : [];
+        const doneTasks = tasks.filter(t => t.done).length;
+        const tasksHtml = tasks.length === 0
+          ? '<li class="muted" style="font-size:12px;">Chưa có việc làm trong khung giờ này.</li>'
+          : tasks.map((t, tIdx) => `
+              <li class="tb-task-item">
+                <label class="tb-task-lbl">
+                  <input type="checkbox" class="tb-task-chk" data-sidx="${idx}" data-tidx="${tIdx}" ${t.done ? 'checked' : ''} style="accent-color:var(--accent);width:16px;height:16px;flex:none;">
+                  <span class="${t.done ? 'todo-done' : ''}">${escapeHtml(t.text)}</span>
+                </label>
+                <button class="icon-btn btn-tb-focus-task" data-sidx="${idx}" data-txt="${escapeHtml(t.text)}" type="button" title="Bấm giờ cho việc này" style="width:26px;height:26px;font-size:12px;">▶</button>
+                <button class="icon-btn del btn-tb-del-task" data-sidx="${idx}" data-tidx="${tIdx}" type="button" title="Xóa việc" style="width:26px;height:26px;font-size:14px;">×</button>
+              </li>`).join('');
         return `
-          <div class="skill-card">
+          <div class="skill-card" style="--tb-color:${escapeHtml(sk.color)};">
             <div class="skill-card-top">
               <div class="skill-card-name">
                 <span class="dot" style="background:${escapeHtml(sk.color)};"></span>
-                <span>${escapeHtml(sk.name)}</span>
+                <span>🕐 ${escapeHtml(sk.name)}</span>
               </div>
               <div style="display:flex;gap:2px;">
-                <button class="icon-btn btn-ed-sk" data-idx="${idx}" type="button" title="Sửa">✎</button>
-                <button class="icon-btn del btn-dl-sk" data-idx="${idx}" type="button" title="Xóa">×</button>
+                <button class="icon-btn btn-run-sk" data-idx="${idx}" type="button" title="Mở đồng hồ khung giờ này">▶</button>
+                <button class="icon-btn btn-ed-sk" data-idx="${idx}" type="button" title="Sửa khung giờ">✎</button>
+                <button class="icon-btn del btn-dl-sk" data-idx="${idx}" type="button" title="Xóa khung giờ">×</button>
               </div>
             </div>
-            <div class="muted tabular" style="margin-bottom:6px;">Hôm nay: <strong>${loggedH.toFixed(1)}h</strong> / ${sk.goal}h (${pct}%)</div>
-            <div class="bar-track" style="margin-bottom:0;"><div class="bar-fill" style="width:${pct}%;background:${escapeHtml(sk.color)};"></div></div>
+            <div>
+              <div class="muted tabular" style="margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;">
+                <span>Hôm nay: <strong>${loggedH.toFixed(1)}h</strong> / ${sk.goal}h (${pct}%)</span>
+                ${tasks.length ? `<span>Việc: ${doneTasks}/${tasks.length}</span>` : ''}
+              </div>
+              <div class="bar-track" style="margin-bottom:0;"><div class="bar-fill" style="width:${pct}%;background:${escapeHtml(sk.color)};"></div></div>
+            </div>
+            <ul class="tb-tasks">${tasksHtml}</ul>
+            <form class="tb-quick-form" data-sidx="${idx}">
+              <input class="tb-quick-input" type="text" maxlength="120" placeholder="+ Thêm việc làm cho khung giờ này..." required>
+              <button class="tb-quick-btn" type="submit">＋</button>
+            </form>
           </div>`;
       }).join('');
+
+      grid.querySelectorAll('.btn-run-sk').forEach(b => {
+        b.onclick = () => {
+          const sk = skillData.skills[Number(b.dataset.idx)];
+          if (!sk) return;
+          selectedSkillName = sk.name;
+          chuyenTab('focus');
+          showToast('Đã chọn khung giờ: ' + sk.name);
+        };
+      });
       grid.querySelectorAll('.btn-ed-sk').forEach(b => { b.onclick = () => openSkillModal(Number(b.dataset.idx)); });
       grid.querySelectorAll('.btn-dl-sk').forEach(b => {
         b.onclick = () => {
           const idx = Number(b.dataset.idx);
-          if (skillData.skills.length <= 1) { showToast('Cần giữ lại ít nhất 1 kỹ năng', 'error'); return; }
-          if (!confirm(`Xóa kỹ năng "${skillData.skills[idx].name}"?`)) return;
+          if (skillData.skills.length <= 1) { showToast('Cần giữ lại ít nhất 1 khung thời gian', 'error'); return; }
+          if (!confirm(`Xóa khung thời gian "${skillData.skills[idx].name}"?`)) return;
           skillData.skills.splice(idx, 1);
           if (!getSkillByName(selectedSkillName)) selectedSkillName = skillData.skills[0].name;
           luu(); renderAll();
         };
+      });
+      grid.querySelectorAll('.tb-task-chk').forEach(c => {
+        c.onchange = () => {
+          const sk = skillData.skills[Number(c.dataset.sidx)];
+          if (!sk || !sk.tasks) return;
+          sk.tasks[Number(c.dataset.tidx)].done = c.checked;
+          if (c.checked) { amThanhTick(); triggerHaptic('light'); }
+          luu(); vePlanTab();
+        };
+      });
+      grid.querySelectorAll('.btn-tb-focus-task').forEach(b => {
+        b.onclick = () => {
+          const sk = skillData.skills[Number(b.dataset.sidx)];
+          if (!sk) return;
+          selectedSkillName = sk.name;
+          document.getElementById('taskInput').value = b.dataset.txt;
+          chuyenTab('focus');
+          showToast(`Khung ${sk.name}: ${b.dataset.txt}`);
+        };
+      });
+      grid.querySelectorAll('.btn-tb-del-task').forEach(b => {
+        b.onclick = () => {
+          const sk = skillData.skills[Number(b.dataset.sidx)];
+          if (!sk || !sk.tasks) return;
+          sk.tasks.splice(Number(b.dataset.tidx), 1);
+          luu(); renderAll();
+        };
+      });
+      grid.querySelectorAll('.tb-quick-form').forEach(form => {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const sk = skillData.skills[Number(form.dataset.sidx)];
+          const inp = form.querySelector('.tb-quick-input');
+          const txt = inp.value.trim();
+          if (!sk || !txt) return;
+          if (!Array.isArray(sk.tasks)) sk.tasks = [];
+          sk.tasks.push({ id: Date.now(), text: txt, done: false });
+          inp.value = '';
+          luu(); renderAll();
+          showToast('Đã thêm việc vào ' + sk.name);
+        });
       });
     }
 
@@ -2570,18 +2778,43 @@
     updateNotifStatusUI();
   }
 
+  function calcHoursBetween(st, en) {
+    if (!/^\d{2}:\d{2}$/.test(st || '') || !/^\d{2}:\d{2}$/.test(en || '')) return null;
+    const [sh, sm] = st.split(':').map(Number);
+    const [eh, em] = en.split(':').map(Number);
+    let diff = (eh * 60 + em) - (sh * 60 + sm);
+    if (diff <= 0) diff += 1440;
+    return Math.max(0.25, Math.min(24, Math.round((diff / 60) * 4) / 4));
+  }
+
+  function syncSlotTimeInputs() {
+    const st = document.getElementById('sk-start').value;
+    const en = document.getElementById('sk-end').value;
+    if (st && en) {
+      document.getElementById('sk-name').value = `${st} – ${en}`;
+      const hrs = calcHoursBetween(st, en);
+      if (hrs) document.getElementById('sk-goal').value = String(hrs);
+    }
+  }
+
   function openSkillModal(editIdx = -1) {
     document.getElementById('sk-edit-idx').value = String(editIdx);
     const isEdit = editIdx >= 0;
-    document.getElementById('skill-sheet-title').textContent = isEdit ? 'Sửa kỹ năng' : 'Thêm kỹ năng mới';
+    document.getElementById('skill-sheet-title').textContent = isEdit ? 'Sửa khung thời gian' : 'Thêm khung thời gian mới';
     if (isEdit) {
       const sk = skillData.skills[editIdx];
+      document.getElementById('sk-start').value = sk.startTime || '';
+      document.getElementById('sk-end').value = sk.endTime || '';
       document.getElementById('sk-name').value = sk.name;
       document.getElementById('sk-goal').value = sk.goal;
+      document.getElementById('sk-tasks').value = (sk.tasks || []).map(t => t.text).join('\n');
       selectedSwatchColor = sk.color;
     } else {
-      document.getElementById('sk-name').value = '';
+      document.getElementById('sk-start').value = '06:00';
+      document.getElementById('sk-end').value = '08:00';
+      document.getElementById('sk-name').value = '06:00 – 08:00';
       document.getElementById('sk-goal').value = '2';
+      document.getElementById('sk-tasks').value = '';
       selectedSwatchColor = CURATED_COLORS[skillData.skills.length % CURATED_COLORS.length];
     }
     renderSwatches();
@@ -3014,7 +3247,7 @@
   // =========================================================================
   function xuatCSV() {
     if (skillData.activities.length === 0) { showToast('Chưa có lịch sử để xuất CSV', 'error'); return; }
-    let csv = '\uFEFFNgày,Giờ,Kỹ năng,Nội dung,Thời lượng (giây),Thời lượng (phút)\n';
+    let csv = '\uFEFFNgày,Giờ,Khung thời gian,Nội dung,Thời lượng (giây),Thời lượng (phút)\n';
     skillData.activities.forEach(a => {
       const d = new Date(a.date);
       const row = [
@@ -3074,152 +3307,450 @@
   }
 
   // =========================================================================
-  // 11. ĐỒNG BỘ GOOGLE (FIREBASE — ĐỒNG BỘ CẢ THÓI QUEN + THỜI GIAN)
+  // 11. ĐỒNG BỘ ĐÁM MÂY BẰNG GITHUB GIST (THÓI QUEN + KHUNG THỜI GIAN)
   // =========================================================================
-  const FIREBASE_CONFIG = {
-    apiKey: 'AIzaSyCaB2aWazNU8Wqzi6cxUvVrpAn327nFW2Q',
-    authDomain: 'habit-app-0409nmt.firebaseapp.com',
-    projectId: 'habit-app-0409nmt',
-    storageBucket: 'habit-app-0409nmt.firebasestorage.app',
-    messagingSenderId: '288401488015',
-    appId: '1:288401488015:web:626d814942d677db8458fa'
-  };
-  const FB_GOC = 'https://www.gstatic.com/firebasejs/12.15.0/';
-  let fb = null, fbUser = null, fbDoc = null, fbHuyNghe = null, fbHen = null;
-  let fbJsonCuoi = '', fbSanSang = false, fbDangNhan = false, fbDangTai = false;
+  const GH_CFG_KEY = 'focusHabitGhSyncCfg';
+  const GH_SYNC_TS_KEY = 'focusHabitGhLastSync';
+  const GH_GIST_FILE = 'focus-habit-os-data.json';
 
-  const fbGoi = () => JSON.stringify({ keHoach, pomo, skillData });
-  function fbTrangThai(chu) { document.getElementById('dong-bo-trang-thai').textContent = chu; }
-  function veDongBo() {
-    document.getElementById('dong-bo-dang-nhap').hidden = !!fbUser;
-    document.getElementById('dong-bo-dang-xuat').hidden = !fbUser;
-    document.getElementById('dong-bo-tai-khoan').textContent = fbUser
-      ? 'Tài khoản: ' + (fbUser.email || fbUser.displayName || '') : 'Chưa đăng nhập';
-  }
-  function sauKhiLuu() {
-    if (!fbSanSang || fbDangNhan) return;
-    luuAnToan('chuaDongBo', '1');
-    if (navigator.onLine) dayLenCloud();
-  }
-  function dayLenCloud() {
-    if (!fb || !fbUser || !fbDoc || !navigator.onLine) return;
-    clearTimeout(fbHen);
-    fbHen = setTimeout(async () => {
-      const json = fbGoi();
-      if (json === fbJsonCuoi) { localStorage.removeItem('chuaDongBo'); return; }
-      try {
-        fbTrangThai('Đang đồng bộ...');
-        await fb.setDoc(fbDoc, { json, capNhat: Date.now() });
-        fbJsonCuoi = json;
-        if (fbGoi() === json) localStorage.removeItem('chuaDongBo');
-        fbTrangThai('Đã đồng bộ lúc ' + new Date().toLocaleTimeString('ru-RU'));
-      } catch (e) { fbTrangThai('Lỗi đồng bộ, sẽ tự thử lại khi có mạng'); }
-    }, 1000);
-  }
-  function apDungTuCloud(json) {
+  let ghCfg = { token: '', gistId: '', autoSync: true };
+  let ghHen = null;
+  let ghDangNhan = false;
+  let ghDangDongBo = false;
+  let ghJsonCuoi = '';
+
+  function docGhCfg() {
     try {
-      const parsed = JSON.parse(json);
-      if (!parsed || !Array.isArray(parsed.keHoach) || parsed.keHoach.length === 0) return false;
-      fbDangNhan = true;
-      keHoach = chuanHoaKeHoach(parsed.keHoach);
-      if (parsed.pomo) pomo = Object.assign(pomo, parsed.pomo);
-      if (parsed.skillData) chuanHoaSkillData(parsed.skillData);
-      if (!keHoach.some(k => k.id === idDangChon)) idDangChon = keHoach[0].id;
+      const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY));
+      if (saved && typeof saved === 'object') {
+        ghCfg = {
+          token: String(saved.token || '').trim(),
+          gistId: String(saved.gistId || '').trim(),
+          autoSync: saved.autoSync !== false
+        };
+      }
+    } catch (e) {}
+  }
+
+  function luuGhCfg() {
+    luuAnToan(GH_CFG_KEY, JSON.stringify(ghCfg));
+  }
+
+  function ghHeaders() {
+    return {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + ghCfg.token,
+      'Content-Type': 'application/json'
+    };
+  }
+
+  function ghSetBadge(text, cls = '') {
+    const el = document.getElementById('gh-sync-badge');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'sync-badge' + (cls ? ' ' + cls : '');
+  }
+
+  function fbTrangThai(chu) {
+    const el = document.getElementById('dong-bo-trang-thai');
+    if (el) el.textContent = chu;
+  }
+
+  function veDongBo() {
+    const tokEl = document.getElementById('gh-token');
+    const idEl = document.getElementById('gh-gist-id');
+    const autoEl = document.getElementById('gh-auto-sync');
+    const infoEl = document.getElementById('dong-bo-tai-khoan');
+    if (tokEl && document.activeElement !== tokEl) tokEl.value = ghCfg.token;
+    if (idEl && document.activeElement !== idEl) idEl.value = ghCfg.gistId;
+    if (autoEl) autoEl.checked = ghCfg.autoSync;
+
+    if (!ghCfg.token) {
+      ghSetBadge('Chưa cấu hình', '');
+      if (infoEl) infoEl.textContent = 'Nhập GitHub Token (quyền gist) để bật đồng bộ giữa các thiết bị và APK.';
+    } else if (!ghCfg.gistId) {
+      ghSetBadge('Chưa có Gist ID', 'warn');
+      if (infoEl) infoEl.textContent = 'Đã có Token — bấm "⬆ Đẩy lên GitHub" để tự tạo Gist bí mật mới, hoặc dán Gist ID từ máy khác rồi bấm "⬇ Kéo về máy".';
+    } else {
+      ghSetBadge(navigator.onLine ? 'Sẵn sàng' : 'Ngoại tuyến', navigator.onLine ? 'ok' : 'warn');
+      if (infoEl) infoEl.textContent = 'Gist ID đang liên kết: ' + ghCfg.gistId;
+    }
+  }
+
+  function taoGoiDongBo() {
+    return JSON.stringify({
+      app: 'focus-habit-os',
+      phienBan: 4,
+      capNhat: Date.now(),
+      keHoach,
+      keHoachDangChon: idDangChon,
+      pomo,
+      skillData
+    }, null, 2);
+  }
+
+  function layDuLieuTinh() {
+    return JSON.stringify({ keHoach, keHoachDangChon: idDangChon, pomo, skillData });
+  }
+
+  function docLoiGithub(status) {
+    if (status === 401) return 'Token GitHub không hợp lệ hoặc đã hết hạn (401).';
+    if (status === 403) return 'Token thiếu quyền "gist" hoặc bị giới hạn tốc độ (403).';
+    if (status === 404) return 'Không tìm thấy Gist ID này (404). Hãy kiểm tra lại ID hoặc xóa trống để tạo Gist mới.';
+    return 'Lỗi GitHub API (HTTP ' + status + ').';
+  }
+
+  function apDungTuCloud(jsonText) {
+    try {
+      const parsed = JSON.parse(jsonText);
+      const hasHabit = Array.isArray(parsed.keHoach) && parsed.keHoach.length > 0;
+      const hasSkill = !!(parsed.skillData || Array.isArray(parsed.skills) || Array.isArray(parsed.activities));
+      if (!hasHabit && !hasSkill) return false;
+
+      ghDangNhan = true;
+      if (hasHabit) {
+        keHoach = chuanHoaKeHoach(parsed.keHoach);
+        const savedId = Number(parsed.keHoachDangChon);
+        idDangChon = keHoach.some(k => k.id === savedId) ? savedId : keHoach[0].id;
+      }
+      if (parsed.pomo && typeof parsed.pomo === 'object') {
+        pomo = Object.assign(pomo, parsed.pomo);
+      }
+      if (hasSkill) {
+        chuanHoaSkillData(parsed.skillData || parsed);
+      }
+      if (!getSkillByName(selectedSkillName)) {
+        selectedSkillName = skillData.skills[0] ? skillData.skills[0].name : '';
+      }
+
       luuAnToan('keHoachV2', JSON.stringify(keHoach));
       luuAnToan('keHoachDangChon', String(idDangChon));
       luuAnToan(POMO_KEY, JSON.stringify(pomo));
       luuAnToan(DATA_KEY, JSON.stringify(skillData));
+      if (parsed.capNhat) luuAnToan(GH_SYNC_TS_KEY, String(parsed.capNhat));
+      localStorage.removeItem('chuaDongBo');
+      ghJsonCuoi = layDuLieuTinh();
+
       if (!isRunning && timerMode === 'pomodoro') pConLaiMs = pTongMs();
       renderAll();
-      fbDangNhan = false;
+      ghDangNhan = false;
       return true;
-    } catch (e) { fbDangNhan = false; return false; }
-  }
-  function fbNghe() {
-    if (fbHuyNghe) fbHuyNghe();
-    fbHuyNghe = fb.onSnapshot(fbDoc, snap => {
-      if (!snap.exists() || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
-      const json = snap.data().json;
-      if (typeof json !== 'string' || json === fbJsonCuoi) return;
-      if (json === fbGoi()) { fbJsonCuoi = json; return; }
-      if (localStorage.getItem('chuaDongBo') === '1') return;
-      if (apDungTuCloud(json)) {
-        fbJsonCuoi = json;
-        fbTrangThai('Đã nhận dữ liệu mới lúc ' + new Date().toLocaleTimeString('ru-RU'));
-      }
-    }, () => fbTrangThai('Đang ngoại tuyến — tự nối lại khi có mạng'));
-  }
-  async function fbBatDauDongBo(user) {
-    fbUser = user;
-    fbDoc = fb.doc(fb.db, 'users', user.uid);
-    const daLienKet = localStorage.getItem('dongBoUid') === user.uid;
-    const chuaGui = localStorage.getItem('chuaDongBo') === '1';
-    try {
-      const snap = await fb.getDoc(fbDoc);
-      if (!snap.exists()) {
-        fbJsonCuoi = fbGoi();
-        await fb.setDoc(fbDoc, { json: fbJsonCuoi, capNhat: Date.now() });
-        localStorage.removeItem('chuaDongBo');
-      } else if (!daLienKet) {
-        const dungCloud = confirm('Tài khoản Google này đã có dữ liệu trên đám mây.\nOK = dùng dữ liệu đám mây\nHủy = ghi đè bằng dữ liệu trên máy này');
-        if (dungCloud) { if (apDungTuCloud(snap.data().json)) fbJsonCuoi = snap.data().json; }
-        else {
-          if (!confirm('Chắc chắn ghi đè dữ liệu trên đám mây?')) { await dangXuat(); return; }
-          fbJsonCuoi = fbGoi();
-          await fb.setDoc(fbDoc, { json: fbJsonCuoi, capNhat: Date.now() });
-        }
-        localStorage.removeItem('chuaDongBo');
-      } else if (chuaGui) { fbJsonCuoi = ''; dayLenCloud(); }
-      luuAnToan('dongBoUid', user.uid);
-      fbTrangThai('Đã kết nối đồng bộ');
-      fbNghe();
-    } catch (e) { fbTrangThai('Chưa kết nối được (đang offline). App vẫn dùng bình thường.'); }
-  }
-  async function dangNhapGoogle() {
-    if (!fb) { alert('Đang ngoại tuyến, chưa tải được dịch vụ đồng bộ.'); return; }
-    try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
-    catch (e) { alert('Đăng nhập chưa thành công: ' + (e.code || e.message)); }
-  }
-  async function dangXuat() {
-    if (!fb) return;
-    if (fbHuyNghe) { fbHuyNghe(); fbHuyNghe = null; }
-    localStorage.removeItem('dongBoUid');
-    await fb.signOut(fb.auth);
-  }
-  async function khoiDongDongBo() {
-    document.getElementById('dong-bo-dang-nhap').onclick = dangNhapGoogle;
-    document.getElementById('dong-bo-dang-xuat').onclick = dangXuat;
-    fbSanSang = true;
-    if (fb || fbDangTai) return;
-    if (!navigator.onLine) { document.getElementById('dong-bo-tai-khoan').textContent = 'Đang ngoại tuyến — dữ liệu lưu trên máy.'; return; }
-    fbDangTai = true;
-    document.getElementById('dong-bo-tai-khoan').textContent = 'Đang tải dịch vụ đồng bộ...';
-    try {
-      const [appM, authM, fsM] = await Promise.all([
-        import(FB_GOC + 'firebase-app.js'),
-        import(FB_GOC + 'firebase-auth.js'),
-        import(FB_GOC + 'firebase-firestore.js')
-      ]);
-      const app = appM.initializeApp(FIREBASE_CONFIG);
-      fb = {
-        auth: authM.getAuth(app), GoogleAuthProvider: authM.GoogleAuthProvider,
-        signInWithPopup: authM.signInWithPopup, signOut: authM.signOut,
-        onAuthStateChanged: authM.onAuthStateChanged,
-        db: fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) }),
-        doc: fsM.doc, getDoc: fsM.getDoc, setDoc: fsM.setDoc, onSnapshot: fsM.onSnapshot
-      };
     } catch (e) {
-      document.getElementById('dong-bo-tai-khoan').textContent = 'Chưa tải được đồng bộ (đang offline). App vẫn dùng bình thường.';
-      fbDangTai = false; return;
+      console.error('Apply Gist data error:', e);
+      ghDangNhan = false;
+      return false;
     }
-    fbDangTai = false;
-    fb.onAuthStateChanged(fb.auth, async user => {
-      if (!user) {
-        fbUser = null; fbDoc = null; if (fbHuyNghe) { fbHuyNghe(); fbHuyNghe = null; }
-        fbTrangThai(''); veDongBo(); return;
+  }
+
+  function sauKhiLuu() {
+    if (ghDangNhan || !ghCfg.token) return;
+    luuAnToan('chuaDongBo', '1');
+    if (ghCfg.autoSync && ghCfg.gistId && navigator.onLine) {
+      clearTimeout(ghHen);
+      ghHen = setTimeout(() => dayLenCloud(false), 1500);
+    }
+  }
+
+  async function dayLenCloud(thuCong = false) {
+    if (!ghCfg.token) {
+      if (thuCong) showToast('Hãy nhập GitHub Token trước!', 'error');
+      return false;
+    }
+    if (!navigator.onLine) {
+      ghSetBadge('Ngoại tuyến', 'warn');
+      fbTrangThai('Đang ngoại tuyến — sẽ tự đẩy lên GitHub khi có mạng.');
+      if (thuCong) showToast('Đang ngoại tuyến (Offline)', 'error');
+      return false;
+    }
+    if (ghDangDongBo) return false;
+
+    const curPure = layDuLieuTinh();
+    if (!thuCong && ghCfg.gistId && curPure === ghJsonCuoi) {
+      localStorage.removeItem('chuaDongBo');
+      return true;
+    }
+
+    ghDangDongBo = true;
+    ghSetBadge('Đang đẩy...', 'warn');
+    fbTrangThai('Đang gửi dữ liệu lên GitHub Gist...');
+
+    try {
+      const content = taoGoiDongBo();
+      const bodyPayload = {
+        description: 'Focus & Habit OS — Private Sync Data (Мои привычки)',
+        files: { [GH_GIST_FILE]: { content } }
+      };
+
+      let res;
+      if (!ghCfg.gistId) {
+        bodyPayload.public = false;
+        res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: ghHeaders(),
+          body: JSON.stringify(bodyPayload)
+        });
+      } else {
+        res = await fetch('https://api.github.com/gists/' + encodeURIComponent(ghCfg.gistId), {
+          method: 'PATCH',
+          headers: ghHeaders(),
+          body: JSON.stringify(bodyPayload)
+        });
       }
-      await fbBatDauDongBo(user); veDongBo();
-    });
+
+      if (!res.ok) {
+        const errMsg = docLoiGithub(res.status);
+        ghSetBadge('Lỗi đồng bộ', 'err');
+        fbTrangThai(errMsg);
+        if (thuCong) showToast(errMsg, 'error');
+        ghDangDongBo = false;
+        return false;
+      }
+
+      const data = await res.json();
+      if (!ghCfg.gistId && data && data.id) {
+        ghCfg.gistId = data.id;
+        luuGhCfg();
+      }
+
+      ghJsonCuoi = curPure;
+      if (layDuLieuTinh() === curPure) localStorage.removeItem('chuaDongBo');
+      luuAnToan(GH_SYNC_TS_KEY, String(Date.now()));
+      veDongBo();
+      ghSetBadge('Đã đồng bộ ✓', 'ok');
+      fbTrangThai('Đã đẩy lên GitHub lúc ' + new Date().toLocaleTimeString('ru-RU'));
+      if (thuCong) showToast('✓ Đã đẩy dữ liệu lên GitHub Gist!');
+      ghDangDongBo = false;
+      return true;
+    } catch (e) {
+      console.error(e);
+      ghSetBadge('Mất kết nối', 'err');
+      fbTrangThai('Không kết nối được GitHub. Dữ liệu vẫn lưu an toàn trên máy.');
+      if (thuCong) showToast('Lỗi kết nối GitHub', 'error');
+      ghDangDongBo = false;
+      return false;
+    }
+  }
+
+  async function layNoiDungTuGist(gistObj) {
+    if (!gistObj || !gistObj.files) return null;
+    const file = gistObj.files[GH_GIST_FILE] || Object.values(gistObj.files).find(f => f && f.filename && f.filename.endsWith('.json'));
+    if (!file) return null;
+    if (file.truncated && file.raw_url) {
+      const rawRes = await fetch(file.raw_url, { headers: { 'Authorization': 'Bearer ' + ghCfg.token } });
+      if (!rawRes.ok) throw new Error('Không tải được raw_url: ' + rawRes.status);
+      return await rawRes.text();
+    }
+    return file.content || null;
+  }
+
+  async function keoTuCloud(thuCong = true) {
+    if (!ghCfg.token || !ghCfg.gistId) {
+      if (thuCong) showToast('Cần nhập đủ GitHub Token và Gist ID để kéo dữ liệu!', 'error');
+      return false;
+    }
+    if (!navigator.onLine) {
+      if (thuCong) showToast('Đang ngoại tuyến (Offline)', 'error');
+      return false;
+    }
+    if (ghDangDongBo) return false;
+
+    ghDangDongBo = true;
+    ghSetBadge('Đang kéo...', 'warn');
+    fbTrangThai('Đang tải dữ liệu từ GitHub Gist...');
+
+    try {
+      const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(ghCfg.gistId) + '?t=' + Date.now(), {
+        method: 'GET',
+        headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + ghCfg.token }
+      });
+
+      if (!res.ok) {
+        const errMsg = docLoiGithub(res.status);
+        ghSetBadge('Lỗi tải', 'err');
+        fbTrangThai(errMsg);
+        if (thuCong) showToast(errMsg, 'error');
+        ghDangDongBo = false;
+        return false;
+      }
+
+      const gistObj = await res.json();
+      const text = await layNoiDungTuGist(gistObj);
+      if (!text) {
+        const msg = `Gist chưa có tệp "${GH_GIST_FILE}". Hãy bấm "⬆ Đẩy lên GitHub" trước.`;
+        ghSetBadge('Gist trống', 'warn');
+        fbTrangThai(msg);
+        if (thuCong) showToast(msg, 'error');
+        ghDangDongBo = false;
+        return false;
+      }
+
+      const parsed = JSON.parse(text);
+      const remoteTs = Number(parsed.capNhat) || 0;
+      const localTs = Number(localStorage.getItem(GH_SYNC_TS_KEY)) || 0;
+
+      if (!thuCong) {
+        // Tự động kiểm tra lúc mở app: chỉ ghi đè khi cloud mới hơn và máy không có dữ liệu chờ đẩy
+        if (localStorage.getItem('chuaDongBo') === '1' || (remoteTs > 0 && remoteTs <= localTs)) {
+          ghSetBadge('Đã đồng bộ ✓', 'ok');
+          fbTrangThai('Dữ liệu trên máy đã là bản mới nhất.');
+          ghDangDongBo = false;
+          return true;
+        }
+      } else {
+        const soKH = Array.isArray(parsed.keHoach) ? parsed.keHoach.length : 0;
+        const soTQ = Array.isArray(parsed.keHoach) ? parsed.keHoach.reduce((n, k) => n + (k.thoiQuen ? k.thoiQuen.length : 0), 0) : 0;
+        const soPhien = parsed.skillData && Array.isArray(parsed.skillData.activities) ? parsed.skillData.activities.length : 0;
+        const ok = confirm(
+          `Tìm thấy bản sao lưu trên GitHub Gist:\n` +
+          `• ${soKH} kế hoạch (${soTQ} thói quen)\n` +
+          `• ${soPhien} phiên bấm giờ\n\n` +
+          `Áp dụng dữ liệu này xuống máy? (Dữ liệu hiện tại trên máy sẽ được thay thế)`
+        );
+        if (!ok) {
+          veDongBo();
+          fbTrangThai('Đã hủy kéo dữ liệu.');
+          ghDangDongBo = false;
+          return false;
+        }
+      }
+
+      if (apDungTuCloud(text)) {
+        ghSetBadge('Đã đồng bộ ✓', 'ok');
+        fbTrangThai('Đã kéo dữ liệu mới lúc ' + new Date().toLocaleTimeString('ru-RU'));
+        if (thuCong) showToast('✓ Đã kéo dữ liệu từ GitHub về máy!');
+        ghDangDongBo = false;
+        return true;
+      } else {
+        ghSetBadge('Sai định dạng', 'err');
+        fbTrangThai('Dữ liệu trong Gist không đúng định dạng của app.');
+        if (thuCong) showToast('Dữ liệu trong Gist không hợp lệ', 'error');
+        ghDangDongBo = false;
+        return false;
+      }
+    } catch (e) {
+      console.error(e);
+      ghSetBadge('Lỗi mạng', 'err');
+      fbTrangThai('Lỗi khi đọc dữ liệu từ GitHub Gist.');
+      if (thuCong) showToast('Không kéo được dữ liệu từ GitHub', 'error');
+      ghDangDongBo = false;
+      return false;
+    }
+  }
+
+  async function kiemTraKetNoiGh() {
+    const tok = document.getElementById('gh-token').value.trim();
+    const gid = document.getElementById('gh-gist-id').value.trim();
+    if (!tok) { showToast('Hãy nhập GitHub Token trước', 'error'); return; }
+    if (!navigator.onLine) { showToast('Đang ngoại tuyến (Offline)', 'error'); return; }
+
+    ghSetBadge('Đang kiểm tra...', 'warn');
+    fbTrangThai('Đang xác thực với GitHub...');
+    try {
+      const uRes = await fetch('https://api.github.com/user', {
+        headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + tok }
+      });
+      if (!uRes.ok) {
+        const msg = docLoiGithub(uRes.status);
+        ghSetBadge('Token lỗi', 'err');
+        fbTrangThai(msg);
+        showToast(msg, 'error');
+        return;
+      }
+      const user = await uRes.json();
+      let msg = `✓ Kết nối thành công tài khoản @${user.login}`;
+      if (gid) {
+        const gRes = await fetch('https://api.github.com/gists/' + encodeURIComponent(gid), {
+          headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + tok }
+        });
+        if (!gRes.ok) {
+          const gErr = docLoiGithub(gRes.status);
+          ghSetBadge('Sai Gist ID', 'err');
+          fbTrangThai(msg + ' · Nhưng ' + gErr);
+          showToast(gErr, 'error');
+          return;
+        }
+        const gObj = await gRes.json();
+        const hasFile = !!(gObj.files && gObj.files[GH_GIST_FILE]);
+        msg += hasFile ? ` · Đã tìm thấy tệp đồng bộ` : ` · Gist hợp lệ (chưa có tệp, sẵn sàng đẩy lên)`;
+      } else {
+        msg += ' · Để trống Gist ID sẽ tự tạo Gist bí mật mới khi đẩy.';
+      }
+      ghSetBadge('Kết nối OK ✓', 'ok');
+      fbTrangThai(msg);
+      showToast(`✓ Đã kết nối @${user.login}`);
+    } catch (e) {
+      ghSetBadge('Lỗi mạng', 'err');
+      fbTrangThai('Không thể kết nối tới api.github.com.');
+      showToast('Lỗi mạng khi kiểm tra GitHub', 'error');
+    }
+  }
+
+  function khoiDongDongBo() {
+    docGhCfg();
+    veDongBo();
+
+    document.getElementById('gh-toggle-token').onclick = () => {
+      const inp = document.getElementById('gh-token');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    document.getElementById('gh-copy-id').onclick = async () => {
+      const val = document.getElementById('gh-gist-id').value.trim();
+      if (!val) { showToast('Chưa có Gist ID để sao chép', 'error'); return; }
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('📋 Đã sao chép Gist ID!');
+      } catch (e) {
+        prompt('Sao chép Gist ID của bạn:', val);
+      }
+    };
+
+    document.getElementById('gh-save-btn').onclick = () => {
+      ghCfg.token = document.getElementById('gh-token').value.trim();
+      ghCfg.gistId = document.getElementById('gh-gist-id').value.trim();
+      ghCfg.autoSync = document.getElementById('gh-auto-sync').checked;
+      luuGhCfg();
+      veDongBo();
+      showToast('✓ Đã lưu cấu hình GitHub Sync!');
+      if (ghCfg.token && navigator.onLine) kiemTraKetNoiGh();
+    };
+
+    document.getElementById('gh-test-btn').onclick = kiemTraKetNoiGh;
+
+    document.getElementById('gh-push-btn').onclick = () => {
+      ghCfg.token = document.getElementById('gh-token').value.trim();
+      ghCfg.gistId = document.getElementById('gh-gist-id').value.trim();
+      ghCfg.autoSync = document.getElementById('gh-auto-sync').checked;
+      luuGhCfg();
+      dayLenCloud(true);
+    };
+
+    document.getElementById('gh-pull-btn').onclick = () => {
+      ghCfg.token = document.getElementById('gh-token').value.trim();
+      ghCfg.gistId = document.getElementById('gh-gist-id').value.trim();
+      ghCfg.autoSync = document.getElementById('gh-auto-sync').checked;
+      luuGhCfg();
+      keoTuCloud(true);
+    };
+
+    document.getElementById('gh-clear-btn').onclick = () => {
+      if (!confirm('Xóa Token và Gist ID khỏi trình duyệt này? (Dữ liệu thói quen & thời gian trên máy vẫn giữ nguyên)')) return;
+      ghCfg = { token: '', gistId: '', autoSync: true };
+      localStorage.removeItem(GH_CFG_KEY);
+      localStorage.removeItem('chuaDongBo');
+      veDongBo();
+      fbTrangThai('Đã ngắt kết nối đồng bộ GitHub.');
+      showToast('Đã xóa cấu hình GitHub Sync');
+    };
+
+    // Tự động đồng bộ khi mở app nếu đã cấu hình và đang có mạng
+    if (ghCfg.token && ghCfg.gistId && ghCfg.autoSync && navigator.onLine) {
+      if (localStorage.getItem('chuaDongBo') === '1') {
+        dayLenCloud(false);
+      } else {
+        keoTuCloud(false);
+      }
+    }
   }
 
   // =========================================================================
@@ -3422,24 +3953,39 @@
       renderAll();
     };
 
+    document.getElementById('sk-start').onchange = syncSlotTimeInputs;
+    document.getElementById('sk-end').onchange = syncSlotTimeInputs;
     document.getElementById('btn-add-skill-open').onclick = () => openSkillModal(-1);
     document.getElementById('sk-save').onclick = () => {
       const idx = Number(document.getElementById('sk-edit-idx').value);
-      const name = document.getElementById('sk-name').value.trim();
+      const startTime = document.getElementById('sk-start').value || '';
+      const endTime = document.getElementById('sk-end').value || '';
+      const rawName = document.getElementById('sk-name').value.trim();
+      const name = rawName || (startTime && endTime ? `${startTime} – ${endTime}` : '');
       const goal = Math.max(0.25, Math.min(24, parseFloat(document.getElementById('sk-goal').value) || 1));
-      if (!name) { showToast('Hãy nhập tên kỹ năng', 'error'); return; }
+      if (!name) { showToast('Hãy chọn hoặc nhập khung thời gian', 'error'); return; }
+
+      const oldTasks = idx >= 0 && Array.isArray(skillData.skills[idx].tasks) ? skillData.skills[idx].tasks : [];
+      const doneMap = new Map(oldTasks.map(t => [t.text, t.done]));
+      const lines = document.getElementById('sk-tasks').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const tasks = lines.map((txt, j) => ({
+        id: Date.now() + j,
+        text: txt.slice(0, 120),
+        done: doneMap.get(txt) || false
+      }));
+
       if (idx >= 0) {
         const oldName = skillData.skills[idx].name;
-        skillData.skills[idx] = { name, goal, color: selectedSwatchColor };
+        skillData.skills[idx] = { name, startTime, endTime, goal, color: selectedSwatchColor, tasks };
         if (oldName !== name) {
           skillData.activities.forEach(a => { if (a.skill === oldName) a.skill = name; });
           if (selectedSkillName === oldName) selectedSkillName = name;
         }
       } else {
-        if (getSkillByName(name)) { showToast('Kỹ năng này đã tồn tại', 'error'); return; }
-        skillData.skills.push({ name, goal, color: selectedSwatchColor });
+        if (getSkillByName(name)) { showToast('Khung thời gian này đã tồn tại', 'error'); return; }
+        skillData.skills.push({ name, startTime, endTime, goal, color: selectedSwatchColor, tasks });
       }
-      luu(); closeAllSheets(); renderAll(); showToast('Đã lưu kỹ năng!');
+      luu(); closeAllSheets(); renderAll(); showToast('Đã lưu khung thời gian!');
     };
 
     document.getElementById('todoForm').addEventListener('submit', e => {
@@ -3538,9 +4084,9 @@
   function capNhatTrangThaiMang() {
     const off = !navigator.onLine;
     document.getElementById('bao-offline').hidden = !off;
-    if (!off) {
-      if (!fb) khoiDongDongBo();
-      else if (localStorage.getItem('chuaDongBo') === '1') dayLenCloud();
+    veDongBo();
+    if (!off && ghCfg.token && ghCfg.gistId && ghCfg.autoSync && localStorage.getItem('chuaDongBo') === '1') {
+      dayLenCloud(false);
     }
   }
   window.addEventListener('online', capNhatTrangThaiMang);
