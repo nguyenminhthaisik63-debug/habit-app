@@ -442,6 +442,10 @@
   .skill-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .skill-card-name { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; min-width: 0; }
   .skill-card-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: -4px 0 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--border);
+  }
   .tb-tasks { list-style: none; margin: 2px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 5px; }
   .tb-task-item {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -931,9 +935,17 @@
       <div class="card">
         <div class="card-title">
           <span>🕐 Khung thời gian &amp; Nội dung việc làm · Расписание</span>
-          <button class="btn-primary" id="btn-add-skill-open" type="button" style="padding:7px 12px;font-size:13px;">+ Thêm khung giờ</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-secondary" id="btn-reset-slot-tasks" type="button" style="padding:7px 11px;font-size:13px;" title="Bỏ tick toàn bộ việc lặp lại trong các khung giờ để bắt đầu ngày mới">↺ Làm mới việc hôm nay</button>
+            <button class="btn-primary" id="btn-add-skill-open" type="button" style="padding:7px 12px;font-size:13px;">+ Thêm khung giờ</button>
+          </div>
         </div>
-        <div class="muted" style="margin:-6px 0 10px;">Tạo các khung thời gian trong ngày và thêm trực tiếp nội dung việc cần làm ứng với từng khung giờ.</div>
+        <div class="tb-toolbar">
+          <span class="muted" style="font-size:12px;">Tự động sắp xếp từ sáng → tối theo giờ bắt đầu.</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="opt-auto-reset-tasks" style="accent-color:var(--accent);"> Tự làm mới tick khi sang ngày mới
+          </label>
+        </div>
         <div class="skills-grid" id="skillsGrid"></div>
       </div>
 
@@ -1130,7 +1142,7 @@
         <div class="muted" id="dong-bo-tai-khoan"></div>
         <div class="muted" id="dong-bo-trang-thai" style="margin-top:4px;"></div>
         <div class="muted" style="margin-top:8px;font-size:12px;border-top:1px dashed var(--border);padding-top:8px;">
-          💡 Có thể dùng chung 1 mã <code>ghp_</code> cho nhiều app — mỗi app sẽ lưu vào 1 Gist bí mật riêng (tệp <code>focus-habit-os-data.json</code>) để không xung đột. Mã token chỉ lưu cục bộ trên máy này và không bao giờ bị xuất ra file JSON.
+          💡 Có thể dùng chung 1 mã <code>ghp_</code> cho nhiều app — mỗi app lưu vào 1 Gist bí mật riêng (tệp <code>focus-habit-os-data.json</code>) để không xung đột. Mã token chỉ lưu cục bộ trên máy này.
         </div>
       </div>
 
@@ -1468,6 +1480,7 @@
         ]
       }
     ],
+    lastTaskResetDate: '',
     activities: [],
     todos: [],
     reminders: [],
@@ -1478,7 +1491,7 @@
   };
 
   // Trạng thái UI
-  let tuyChon = { theme: 'dark', amThanhTick: true, hienQuote: true };
+  let tuyChon = { theme: 'dark', amThanhTick: true, hienQuote: true, autoResetSlotTasks: false };
   let tabHienTai = 'habits';
   let analyticsSub = 'time';
   let locDanhMuc = 'all';
@@ -1611,8 +1624,74 @@
     return data;
   }
 
+  // Tách phút bắt đầu (0..1439) từ startTime hoặc tên khung giờ để tự sắp xếp sáng -> tối
+  function layPhutBatDau(sk) {
+    if (!sk) return 9999;
+    const raw = (sk.startTime && /^\d{1,2}:\d{2}$/.test(sk.startTime))
+      ? sk.startTime
+      : ((String(sk.name || '').match(/(\d{1,2}):(\d{2})/) || [])[0] || '');
+    if (!raw) return 9999;
+    const [h, m] = raw.split(':').map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return 9999;
+    return h * 60 + m;
+  }
+
+  function layPhutKetThuc(sk) {
+    if (!sk) return 9999;
+    if (sk.endTime && /^\d{1,2}:\d{2}$/.test(sk.endTime)) {
+      const [h, m] = sk.endTime.split(':').map(Number);
+      return h * 60 + m;
+    }
+    const matches = String(sk.name || '').match(/\d{1,2}:\d{2}/g);
+    if (matches && matches.length >= 2) {
+      const [h, m] = matches[1].split(':').map(Number);
+      return h * 60 + m;
+    }
+    return 9999;
+  }
+
+  function sapXepKhungGio() {
+    if (!Array.isArray(skillData.skills) || skillData.skills.length < 2) return;
+    skillData.skills.sort((a, b) => {
+      const sa = layPhutBatDau(a), sb = layPhutBatDau(b);
+      if (sa !== sb) return sa - sb;
+      const ea = layPhutKetThuc(a), eb = layPhutKetThuc(b);
+      if (ea !== eb) return ea - eb;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+    });
+  }
+
+  function lamMoiTickViecLam(tuDong = false) {
+    let tongDaTick = 0;
+    skillData.skills.forEach(sk => {
+      (sk.tasks || []).forEach(t => { if (t.done) tongDaTick++; });
+    });
+    if (tongDaTick === 0) {
+      skillData.lastTaskResetDate = homNay();
+      if (!tuDong) showToast('Tất cả việc làm hôm nay đã ở trạng thái mới rồi!');
+      return false;
+    }
+    if (!tuDong && !confirm(`Bỏ dấu tick của ${tongDaTick} việc đã hoàn thành trong các khung thời gian để làm mới cho hôm nay?`)) {
+      return false;
+    }
+    skillData.skills.forEach(sk => {
+      (sk.tasks || []).forEach(t => { t.done = false; });
+    });
+    skillData.lastTaskResetDate = homNay();
+    if (!tuDong) {
+      luu();
+      renderAll();
+      triggerHaptic('light');
+      showToast(`↺ Đã làm mới ${tongDaTick} việc làm cho hôm nay!`);
+    }
+    return true;
+  }
+
   function chuanHoaSkillData(parsed) {
     if (!parsed || typeof parsed !== 'object') return;
+    if (typeof parsed.lastTaskResetDate === 'string') {
+      skillData.lastTaskResetDate = laNgay(parsed.lastTaskResetDate) ? parsed.lastTaskResetDate : '';
+    }
     if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
       skillData.skills = parsed.skills.map((s, idx) => {
         if (typeof s === 'string') {
@@ -1624,15 +1703,24 @@
               : { id: t.id || (Date.now() + idx * 100 + j), text: String(t.text || '').trim().slice(0, 120), done: !!t.done }
             ).filter(t => t.text)
           : [];
+        const nameStr = String(s.name || 'Khung giờ').slice(0, 60);
+        const foundTimes = nameStr.match(/\d{1,2}:\d{2}/g) || [];
+        const padHHMM = v => {
+          const [hh, mm] = v.split(':');
+          return `${String(Number(hh)).padStart(2, '0')}:${mm}`;
+        };
+        const st = /^\d{2}:\d{2}$/.test(s.startTime || '') ? s.startTime : (foundTimes[0] ? padHHMM(foundTimes[0]) : '');
+        const en = /^\d{2}:\d{2}$/.test(s.endTime || '') ? s.endTime : (foundTimes[1] ? padHHMM(foundTimes[1]) : '');
         return {
-          name: String(s.name || 'Khung giờ').slice(0, 60),
-          startTime: /^\d{2}:\d{2}$/.test(s.startTime || '') ? s.startTime : '',
-          endTime: /^\d{2}:\d{2}$/.test(s.endTime || '') ? s.endTime : '',
+          name: nameStr,
+          startTime: st,
+          endTime: en,
           goal: Math.max(0.25, parseFloat(s.goal) || 1),
           color: s.color || CURATED_COLORS[idx % CURATED_COLORS.length],
           tasks
         };
       });
+      sapXepKhungGio();
     }
     if (Array.isArray(parsed.activities)) {
       skillData.activities = parsed.activities.map((a, idx) => ({
@@ -1686,11 +1774,18 @@
     if (!(pomo.soPhien >= 1)) pomo.soPhien = 3;
     if (typeof pomo.dem !== 'object' || pomo.dem === null) pomo.dem = {};
 
-    // 4. Dữ liệu Time Tracker
+    // 4. Dữ liệu Khung thời gian & Việc làm
     try {
       const rawSk = localStorage.getItem(DATA_KEY);
       if (rawSk) chuanHoaSkillData(JSON.parse(rawSk));
     } catch (e) {}
+    sapXepKhungGio();
+    if (tuyChon.autoResetSlotTasks && skillData.lastTaskResetDate && skillData.lastTaskResetDate !== homNay()) {
+      lamMoiTickViecLam(true);
+      luuAnToan(DATA_KEY, JSON.stringify(skillData));
+    } else if (!skillData.lastTaskResetDate) {
+      skillData.lastTaskResetDate = homNay();
+    }
     if (!selectedSkillName || !getSkillByName(selectedSkillName)) {
       selectedSkillName = skillData.skills[0] ? skillData.skills[0].name : '';
     }
@@ -2413,7 +2508,8 @@
   }
 
   function veFocusTab() {
-    // Time block pills (Khung thời gian)
+    sapXepKhungGio();
+    // Time block pills (Khung thời gian từ sáng -> tối)
     const pills = document.getElementById('focusSkillPills');
     pills.innerHTML = '';
     skillData.skills.forEach(sk => {
@@ -2609,7 +2705,11 @@
   }
 
   function vePlanTab() {
+    sapXepKhungGio();
     const h = homNay();
+    const autoResetChk = document.getElementById('opt-auto-reset-tasks');
+    if (autoResetChk) autoResetChk.checked = !!tuyChon.autoResetSlotTasks;
+
     const grid = document.getElementById('skillsGrid');
     if (skillData.skills.length === 0) {
       grid.innerHTML = '<div class="empty-state">Chưa có khung thời gian nào. Bấm "+ Thêm khung giờ".</div>';
@@ -3332,9 +3432,7 @@
     } catch (e) {}
   }
 
-  function luuGhCfg() {
-    luuAnToan(GH_CFG_KEY, JSON.stringify(ghCfg));
-  }
+  function luuGhCfg() { luuAnToan(GH_CFG_KEY, JSON.stringify(ghCfg)); }
 
   function ghHeaders() {
     return {
@@ -3380,7 +3478,7 @@
   function taoGoiDongBo() {
     return JSON.stringify({
       app: 'focus-habit-os',
-      phienBan: 4,
+      phienBan: 5,
       capNhat: Date.now(),
       keHoach,
       keHoachDangChon: idDangChon,
@@ -3413,15 +3511,10 @@
         const savedId = Number(parsed.keHoachDangChon);
         idDangChon = keHoach.some(k => k.id === savedId) ? savedId : keHoach[0].id;
       }
-      if (parsed.pomo && typeof parsed.pomo === 'object') {
-        pomo = Object.assign(pomo, parsed.pomo);
-      }
-      if (hasSkill) {
-        chuanHoaSkillData(parsed.skillData || parsed);
-      }
-      if (!getSkillByName(selectedSkillName)) {
-        selectedSkillName = skillData.skills[0] ? skillData.skills[0].name : '';
-      }
+      if (parsed.pomo && typeof parsed.pomo === 'object') pomo = Object.assign(pomo, parsed.pomo);
+      if (hasSkill) chuanHoaSkillData(parsed.skillData || parsed);
+      sapXepKhungGio();
+      if (!getSkillByName(selectedSkillName)) selectedSkillName = skillData.skills[0] ? skillData.skills[0].name : '';
 
       luuAnToan('keHoachV2', JSON.stringify(keHoach));
       luuAnToan('keHoachDangChon', String(idDangChon));
@@ -3485,15 +3578,11 @@
       if (!ghCfg.gistId) {
         bodyPayload.public = false;
         res = await fetch('https://api.github.com/gists', {
-          method: 'POST',
-          headers: ghHeaders(),
-          body: JSON.stringify(bodyPayload)
+          method: 'POST', headers: ghHeaders(), body: JSON.stringify(bodyPayload)
         });
       } else {
         res = await fetch('https://api.github.com/gists/' + encodeURIComponent(ghCfg.gistId), {
-          method: 'PATCH',
-          headers: ghHeaders(),
-          body: JSON.stringify(bodyPayload)
+          method: 'PATCH', headers: ghHeaders(), body: JSON.stringify(bodyPayload)
         });
       }
 
@@ -3507,10 +3596,7 @@
       }
 
       const data = await res.json();
-      if (!ghCfg.gistId && data && data.id) {
-        ghCfg.gistId = data.id;
-        luuGhCfg();
-      }
+      if (!ghCfg.gistId && data && data.id) { ghCfg.gistId = data.id; luuGhCfg(); }
 
       ghJsonCuoi = curPure;
       if (layDuLieuTinh() === curPure) localStorage.removeItem('chuaDongBo');
@@ -3589,7 +3675,6 @@
       const localTs = Number(localStorage.getItem(GH_SYNC_TS_KEY)) || 0;
 
       if (!thuCong) {
-        // Tự động kiểm tra lúc mở app: chỉ ghi đè khi cloud mới hơn và máy không có dữ liệu chờ đẩy
         if (localStorage.getItem('chuaDongBo') === '1' || (remoteTs > 0 && remoteTs <= localTs)) {
           ghSetBadge('Đã đồng bộ ✓', 'ok');
           fbTrangThai('Dữ liệu trên máy đã là bản mới nhất.');
@@ -3693,48 +3778,35 @@
       const inp = document.getElementById('gh-token');
       inp.type = inp.type === 'password' ? 'text' : 'password';
     };
-
     document.getElementById('gh-copy-id').onclick = async () => {
       const val = document.getElementById('gh-gist-id').value.trim();
       if (!val) { showToast('Chưa có Gist ID để sao chép', 'error'); return; }
-      try {
-        await navigator.clipboard.writeText(val);
-        showToast('📋 Đã sao chép Gist ID!');
-      } catch (e) {
-        prompt('Sao chép Gist ID của bạn:', val);
-      }
+      try { await navigator.clipboard.writeText(val); showToast('📋 Đã sao chép Gist ID!'); }
+      catch (e) { prompt('Sao chép Gist ID của bạn:', val); }
     };
-
     document.getElementById('gh-save-btn').onclick = () => {
       ghCfg.token = document.getElementById('gh-token').value.trim();
       ghCfg.gistId = document.getElementById('gh-gist-id').value.trim();
       ghCfg.autoSync = document.getElementById('gh-auto-sync').checked;
-      luuGhCfg();
-      veDongBo();
+      luuGhCfg(); veDongBo();
       showToast('✓ Đã lưu cấu hình GitHub Sync!');
       if (ghCfg.token && navigator.onLine) kiemTraKetNoiGh();
     };
-
     document.getElementById('gh-test-btn').onclick = kiemTraKetNoiGh;
-
     document.getElementById('gh-push-btn').onclick = () => {
       ghCfg.token = document.getElementById('gh-token').value.trim();
       ghCfg.gistId = document.getElementById('gh-gist-id').value.trim();
       ghCfg.autoSync = document.getElementById('gh-auto-sync').checked;
-      luuGhCfg();
-      dayLenCloud(true);
+      luuGhCfg(); dayLenCloud(true);
     };
-
     document.getElementById('gh-pull-btn').onclick = () => {
       ghCfg.token = document.getElementById('gh-token').value.trim();
       ghCfg.gistId = document.getElementById('gh-gist-id').value.trim();
       ghCfg.autoSync = document.getElementById('gh-auto-sync').checked;
-      luuGhCfg();
-      keoTuCloud(true);
+      luuGhCfg(); keoTuCloud(true);
     };
-
     document.getElementById('gh-clear-btn').onclick = () => {
-      if (!confirm('Xóa Token và Gist ID khỏi trình duyệt này? (Dữ liệu thói quen & thời gian trên máy vẫn giữ nguyên)')) return;
+      if (!confirm('Xóa Token và Gist ID khỏi trình duyệt này? (Dữ liệu trên máy vẫn giữ nguyên)')) return;
       ghCfg = { token: '', gistId: '', autoSync: true };
       localStorage.removeItem(GH_CFG_KEY);
       localStorage.removeItem('chuaDongBo');
@@ -3743,13 +3815,9 @@
       showToast('Đã xóa cấu hình GitHub Sync');
     };
 
-    // Tự động đồng bộ khi mở app nếu đã cấu hình và đang có mạng
     if (ghCfg.token && ghCfg.gistId && ghCfg.autoSync && navigator.onLine) {
-      if (localStorage.getItem('chuaDongBo') === '1') {
-        dayLenCloud(false);
-      } else {
-        keoTuCloud(false);
-      }
+      if (localStorage.getItem('chuaDongBo') === '1') dayLenCloud(false);
+      else keoTuCloud(false);
     }
   }
 
@@ -3955,6 +4023,14 @@
 
     document.getElementById('sk-start').onchange = syncSlotTimeInputs;
     document.getElementById('sk-end').onchange = syncSlotTimeInputs;
+    document.getElementById('btn-reset-slot-tasks').onclick = () => lamMoiTickViecLam(false);
+    document.getElementById('opt-auto-reset-tasks').onchange = e => {
+      tuyChon.autoResetSlotTasks = e.target.checked;
+      skillData.lastTaskResetDate = homNay();
+      luuAnToan('habitOsPrefs', JSON.stringify(tuyChon));
+      luu();
+      showToast(tuyChon.autoResetSlotTasks ? '✓ Sẽ tự làm mới tick khi sang ngày mới' : 'Đã tắt tự làm mới tick');
+    };
     document.getElementById('btn-add-skill-open').onclick = () => openSkillModal(-1);
     document.getElementById('sk-save').onclick = () => {
       const idx = Number(document.getElementById('sk-edit-idx').value);
@@ -3985,7 +4061,8 @@
         if (getSkillByName(name)) { showToast('Khung thời gian này đã tồn tại', 'error'); return; }
         skillData.skills.push({ name, startTime, endTime, goal, color: selectedSwatchColor, tasks });
       }
-      luu(); closeAllSheets(); renderAll(); showToast('Đã lưu khung thời gian!');
+      sapXepKhungGio();
+      luu(); closeAllSheets(); renderAll(); showToast('✓ Đã lưu & sắp xếp khung thời gian!');
     };
 
     document.getElementById('todoForm').addEventListener('submit', e => {

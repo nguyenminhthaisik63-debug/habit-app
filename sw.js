@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focus-habit-os-v6';
+const CACHE_NAME = 'focus-habit-os-v7';
 const ASSETS = [
   './',
   './index.html',
