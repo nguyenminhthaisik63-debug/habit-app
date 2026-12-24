@@ -615,6 +615,72 @@
     text-align: center; padding: 24px 14px; color: var(--text-muted);
     background: var(--bg-soft); border: 1px dashed var(--border-strong); border-radius: 13px; font-size: 13px;
   }
+
+  /* ===== 12. LỊCH SỬ TIẾN BỘ MỤC TIÊU & KIẾN THỨC / NGUYÊN TẮC ===== */
+  .delta-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .delta-pill.down { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 83, 80, 0.3); }
+  .delta-pill.flat { background: var(--bg-soft); color: var(--text-muted); border-color: var(--border); }
+
+  .gh-chart-box {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 8px 6px; margin-bottom: 12px;
+  }
+  .gh-timeline { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; padding-right: 2px; }
+  .gh-log-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 11px; padding: 9px 11px; font-size: 13px;
+  }
+  .gh-log-item.clickable { cursor: pointer; transition: border-color 0.15s ease; }
+  .gh-log-item.clickable:hover { border-color: var(--accent); }
+  .gh-quick-box {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px; margin-bottom: 12px;
+  }
+
+  /* Kiến thức & Nguyên tắc */
+  .guide-tip-banner {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-elev) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    border-radius: var(--radius); padding: 14px 15px; margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .guide-card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .guide-head { display: flex; align-items: flex-start; gap: 10px; }
+  .guide-icon {
+    width: 38px; height: 38px; border-radius: 11px; flex: none;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+  }
+  .guide-icon.indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .guide-icon.gold { background: var(--gold-soft); color: var(--gold); }
+  .guide-title { font-size: 15px; font-weight: 800; line-height: 1.25; }
+  .guide-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .guide-body { font-size: 13.5px; color: var(--text); line-height: 1.55; margin: 0; }
+  .guide-list { margin: 2px 0 0; padding-left: 18px; font-size: 13px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
+  .guide-apply {
+    margin-top: auto; padding: 8px 10px; border-radius: 10px;
+    background: var(--bg-soft); border-left: 3px solid var(--accent);
+    font-size: 12.5px; color: var(--text-muted);
+  }
+  .guide-apply strong { color: var(--text); }
+  .matrix-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;
+  }
+  .matrix-cell {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px; font-size: 12px;
+  }
+  .matrix-cell.focus { border-color: rgba(16, 185, 129, 0.45); background: var(--accent-soft); }
 </style>
 </head>
 <body>
@@ -630,6 +696,7 @@
     <button class="nav-btn" data-tab="focus" type="button"><span class="nav-icon">⏱</span> Tập trung · Фокус</button>
     <button class="nav-btn" data-tab="plan" type="button"><span class="nav-icon">📋</span> Thời gian &amp; Việc · План</button>
     <button class="nav-btn" data-tab="analytics" type="button"><span class="nav-icon">📊</span> Phân tích · Аналитика</button>
+    <button class="nav-btn" data-tab="guide" type="button"><span class="nav-icon">📖</span> Kiến thức · Принципы</button>
     <button class="nav-btn" data-tab="settings" type="button"><span class="nav-icon">⚙</span> Hệ thống · Система</button>
   </aside>
 
@@ -641,6 +708,7 @@
         <div class="clock-line tabular" id="ngay"></div>
       </div>
       <div class="header-actions">
+        <button class="pill-btn hide-in-zen" id="btn-guide" type="button" title="Kiến thức xây dựng thói quen & quản lí thời gian">📖 Nguyên tắc</button>
         <button class="pill-btn" id="btn-zen" type="button" title="Chế độ tập trung không phân tâm">🧘 Zen</button>
         <button class="pill-btn" id="btn-theme" type="button" title="Đổi giao diện">🌙 Tối</button>
       </div>
@@ -949,6 +1017,18 @@
         <div class="skills-grid" id="skillsGrid"></div>
       </div>
 
+      <!-- LỊCH SỬ THAY ĐỔI MỤC TIÊU THỜI GIAN (THEO DÕI TIẾN BỘ) -->
+      <div class="card">
+        <div class="card-title">
+          <span>📈 Lịch sử thay đổi mục tiêu thời gian · Прогресс целей</span>
+          <span class="badge" id="goalHistoryCountBadge">0 mốc</span>
+        </div>
+        <div class="muted" style="font-size:12px;margin:-4px 0 10px;">
+          Ghi nhận mỗi lần bạn tăng/điều chỉnh mục tiêu thời gian (khung giờ &amp; thói quen theo phút) để theo dõi sự tiến bộ theo thời gian.
+        </div>
+        <div id="planGoalHistoryList"></div>
+      </div>
+
       <!-- MỤC TIÊU TUẦN (WEEKLY TODOS) -->
       <div class="card">
         <div class="card-title">
@@ -1157,6 +1237,220 @@
         <div class="muted">Tự động nhận diện cả file backup cũ của app Thói quen, file backup cũ của app Quản lí thời gian, và file gộp mới.</div>
       </div>
     </section>
+
+    <!-- ================= TAB 6: KIẾN THỨC & NGUYÊN TẮC (GUIDE) ================= -->
+    <section id="view-guide" hidden>
+      <div class="guide-tip-banner" id="guide-daily-tip" title="Bấm để xem nguyên tắc khác">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="badge" style="background:var(--accent);color:#fff;">💡 Nhắc nhanh · Совет дня</span>
+          <span class="muted" style="font-size:12px;">Chạm để đổi ↻</span>
+        </div>
+        <div id="guide-tip-text" style="font-size:14px;font-weight:700;line-height:1.45;"></div>
+      </div>
+
+      <div class="segmented" id="guideSeg">
+        <button class="seg-btn active" data-gsub="habits" type="button">🎯 Xây dựng thói quen</button>
+        <button class="seg-btn" data-gsub="time" type="button">⏱ Quản lí thời gian</button>
+      </div>
+
+      <div id="gsub-habits" class="guide-grid">
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon">🔄</div>
+            <div>
+              <div class="guide-title">4 Quy luật của Thói quen (Atomic Habits)</div>
+              <div class="guide-sub">Tín hiệu → Khao khát → Phản hồi → Phần thưởng</div>
+            </div>
+          </div>
+          <p class="guide-body">Mọi thói quen đều vận hành theo một vòng lặp. Muốn <strong>xây thói quen tốt</strong>, hãy làm nó:</p>
+          <ul class="guide-list">
+            <li><strong>1. Rõ ràng:</strong> Quy định giờ &amp; địa điểm cụ thể (VD: 6h30 tại bàn học).</li>
+            <li><strong>2. Hấp dẫn:</strong> Gắn với điều bạn thích (nghe nhạc nền, tích điểm Lv).</li>
+            <li><strong>3. Dễ dàng:</strong> Giảm ma sát xuống mức thấp nhất (mở sẵn sách từ tối hôm trước).</li>
+            <li><strong>4. Thỏa mãn:</strong> Đánh dấu hoàn thành ngay sau khi làm xong để não nhận thưởng.</li>
+          </ul>
+          <div class="guide-apply"><strong>Áp dụng:</strong> Ngược lại, để bỏ thói quen xấu hãy làm nó <em>Vô hình – Kém hấp dẫn – Khó khăn – Khó chịu</em>.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon gold">⚡</div>
+            <div>
+              <div class="guide-title">Quy tắc 2 phút (2-Minute Rule)</div>
+              <div class="guide-sub">Khởi động siêu nhỏ để thắng sức ỳ</div>
+            </div>
+          </div>
+          <p class="guide-body">Khi bắt đầu một thói quen mới, hãy thu nhỏ nó lại sao cho chỉ mất dưới <strong>2 phút</strong>. Phần khó nhất không phải là học 1 tiếng, mà là <em>ngồi vào bàn và bắt đầu</em>.</p>
+          <ul class="guide-list">
+            <li>"Học tiếng Nga 60 phút" → <em>"Mở sổ ôn 5 từ vựng"</em>.</li>
+            <li>"Chạy bộ 5km" → <em>"Xỏ giày chạy bước ra cửa"</em>.</li>
+            <li>"Đọc sách 30 trang" → <em>"Đọc đúng 1 trang"</em>.</li>
+          </ul>
+          <div class="guide-apply"><strong>Nguyên tắc:</strong> Phải <em>chuẩn hóa thói quen xuất hiện mỗi ngày</em> trước, rồi mới tối ưu thời lượng sau.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon">📈</div>
+            <div>
+              <div class="guide-title">Tăng dần 1% &amp; Quá tải tiến bộ</div>
+              <div class="guide-sub">Compound Effect · Progressive Overload</div>
+            </div>
+          </div>
+          <p class="guide-body">Tốt hơn <strong>1% mỗi ngày</strong> sẽ tạo ra kết quả gấp ~37 lần sau 1 năm. Đừng tăng thời gian học đột ngột từ 20 phút lên 2 tiếng vì rất dễ kiệt sức và bỏ cuộc.</p>
+          <ul class="guide-list">
+            <li>Giữ vững mức mục tiêu hiện tại liên tục 7–14 ngày cho đến khi thấy nhẹ nhàng.</li>
+            <li>Tăng thêm từng bước nhỏ (+10 đến +15 phút mỗi tuần hoặc 2 tuần).</li>
+            <li>Lưu lại mỗi lần tăng để nhìn thấy biểu đồ tiến bộ thực tế của chính mình.</li>
+          </ul>
+          <div class="guide-apply"><strong>Trong app:</strong> Bấm nút <strong>📈</strong> trên khung giờ hoặc <strong>Sửa mục tiêu</strong> ở thói quen thời gian để ghi nhận lịch sử tăng dần!</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon indigo">🔗</div>
+            <div>
+              <div class="guide-title">Chồng thói quen (Habit Stacking)</div>
+              <div class="guide-sub">Neo thói quen mới vào thói quen cũ đã tự động</div>
+            </div>
+          </div>
+          <p class="guide-body">Công thức: <em>"Sau khi tôi [THÓI QUEN CŨ], tôi sẽ ngay lập tức [THÓI QUEN MỚI]."</em> Bộ não đã có sẵn đường dẫn thần kinh cho thói quen cũ nên việc gắn nối giúp bạn không cần nhớ.</p>
+          <ul class="guide-list">
+            <li>Sau khi pha cà phê sáng → ôn 15 phút từ vựng tiếng Nga.</li>
+            <li>Sau khi ăn tối và rửa bát → viết 3 dòng Nhật ký ngày.</li>
+            <li>Sau khi tắt máy tính làm việc → giãn cơ 5 phút.</li>
+          </ul>
+          <div class="guide-apply"><strong>Trong app:</strong> Phân loại thói quen theo buổi (🌅 Sáng · ☀️ Chiều · 🌙 Tối) và sắp xếp thứ tự <strong>↑ ↓</strong> đúng chuỗi hành động.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon gold">🛡</div>
+            <div>
+              <div class="guide-title">Không bỏ lỡ 2 ngày liên tiếp</div>
+              <div class="guide-sub">Never Miss Twice · Giữ đà kỷ luật</div>
+            </div>
+          </div>
+          <p class="guide-body">Bỏ lỡ <strong>1 ngày</strong> là tai nạn; bỏ lỡ <strong>2 ngày liên tiếp</strong> là bắt đầu hình thành thói quen mới — thói quen bỏ cuộc. Người kỷ luật không phải người hoàn hảo 100%, mà là người quay lại nhanh nhất.</p>
+          <ul class="guide-list">
+            <li>Ngày quá bận hoặc mệt, hãy làm <strong>phiên bản tối thiểu</strong> (5 phút thay vì 45 phút) để không đứt mạch.</li>
+            <li>Đừng rơi vào bẫy tâm lý "được ăn cả, ngã về không".</li>
+          </ul>
+          <div class="guide-apply"><strong>Trong app:</strong> Khi ốm hoặc bận bất khả kháng, mở ⚙ của thói quen và dùng <strong>🛡 Nghỉ phép</strong> để bảo vệ chuỗi không bị đứt oan.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon">🧩</div>
+            <div>
+              <div class="guide-title">Thiết kế môi trường &amp; Bản sắc</div>
+              <div class="guide-sub">Môi trường mạnh hơn ý chí</div>
+            </div>
+          </div>
+          <p class="guide-body">Đừng phụ thuộc vào động lực nhất thời. Hãy đặt tín hiệu của thói quen tốt ngay trước mắt và giấu xa tác nhân gây xao nhãng. Đồng thời, tập trung vào <strong>bản sắc</strong>: không phải <em>"tôi muốn học tiếng Nga"</em> mà là <em>"tôi là người học tiếng Nga mỗi ngày"</em>.</p>
+          <div class="guide-apply"><strong>Mẹo nhanh:</strong> Mỗi lần bạn tick hoàn thành là một "lá phiếu" củng cố bản sắc mới của chính mình.</div>
+        </article>
+      </div>
+
+      <div id="gsub-time" class="guide-grid" hidden>
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon indigo">🕐</div>
+            <div>
+              <div class="guide-title">Time Blocking (Chia khung thời gian)</div>
+              <div class="guide-sub">Giao từng giờ cho một việc cụ thể</div>
+            </div>
+          </div>
+          <p class="guide-body">Danh sách việc cần làm (To-do list) thường khiến bạn trì hoãn vì không biết <em>làm lúc nào</em>. <strong>Time Blocking</strong> biến kế hoạch thành lịch hẹn cụ thể trong ngày (VD: 06:00–07:30 học tiếng Nga, 14:00–16:30 Deep Work).</p>
+          <ul class="guide-list">
+            <li>Giảm mệt mỏi vì phải quyết định "giờ làm gì tiếp theo?".</li>
+            <li>Biết rõ giới hạn 24 giờ thực tế để không ôm đồm quá sức.</li>
+          </ul>
+          <div class="guide-apply"><strong>Trong app:</strong> Thiết lập các khung giờ từ sáng → tối trong tab <strong>Thời gian</strong> và theo dõi qua đồng hồ 24h ở tab <strong>Phân tích</strong>.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon">🧭</div>
+            <div>
+              <div class="guide-title">Ma trận Eisenhower</div>
+              <div class="guide-sub">Phân biệt Khẩn cấp vs Quan trọng</div>
+            </div>
+          </div>
+          <div class="matrix-grid">
+            <div class="matrix-cell"><strong>1. Khẩn cấp + Quan trọng</strong><br><span class="muted">Làm ngay (deadline, sự cố)</span></div>
+            <div class="matrix-cell focus"><strong>2. Quan trọng, chưa gấp ★</strong><br><span class="muted">Lên lịch ưu tiên (học ngoại ngữ, sức khỏe, kỹ năng)</span></div>
+            <div class="matrix-cell"><strong>3. Gấp, ít quan trọng</strong><br><span class="muted">Ủy quyền hoặc gom làm 1 lượt</span></div>
+            <div class="matrix-cell"><strong>4. Không gấp, không quan trọng</strong><br><span class="muted">Loại bỏ (lướt mạng vô định)</span></div>
+          </div>
+          <div class="guide-apply"><strong>Cốt lõi:</strong> Thành công dài hạn nằm ở <strong>Ô số 2</strong>. Nếu không tự chia khung giờ cho Ô 2, nó sẽ luôn bị Ô 1 và Ô 3 nuốt chửng.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon gold">🐸</div>
+            <div>
+              <div class="guide-title">Nguyên tắc 80/20 &amp; Eat the Frog</div>
+              <div class="guide-sub">Chọn ít việc đúng trọng tâm, làm việc khó trước</div>
+            </div>
+          </div>
+          <p class="guide-body">Theo quy luật <strong>Pareto 80/20</strong>, khoảng 20% đầu việc cốt lõi tạo ra 80% giá trị. Mỗi ngày chỉ nên chọn tối đa <strong>1–3 việc quan trọng nhất (MIT)</strong>.</p>
+          <ul class="guide-list">
+            <li><strong>Eat the Frog:</strong> Giải quyết việc khó nhất, quan trọng nhất (VD: học ngữ pháp khó, làm bài tập lớn) ngay đầu ngày khi ý chí còn đầy.</li>
+            <li>Đừng nhầm lẫn giữa <em>bận rộn</em> (làm nhiều việc vặt) và <em>hiệu quả</em>.</li>
+          </ul>
+          <div class="guide-apply"><strong>Trong app:</strong> Ghi 3–5 mục tiêu cốt lõi nhất vào phần <strong>Mục tiêu tuần</strong> ở tab Thời gian.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon indigo">🎧</div>
+            <div>
+              <div class="guide-title">Deep Work &amp; Tránh đa nhiệm</div>
+              <div class="guide-sub">Làm việc sâu không bị ngắt quãng</div>
+            </div>
+          </div>
+          <p class="guide-body">Mỗi lần liếc sang tin nhắn hay chuyển việc, não mất <strong>15–23 phút</strong> để lấy lại độ sâu tập trung (chi phí chuyển đổi ngữ cảnh). 1 giờ Deep Work thực sự bằng 3 giờ làm việc bị cắt vụn.</p>
+          <ul class="guide-list">
+            <li>Làm theo khối <strong>Pomodoro 25/5</strong> (khi mới bắt đầu hoặc việc khó) hoặc <strong>50/10</strong> (khi cần đào sâu).</li>
+            <li>Nghỉ ngắn đúng nghĩa: đứng dậy uống nước, nhìn xa — không lướt điện thoại.</li>
+          </ul>
+          <div class="guide-apply"><strong>Trong app:</strong> Dùng tab <strong>Tập trung</strong> kết hợp <strong>🧘 Zen Mode</strong> và <strong>Âm thanh nền Offline</strong>.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon">⏳</div>
+            <div>
+              <div class="guide-title">Định luật Parkinson &amp; Khoảng đệm</div>
+              <div class="guide-sub">Giới hạn thời gian + chừa 20% dự phòng</div>
+            </div>
+          </div>
+          <p class="guide-body"><strong>Định luật Parkinson:</strong> <em>"Công việc sẽ tự kéo giãn ra để lấp đầy thời gian bạn cho phép nó."</em> Đặt giới hạn thời gian rõ ràng giúp bạn tập trung và dứt khoát hơn.</p>
+          <ul class="guide-list">
+            <li>Luôn chừa <strong>15–20% khoảng đệm (Buffer Time)</strong> trong ngày cho việc phát sinh, tránh hiệu ứng domino làm vỡ toàn bộ lịch.</li>
+            <li>Sắp xếp việc theo <strong>nhịp năng lượng</strong>: sáng học/tư duy sâu, chiều xử lý việc thực hành, tối ôn nhẹ &amp; tổng kết.</li>
+          </ul>
+          <div class="guide-apply"><strong>Lưu ý:</strong> Ngủ đủ giấc là nền tảng số 1 của quản lí thời gian — thiếu ngủ làm giảm mạnh khả năng ghi nhớ và tự chủ.</div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <div class="guide-icon gold">📝</div>
+            <div>
+              <div class="guide-title">Chu trình Tổng kết (Review)</div>
+              <div class="guide-sub">Đo lường để cải thiện liên tục</div>
+            </div>
+          </div>
+          <p class="guide-body"><em>"Những gì được đo lường sẽ được cải thiện."</em> Không có kế hoạch nào hoàn hảo ngay từ đầu — sự tiến bộ đến từ việc xem lại và tinh chỉnh đều đặn.</p>
+          <ul class="guide-list">
+            <li><strong>Cuối ngày (3 phút):</strong> Tick thói quen, chấm tâm trạng, viết 1–2 dòng rút kinh nghiệm trong <em>Nhật ký ngày</em>.</li>
+            <li><strong>Cuối tuần (10 phút):</strong> Mở tab <em>Phân tích</em> xem Heatmap &amp; biểu đồ 7 ngày → giữ nguyên, điều chỉnh khung giờ, hoặc tăng nhẹ mục tiêu cho tuần mới.</li>
+          </ul>
+          <div class="guide-apply"><strong>Mẹo:</strong> Kết hợp xem <em>Lịch sử thay đổi mục tiêu</em> mỗi tháng để tự thưởng cho bản thân khi thấy thời lượng học đã tăng bền vững!</div>
+        </article>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -1219,6 +1513,10 @@
     </div>
     <div class="field"><label>Tên khung thời gian (tự tạo hoặc tự sửa)</label><input class="input" type="text" id="sk-name" maxlength="60" placeholder="VD: 06:00 – 08:00"></div>
     <div class="field"><label>Thời lượng mục tiêu mỗi ngày (giờ)</label><input class="input" type="number" id="sk-goal" min="0.25" max="24" step="0.25" value="2"></div>
+    <div class="field" id="sk-change-note-wrap" hidden>
+      <label>Ghi chú thay đổi mục tiêu (lưu vào lịch sử tiến bộ nếu bạn đổi thời lượng)</label>
+      <input class="input" type="text" id="sk-change-note" maxlength="100" placeholder="VD: Tăng thêm 30p học tiếng Nga mỗi ngày">
+    </div>
     <div class="field">
       <label>Nội dung việc làm trong khung giờ này (mỗi dòng 1 việc)</label>
       <textarea class="input" id="sk-tasks" rows="4" placeholder="VD:&#10;Ôn 20 từ vựng tiếng Nga&#10;Đọc tài liệu chuyên ngành"></textarea>
@@ -1254,6 +1552,57 @@
       <button class="btn-secondary close-sheet" type="button">Hủy</button>
       <button class="btn-primary" id="ea-save" type="button">Cập nhật</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL LỊCH SỬ THAY ĐỔI MỤC TIÊU THỜI GIAN & TIẾN BỘ -->
+<div class="sheet-backdrop" id="sheet-goal-history" hidden>
+  <div class="sheet" style="max-width:520px;">
+    <div class="card-title">
+      <span id="gh-title">📈 Lịch sử tiến bộ mục tiêu</span>
+      <button class="icon-btn close-sheet" type="button">✕</button>
+    </div>
+    <div class="muted" id="gh-subtitle" style="margin:-6px 0 10px;font-size:12px;"></div>
+
+    <div class="stat-kpis" style="margin-bottom:10px;">
+      <div class="stat-kpi">
+        <div class="stat-big tabular" id="gh-kpi-start" style="font-size:18px;">–</div>
+        <div class="muted" style="font-size:11px;">Ban đầu</div>
+      </div>
+      <div class="stat-kpi">
+        <div class="stat-big tabular" id="gh-kpi-now" style="font-size:18px;color:var(--accent);">–</div>
+        <div class="muted" style="font-size:11px;">Hiện tại</div>
+      </div>
+      <div class="stat-kpi">
+        <div class="stat-big tabular" id="gh-kpi-delta" style="font-size:18px;">–</div>
+        <div class="muted" style="font-size:11px;">Tổng thay đổi</div>
+      </div>
+    </div>
+
+    <div class="gh-chart-box" id="gh-chart-host"></div>
+
+    <div class="gh-quick-box">
+      <div style="font-size:12px;font-weight:700;margin-bottom:7px;color:var(--text-muted);">⚡ Điều chỉnh / Tăng mục tiêu mới:</div>
+      <div class="edit-row" id="gh-quick-chips" style="margin-bottom:8px;"></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="field" style="margin-bottom:0;">
+          <label id="gh-val-label">Mục tiêu mới</label>
+          <input class="input" type="number" id="gh-new-val" min="0.25" max="1000" step="0.25">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Ngày áp dụng</label>
+          <input class="input" type="date" id="gh-new-date">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Ghi chú tiến bộ (không bắt buộc)</label>
+        <input class="input" type="text" id="gh-new-note" maxlength="100" placeholder="VD: Quen nhịp cũ, tăng thêm 15p học tiếng Nga">
+      </div>
+      <button class="btn-primary" id="goal-hist-save-btn" type="button" style="width:100%;">💾 Lưu mục tiêu &amp; Ghi lịch sử</button>
+    </div>
+
+    <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">📜 Các mốc thay đổi:</div>
+    <div class="gh-timeline" id="gh-timeline-list"></div>
   </div>
 </div>
 
@@ -1444,6 +1793,18 @@
     { ru: 'Дисциплина — это свобода.', vi: 'Kỷ luật chính là tự do.' },
     { ru: 'Сегодня лучше, чем вчера.', vi: 'Hôm nay tốt hơn chính mình của ngày hôm qua.' }
   ];
+  const GUIDE_TIPS = [
+    'Quy tắc 2 phút: Khi lười học tiếng Nga, chỉ cần cam kết mở sách đọc đúng 2 phút — phần khó nhất luôn là bắt đầu.',
+    'Tăng tải tiến bộ (1%): Giữ vững mức hiện tại 7–14 ngày rồi mới tăng thêm 10–15 phút, và lưu vào Lịch sử để thấy đường đi lên.',
+    'Không bỏ lỡ 2 ngày liên tiếp: Nghỉ 1 ngày là tai nạn, nghỉ 2 ngày liên tiếp là bắt đầu một thói quen xấu.',
+    'Time Blocking: Việc không có khung giờ cụ thể trên lịch thường sẽ bị đẩy sang "ngày mai".',
+    'Eat the Frog: Xếp việc đòi hỏi tập trung cao nhất (học ngoại ngữ, bài khó) vào khung giờ đầu óc minh mẫn nhất.',
+    'Deep Work: Tắt thông báo và bật Zen Mode — 45 phút tập trung sâu hiệu quả hơn 3 tiếng vừa học vừa lướt điện thoại.',
+    'Khoảng đệm 20%: Đừng xếp lịch kín 100% thời gian trong ngày; hãy để khoảng thở cho việc phát sinh để không vỡ kế hoạch.',
+    'Môi trường mạnh hơn ý chí: Để sẵn sách vở trên bàn học từ tối hôm trước để sáng hôm sau giảm tối đa sức ỳ.'
+  ];
+  let guideTipIdx = new Date().getDate() % GUIDE_TIPS.length;
+  let goalHistoryTarget = null; // { kind: 'skill', idx } | { kind: 'habit', id }
 
   // Dữ liệu Habit App
   let keHoach = [];
@@ -1554,6 +1915,33 @@
     return h > 0 ? `${String(h).padStart(2, '0')}:${m}:${s}` : `${m}:${s}`;
   }
   function dinhDangPhut(p) { return p >= 60 ? `${Math.floor(p / 60)} giờ ${p % 60} phút` : `${p} phút`; }
+  function nowHHMM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  function formatGoalVal(val, unit) {
+    const n = Number(val);
+    if (Number.isNaN(n)) return '–';
+    if (unit === 'giờ') {
+      const clean = Math.round(n * 100) / 100;
+      const mins = Math.round(n * 60);
+      if (mins < 60) return `${mins}p`;
+      return `${clean}h`;
+    }
+    return `${Math.round(n)} ${unit}`;
+  }
+  function formatGoalDelta(diff, unit) {
+    const d = Math.round(diff * 100) / 100;
+    if (d === 0) return '0';
+    const sign = d > 0 ? '+' : '−';
+    const abs = Math.abs(d);
+    if (unit === 'giờ') {
+      const mins = Math.round(abs * 60);
+      if (mins < 60) return `${sign}${mins}p`;
+      return `${sign}${Math.round(abs * 100) / 100}h`;
+    }
+    return `${sign}${Math.round(abs)} ${unit}`;
+  }
 
   let toastTimer = null;
   function showToast(msg, type = 'success') {
@@ -1617,6 +2005,19 @@
         if (!t.tienDo || typeof t.tienDo !== 'object') t.tienDo = {};
         if (!Array.isArray(t.ngay)) t.ngay = [];
         if (!Array.isArray(t.nghiPhep)) t.nghiPhep = [];
+        if (!Array.isArray(t.lichSuMucTieu)) t.lichSuMucTieu = [];
+        else {
+          t.lichSuMucTieu = t.lichSuMucTieu
+            .filter(h => h && Number(h.newVal) > 0)
+            .map((h, i) => ({
+              id: h.id || (Date.now() + i),
+              date: laNgay(h.date) ? h.date : homNay(),
+              time: /^\d{2}:\d{2}$/.test(h.time || '') ? h.time : '00:00',
+              oldVal: h.oldVal === null || h.oldVal === undefined ? null : Number(h.oldVal),
+              newVal: Number(h.newVal),
+              note: String(h.note || '').slice(0, 120)
+            }));
+        }
         if (!t.danhMuc || !DANH_MUC[t.danhMuc]) t.danhMuc = 'chung';
         if (!t.buoi || !BUOI_MAP[t.buoi]) t.buoi = 'batky';
       });
@@ -1695,13 +2096,27 @@
     if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
       skillData.skills = parsed.skills.map((s, idx) => {
         if (typeof s === 'string') {
-          return { name: s, startTime: '', endTime: '', goal: 1, color: CURATED_COLORS[idx % CURATED_COLORS.length], tasks: [] };
+          return { name: s, startTime: '', endTime: '', goal: 1, color: CURATED_COLORS[idx % CURATED_COLORS.length], tasks: [], goalHistory: [] };
         }
         const tasks = Array.isArray(s.tasks)
           ? s.tasks.map((t, j) => typeof t === 'string'
               ? { id: Date.now() + idx * 100 + j, text: t.trim(), done: false }
               : { id: t.id || (Date.now() + idx * 100 + j), text: String(t.text || '').trim().slice(0, 120), done: !!t.done }
             ).filter(t => t.text)
+          : [];
+        const goalHistory = Array.isArray(s.goalHistory)
+          ? s.goalHistory
+              .filter(h => h && Number(h.newGoal) > 0)
+              .map((h, j) => ({
+                id: h.id || (Date.now() + idx * 100 + j),
+                date: laNgay(h.date) ? h.date : homNay(),
+                time: /^\d{2}:\d{2}$/.test(h.time || '') ? h.time : '00:00',
+                oldGoal: h.oldGoal === null || h.oldGoal === undefined ? null : Number(h.oldGoal),
+                newGoal: Number(h.newGoal),
+                oldRange: String(h.oldRange || '').slice(0, 40),
+                newRange: String(h.newRange || '').slice(0, 40),
+                note: String(h.note || '').slice(0, 120)
+              }))
           : [];
         const nameStr = String(s.name || 'Khung giờ').slice(0, 60);
         const foundTimes = nameStr.match(/\d{1,2}:\d{2}/g) || [];
@@ -1717,7 +2132,8 @@
           endTime: en,
           goal: Math.max(0.25, parseFloat(s.goal) || 1),
           color: s.color || CURATED_COLORS[idx % CURATED_COLORS.length],
-          tasks
+          tasks,
+          goalHistory
         };
       });
       sapXepKhungGio();
@@ -1913,22 +2329,32 @@
 
   function chuyenTab(tab) {
     tabHienTai = tab;
-    ['habits', 'focus', 'plan', 'analytics', 'settings'].forEach(t => {
-      document.getElementById('view-' + t).hidden = (t !== tab);
+    ['habits', 'focus', 'plan', 'analytics', 'guide', 'settings'].forEach(t => {
+      const el = document.getElementById('view-' + t);
+      if (el) el.hidden = (t !== tab);
     });
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const guideBtn = document.getElementById('btn-guide');
+    if (guideBtn) guideBtn.classList.toggle('active', tab === 'guide');
     const titles = {
       habits: 'Мои привычки',
       focus: 'Tập trung · Фокус',
       plan: 'Thời gian & Việc làm · Расписание',
       analytics: 'Phân tích · Аналитика',
+      guide: 'Kiến thức & Nguyên tắc · Принципы',
       settings: 'Hệ thống · Система'
     };
-    document.getElementById('page-title').textContent = titles[tab];
+    document.getElementById('page-title').textContent = titles[tab] || 'Мои привычки';
     if (tab === 'focus') veFocusTab();
     if (tab === 'plan') vePlanTab();
     if (tab === 'analytics') veAnalyticsTab();
+    if (tab === 'guide') veGuideTab();
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function veGuideTab() {
+    const tipEl = document.getElementById('guide-tip-text');
+    if (tipEl) tipEl.textContent = GUIDE_TIPS[guideTipIdx % GUIDE_TIPS.length];
   }
 
   function openSheet(id) { document.getElementById(id).hidden = false; }
@@ -1976,10 +2402,15 @@
     const buoi = document.getElementById('buoi-moi').value;
     let muc = Math.round(Number(document.getElementById('muc-tieu-moi').value));
     if (!(muc >= 1)) muc = loai === 'thoigian' ? 40 : 2;
+    const finalGoal = loai === 'tick' ? 1 : Math.min(muc, 1000);
     kh().thoiQuen.push({
       id: Date.now(), ten: ten.trim(), ngay: [], thu: thuMoi.slice(),
-      loai, mucTieu: loai === 'tick' ? 1 : Math.min(muc, 1000), tienDo: {},
-      nghiPhep: [], danhMuc, buoi
+      loai, mucTieu: finalGoal, tienDo: {},
+      nghiPhep: [], danhMuc, buoi,
+      lichSuMucTieu: loai === 'tick' ? [] : [{
+        id: Date.now(), date: homNay(), time: nowHHMM(),
+        oldVal: null, newVal: finalGoal, note: 'Mục tiêu ban đầu'
+      }]
     });
     luu(); renderAll();
     showToast('Đã thêm thói quen mới!');
@@ -2054,13 +2485,7 @@
     luu(); renderAll();
   }
   function doiMucTieu(id) {
-    const tq = kh().thoiQuen.find(x => x.id === id);
-    const donVi = tq.loai === 'thoigian' ? 'phút' : 'lần';
-    const v = Math.round(Number(prompt(`Mục tiêu mỗi ngày (${donVi}):`, tq.mucTieu)));
-    if (!(v >= 1)) return;
-    tq.mucTieu = Math.min(v, 1000);
-    Object.keys(tq.tienDo || {}).forEach(n => dongBoNgay(tq, n));
-    luu(); renderAll();
+    openGoalHistoryModal({ kind: 'habit', id });
   }
 
   function tinhCapDo() {
@@ -2253,12 +2678,20 @@
           const donVi = tq.loai === 'thoigian' ? 'phút' : 'lần';
           const da = (tq.tienDo && tq.tienDo[ngayChon]) || 0;
           const pt = Math.min(100, Math.round(da / tq.mucTieu * 100));
+          const hHist = Array.isArray(tq.lichSuMucTieu) ? tq.lichSuMucTieu : [];
+          let growthBadgeHtml = '';
+          if (hHist.length >= 2) {
+            const diff = tq.mucTieu - Number(hHist[0].newVal);
+            if (diff !== 0) {
+              growthBadgeHtml = ` <span class="delta-pill ${diff < 0 ? 'down' : ''}" title="Tiến bộ mục tiêu so với ban đầu">📈 ${formatGoalDelta(diff, donVi)}</span>`;
+            }
+          }
           const box = document.createElement('div');
           box.className = 'goal-box';
           box.innerHTML = `
             <div class="goal-top">
-              <span><strong>${da}</strong> / ${tq.mucTieu} ${donVi} (${pt}%)</span>
-              <button class="btn-danger-link btn-goal" type="button">Sửa mục tiêu</button>
+              <span><strong>${da}</strong> / ${tq.mucTieu} ${donVi} (${pt}%)${growthBadgeHtml}</span>
+              <button class="btn-danger-link btn-goal" type="button">📈 Mục tiêu &amp; Tiến bộ</button>
             </div>
             <div class="bar-track"><div class="bar-fill" style="width:${pt}%"></div></div>
             <div class="goal-actions"></div>`;
@@ -2719,6 +3152,14 @@
         const pct = sk.goal > 0 ? Math.min(100, Math.round(loggedH / sk.goal * 100)) : 0;
         const tasks = Array.isArray(sk.tasks) ? sk.tasks : [];
         const doneTasks = tasks.filter(t => t.done).length;
+        const gHist = Array.isArray(sk.goalHistory) ? sk.goalHistory : [];
+        let growthPill = '';
+        if (gHist.length >= 2) {
+          const diffH = sk.goal - Number(gHist[0].newGoal);
+          if (diffH !== 0) {
+            growthPill = `<button type="button" class="delta-pill ${diffH < 0 ? 'down' : ''} btn-hist-sk" data-idx="${idx}" title="Xem lịch sử tiến bộ mục tiêu">📈 ${formatGoalDelta(diffH, 'giờ')}</button>`;
+          }
+        }
         const tasksHtml = tasks.length === 0
           ? '<li class="muted" style="font-size:12px;">Chưa có việc làm trong khung giờ này.</li>'
           : tasks.map((t, tIdx) => `
@@ -2738,15 +3179,16 @@
                 <span>🕐 ${escapeHtml(sk.name)}</span>
               </div>
               <div style="display:flex;gap:2px;">
+                <button class="icon-btn btn-hist-sk" data-idx="${idx}" type="button" title="Lịch sử thay đổi & Tăng mục tiêu">📈</button>
                 <button class="icon-btn btn-run-sk" data-idx="${idx}" type="button" title="Mở đồng hồ khung giờ này">▶</button>
                 <button class="icon-btn btn-ed-sk" data-idx="${idx}" type="button" title="Sửa khung giờ">✎</button>
                 <button class="icon-btn del btn-dl-sk" data-idx="${idx}" type="button" title="Xóa khung giờ">×</button>
               </div>
             </div>
             <div>
-              <div class="muted tabular" style="margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;">
+              <div class="muted tabular" style="margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span>Hôm nay: <strong>${loggedH.toFixed(1)}h</strong> / ${sk.goal}h (${pct}%)</span>
-                ${tasks.length ? `<span>Việc: ${doneTasks}/${tasks.length}</span>` : ''}
+                <span style="display:inline-flex;align-items:center;gap:6px;">${growthPill}${tasks.length ? `<span>Việc: ${doneTasks}/${tasks.length}</span>` : ''}</span>
               </div>
               <div class="bar-track" style="margin-bottom:0;"><div class="bar-fill" style="width:${pct}%;background:${escapeHtml(sk.color)};"></div></div>
             </div>
@@ -2758,6 +3200,9 @@
           </div>`;
       }).join('');
 
+      grid.querySelectorAll('.btn-hist-sk').forEach(b => {
+        b.onclick = () => openGoalHistoryModal({ kind: 'skill', idx: Number(b.dataset.idx) });
+      });
       grid.querySelectorAll('.btn-run-sk').forEach(b => {
         b.onclick = () => {
           const sk = skillData.skills[Number(b.dataset.idx)];
@@ -2876,6 +3321,333 @@
       });
     }
     updateNotifStatusUI();
+    renderPlanGoalHistorySummary();
+  }
+
+  // ===== LỊCH SỬ THAY ĐỔI MỤC TIÊU THỜI GIAN (KHUNG GIỜ & THÓI QUEN) =====
+  function renderPlanGoalHistorySummary() {
+    const box = document.getElementById('planGoalHistoryList');
+    const badge = document.getElementById('goalHistoryCountBadge');
+    if (!box) return;
+    const events = [];
+
+    skillData.skills.forEach((sk, idx) => {
+      (sk.goalHistory || []).forEach(h => {
+        if (h.oldGoal === null || h.oldGoal === undefined) return;
+        events.push({
+          kind: 'skill', idx,
+          title: sk.name,
+          color: sk.color,
+          unit: 'giờ',
+          date: h.date, time: h.time || '',
+          oldVal: h.oldGoal, newVal: h.newGoal,
+          note: h.note || '',
+          ts: h.id || 0
+        });
+      });
+    });
+
+    keHoach.forEach(plan => {
+      (plan.thoiQuen || []).forEach(tq => {
+        if (tq.loai === 'tick') return;
+        const unit = tq.loai === 'thoigian' ? 'phút' : 'lần';
+        const cat = DANH_MUC[tq.danhMuc] || DANH_MUC.chung;
+        (tq.lichSuMucTieu || []).forEach(h => {
+          if (h.oldVal === null || h.oldVal === undefined) return;
+          events.push({
+            kind: 'habit', id: tq.id,
+            title: tq.ten,
+            color: cat.mau,
+            unit,
+            date: h.date, time: h.time || '',
+            oldVal: h.oldVal, newVal: h.newVal,
+            note: h.note || '',
+            ts: h.id || 0
+          });
+        });
+      });
+    });
+
+    events.sort((a, b) => (b.date.localeCompare(a.date)) || (b.ts - a.ts));
+    if (badge) badge.textContent = `${events.length} mốc`;
+
+    if (events.length === 0) {
+      box.innerHTML = '<div class="empty-state" style="padding:16px 12px;">Chưa có lần thay đổi mục tiêu nào.<br>Bấm nút <strong>📈</strong> trên khung thời gian (hoặc <strong>📈 Mục tiêu &amp; Tiến bộ</strong> ở thói quen thời gian) để tăng mục tiêu và lưu lịch sử tiến bộ của bạn!</div>';
+      return;
+    }
+
+    box.innerHTML = `<div class="gh-timeline" style="max-height:220px;">${events.slice(0, 12).map((ev, i) => {
+      const diff = ev.newVal - ev.oldVal;
+      const cls = diff > 0 ? '' : (diff < 0 ? 'down' : 'flat');
+      return `
+        <div class="gh-log-item clickable" data-ev-idx="${i}">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;">
+              <span class="dot" style="background:${escapeHtml(ev.color)};"></span>
+              <span>${escapeHtml(ev.title)}</span>
+              <span class="badge">${ev.kind === 'skill' ? 'Khung giờ' : 'Thói quen'}</span>
+            </div>
+            <div class="tabular" style="margin-top:3px;font-size:13px;">
+              ${formatGoalVal(ev.oldVal, ev.unit)} → <strong>${formatGoalVal(ev.newVal, ev.unit)}</strong>
+              <span class="delta-pill ${cls}" style="margin-left:4px;">${formatGoalDelta(diff, ev.unit)}</span>
+            </div>
+            ${ev.note ? `<div class="muted" style="font-size:12px;margin-top:2px;">💬 ${escapeHtml(ev.note)}</div>` : ''}
+          </div>
+          <div class="muted tabular" style="font-size:11px;text-align:right;white-space:nowrap;">
+            ${dinhDang(ev.date)}${ev.time ? `<br>${escapeHtml(ev.time)}` : ''}
+          </div>
+        </div>`;
+    }).join('')}</div>`;
+
+    box.querySelectorAll('.gh-log-item').forEach(el => {
+      el.onclick = () => {
+        const ev = events[Number(el.dataset.evIdx)];
+        if (!ev) return;
+        if (ev.kind === 'skill') openGoalHistoryModal({ kind: 'skill', idx: ev.idx });
+        else openGoalHistoryModal({ kind: 'habit', id: ev.id });
+      };
+    });
+  }
+
+  function resolveGoalTarget(target) {
+    if (!target) return null;
+    if (target.kind === 'skill') {
+      const sk = skillData.skills[target.idx];
+      if (!sk) return null;
+      if (!Array.isArray(sk.goalHistory)) sk.goalHistory = [];
+      return {
+        kind: 'skill', obj: sk, title: sk.name, unit: 'giờ',
+        current: Number(sk.goal) || 1, step: 0.25, min: 0.25, max: 24,
+        color: sk.color || '#10b981',
+        history: sk.goalHistory.map(h => ({ id: h.id, date: h.date, time: h.time, oldVal: h.oldGoal, newVal: h.newGoal, note: h.note }))
+      };
+    }
+    if (target.kind === 'habit') {
+      let found = null;
+      for (const p of keHoach) {
+        const t = p.thoiQuen.find(x => x.id === target.id);
+        if (t) { found = t; break; }
+      }
+      if (!found) return null;
+      if (!Array.isArray(found.lichSuMucTieu)) found.lichSuMucTieu = [];
+      const unit = found.loai === 'thoigian' ? 'phút' : 'lần';
+      const cat = DANH_MUC[found.danhMuc] || DANH_MUC.chung;
+      return {
+        kind: 'habit', obj: found, title: found.ten, unit,
+        current: Number(found.mucTieu) || 1, step: 1, min: 1, max: 1000,
+        color: cat.mau,
+        history: found.lichSuMucTieu.map(h => ({ id: h.id, date: h.date, time: h.time, oldVal: h.oldVal, newVal: h.newVal, note: h.note }))
+      };
+    }
+    return null;
+  }
+
+  function renderGoalHistoryChart(points, unit, color) {
+    const host = document.getElementById('gh-chart-host');
+    if (!points || points.length === 0) {
+      host.innerHTML = '<div class="muted" style="text-align:center;padding:12px;font-size:12px;">Chưa có dữ liệu biểu đồ</div>';
+      return;
+    }
+    const W = 440, H = 136, padL = 36, padR = 20, padT = 20, padB = 26;
+    const vals = points.map(p => p.val);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = Math.max(maxV - minV, unit === 'giờ' ? 0.5 : 5);
+    const yMin = Math.max(0, minV - span * 0.25);
+    const yMax = maxV + span * 0.2;
+    const chartW = W - padL - padR, chartH = H - padT - padB;
+
+    const coords = points.map((p, i) => {
+      const x = points.length === 1 ? padL + chartW / 2 : padL + (i / (points.length - 1)) * chartW;
+      const y = padT + chartH * (1 - (p.val - yMin) / Math.max(0.001, yMax - yMin));
+      return { x, y, val: p.val, date: p.date };
+    });
+
+    const polyPts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const areaPts = coords.length > 1
+      ? `${coords[0].x.toFixed(1)},${(padT + chartH).toFixed(1)} ${polyPts} ${coords[coords.length - 1].x.toFixed(1)},${(padT + chartH).toFixed(1)}`
+      : '';
+
+    const dots = coords.map((c, i) => {
+      const showLbl = coords.length <= 7 || i === 0 || i === coords.length - 1 || i === Math.floor(coords.length / 2);
+      const shortDate = c.date ? `${c.date.slice(8, 10)}/${c.date.slice(5, 7)}` : '';
+      return `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.2" fill="${escapeHtml(color)}" stroke="var(--bg-elev)" stroke-width="1.8"/>
+        ${showLbl ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">${escapeHtml(formatGoalVal(c.val, unit))}</text>` : ''}
+        ${showLbl && shortDate ? `<text x="${c.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">${shortDate}</text>` : ''}`;
+    }).join('');
+
+    host.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+        <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="var(--border)" stroke-width="1"/>
+        <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="9.5" fill="var(--text-muted)">${escapeHtml(formatGoalVal(yMax, unit))}</text>
+        <text x="${padL - 5}" y="${padT + chartH}" text-anchor="end" font-size="9.5" fill="var(--text-muted)">${escapeHtml(formatGoalVal(yMin, unit))}</text>
+        ${areaPts ? `<polygon points="${areaPts}" fill="${escapeHtml(color)}" opacity="0.14"/>` : ''}
+        ${coords.length > 1 ? `<polyline points="${polyPts}" fill="none" stroke="${escapeHtml(color)}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${dots}
+      </svg>`;
+  }
+
+  function openGoalHistoryModal(target) {
+    goalHistoryTarget = target;
+    renderGoalHistoryModal();
+    openSheet('sheet-goal-history');
+  }
+
+  function renderGoalHistoryModal() {
+    const info = resolveGoalTarget(goalHistoryTarget);
+    if (!info) return;
+
+    document.getElementById('gh-title').textContent = `📈 Tiến bộ: ${info.title}`;
+    document.getElementById('gh-subtitle').textContent =
+      (info.kind === 'skill' ? 'Khung thời gian hằng ngày' : 'Thói quen có mục tiêu') + ` · Đơn vị: ${info.unit}/ngày`;
+
+    const hist = info.history.slice().sort((a, b) => (a.date.localeCompare(b.date)) || ((a.id || 0) - (b.id || 0)));
+    const startVal = hist.length > 0 ? hist[0].newVal : info.current;
+    const totalDiff = info.current - startVal;
+
+    document.getElementById('gh-kpi-start').textContent = formatGoalVal(startVal, info.unit);
+    document.getElementById('gh-kpi-now').textContent = formatGoalVal(info.current, info.unit);
+    const deltaEl = document.getElementById('gh-kpi-delta');
+    deltaEl.textContent = totalDiff === 0 ? 'Chưa đổi' : formatGoalDelta(totalDiff, info.unit);
+    deltaEl.style.color = totalDiff > 0 ? 'var(--accent)' : (totalDiff < 0 ? 'var(--danger)' : 'var(--text-muted)');
+
+    const chartPts = hist.length > 0
+      ? hist.map(h => ({ date: h.date, val: h.newVal }))
+      : [{ date: homNay(), val: info.current }];
+    renderGoalHistoryChart(chartPts, info.unit, info.color);
+
+    // Quick adjust controls
+    const valInp = document.getElementById('gh-new-val');
+    valInp.min = String(info.min);
+    valInp.max = String(info.max);
+    valInp.step = String(info.step);
+    valInp.value = String(info.current);
+    document.getElementById('gh-val-label').textContent = `Mục tiêu mới (${info.unit}/ngày)`;
+    document.getElementById('gh-new-date').value = homNay();
+    document.getElementById('gh-new-note').value = '';
+
+    const chipsHost = document.getElementById('gh-quick-chips');
+    const presets = info.unit === 'giờ'
+      ? [{ lbl: '−15p', d: -0.25 }, { lbl: '+15p', d: 0.25 }, { lbl: '+30p', d: 0.5 }, { lbl: '+1h', d: 1 }]
+      : (info.unit === 'phút'
+        ? [{ lbl: '−5p', d: -5 }, { lbl: '+5p', d: 5 }, { lbl: '+10p', d: 10 }, { lbl: '+15p', d: 15 }, { lbl: '+30p', d: 30 }]
+        : [{ lbl: '−1', d: -1 }, { lbl: '+1', d: 1 }, { lbl: '+2', d: 2 }, { lbl: '+5', d: 5 }]);
+    chipsHost.innerHTML = presets.map(p => `<button type="button" class="mini-chip" data-delta="${p.d}">${p.lbl}</button>`).join('');
+    chipsHost.querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        const cur = parseFloat(valInp.value) || info.current;
+        const nxt = Math.max(info.min, Math.min(info.max, Math.round((cur + Number(b.dataset.delta)) * 100) / 100));
+        valInp.value = String(nxt);
+      };
+    });
+
+    // Timeline list (newest first)
+    const tl = document.getElementById('gh-timeline-list');
+    if (hist.length === 0) {
+      tl.innerHTML = '<div class="muted" style="font-size:12px;padding:8px 2px;">Chưa có mốc lịch sử nào. Khi bạn thay đổi mục tiêu ở trên, hệ thống sẽ tự động lưu mốc ban đầu và mốc mới để vẽ biểu đồ tiến bộ.</div>';
+    } else {
+      const rev = hist.slice().reverse();
+      tl.innerHTML = rev.map(h => {
+        const isInit = h.oldVal === null || h.oldVal === undefined;
+        const diff = isInit ? 0 : (h.newVal - h.oldVal);
+        const cls = diff > 0 ? '' : (diff < 0 ? 'down' : 'flat');
+        return `
+          <div class="gh-log-item">
+            <div style="min-width:0;flex:1;">
+              <div class="tabular" style="font-weight:700;">
+                ${isInit
+                  ? `Khởi đầu: ${formatGoalVal(h.newVal, info.unit)}`
+                  : `${formatGoalVal(h.oldVal, info.unit)} → ${formatGoalVal(h.newVal, info.unit)} <span class="delta-pill ${cls}" style="margin-left:4px;">${formatGoalDelta(diff, info.unit)}</span>`}
+              </div>
+              <div class="muted tabular" style="font-size:11.5px;margin-top:2px;">
+                📅 ${dinhDang(h.date)}${h.time ? ` · ${escapeHtml(h.time)}` : ''}
+              </div>
+              ${h.note ? `<div class="muted" style="font-size:12px;margin-top:3px;">💬 ${escapeHtml(h.note)}</div>` : ''}
+            </div>
+            <button class="icon-btn del btn-gh-del" data-hid="${h.id}" type="button" title="Xóa mốc này" style="width:28px;height:28px;font-size:14px;">×</button>
+          </div>`;
+      }).join('');
+
+      tl.querySelectorAll('.btn-gh-del').forEach(b => {
+        b.onclick = () => {
+          const hid = String(b.dataset.hid);
+          if (!confirm('Xóa mốc lịch sử này?')) return;
+          if (info.kind === 'skill') {
+            info.obj.goalHistory = (info.obj.goalHistory || []).filter(x => String(x.id) !== hid);
+          } else {
+            info.obj.lichSuMucTieu = (info.obj.lichSuMucTieu || []).filter(x => String(x.id) !== hid);
+          }
+          luu();
+          renderGoalHistoryModal();
+          renderAll();
+        };
+      });
+    }
+  }
+
+  function saveGoalHistoryChange() {
+    const info = resolveGoalTarget(goalHistoryTarget);
+    if (!info) return;
+    let rawVal = parseFloat(document.getElementById('gh-new-val').value);
+    if (!(rawVal >= info.min)) { showToast('Hãy nhập mục tiêu hợp lệ', 'error'); return; }
+    const newVal = info.unit === 'giờ'
+      ? Math.max(0.25, Math.min(24, Math.round(rawVal * 100) / 100))
+      : Math.max(1, Math.min(1000, Math.round(rawVal)));
+    const dateVal = document.getElementById('gh-new-date').value || homNay();
+    const noteVal = document.getElementById('gh-new-note').value.trim();
+
+    if (newVal === info.current && !noteVal) {
+      showToast('Mục tiêu mới đang giống mức hiện tại', 'error');
+      return;
+    }
+
+    const nowTs = Date.now();
+    const hhmm = nowHHMM();
+    if (info.kind === 'skill') {
+      const sk = info.obj;
+      if (!Array.isArray(sk.goalHistory)) sk.goalHistory = [];
+      if (sk.goalHistory.length === 0) {
+        sk.goalHistory.push({
+          id: nowTs - 1, date: dateVal, time: hhmm,
+          oldGoal: null, newGoal: info.current,
+          oldRange: '', newRange: sk.name, note: 'Mức trước khi thay đổi'
+        });
+      }
+      sk.goalHistory.push({
+        id: nowTs, date: dateVal, time: hhmm,
+        oldGoal: info.current, newGoal: newVal,
+        oldRange: sk.name, newRange: sk.name,
+        note: noteVal
+      });
+      sk.goal = newVal;
+    } else {
+      const tq = info.obj;
+      if (!Array.isArray(tq.lichSuMucTieu)) tq.lichSuMucTieu = [];
+      if (tq.lichSuMucTieu.length === 0) {
+        tq.lichSuMucTieu.push({
+          id: nowTs - 1, date: dateVal, time: hhmm,
+          oldVal: null, newVal: info.current, note: 'Mức trước khi thay đổi'
+        });
+      }
+      tq.lichSuMucTieu.push({
+        id: nowTs, date: dateVal, time: hhmm,
+        oldVal: info.current, newVal: newVal, note: noteVal
+      });
+      tq.mucTieu = newVal;
+      // Chỉ đồng bộ lại ngày đang xem & hôm nay để giữ nguyên lịch sử hoàn thành những ngày cũ
+      dongBoNgay(tq, ngayChon);
+      if (ngayChon !== homNay()) dongBoNgay(tq, homNay());
+    }
+
+    luu();
+    renderGoalHistoryModal();
+    renderAll();
+    triggerHaptic('success');
+    const diff = newVal - info.current;
+    showToast(diff > 0
+      ? `📈 Đã tăng mục tiêu lên ${formatGoalVal(newVal, info.unit)} (${formatGoalDelta(diff, info.unit)})!`
+      : `✓ Đã cập nhật mục tiêu thành ${formatGoalVal(newVal, info.unit)}`);
   }
 
   function calcHoursBetween(st, en) {
@@ -2901,6 +3673,10 @@
     document.getElementById('sk-edit-idx').value = String(editIdx);
     const isEdit = editIdx >= 0;
     document.getElementById('skill-sheet-title').textContent = isEdit ? 'Sửa khung thời gian' : 'Thêm khung thời gian mới';
+    const noteWrap = document.getElementById('sk-change-note-wrap');
+    const noteInp = document.getElementById('sk-change-note');
+    if (noteWrap) noteWrap.hidden = !isEdit;
+    if (noteInp) noteInp.value = '';
     if (isEdit) {
       const sk = skillData.skills[editIdx];
       document.getElementById('sk-start').value = sk.startTime || '';
@@ -3827,6 +4603,17 @@
   function bindEvents() {
     // Điều hướng chính
     document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => chuyenTab(b.dataset.tab); });
+    document.getElementById('btn-guide').onclick = () => chuyenTab(tabHienTai === 'guide' ? 'habits' : 'guide');
+    document.getElementById('guide-daily-tip').onclick = () => { guideTipIdx = (guideTipIdx + 1) % GUIDE_TIPS.length; veGuideTab(); };
+    document.querySelectorAll('#guideSeg button').forEach(b => {
+      b.onclick = () => {
+        const sub = b.dataset.gsub;
+        document.querySelectorAll('#guideSeg button').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('gsub-habits').hidden = (sub !== 'habits');
+        document.getElementById('gsub-time').hidden = (sub !== 'time');
+      };
+    });
+    document.getElementById('goal-hist-save-btn').onclick = saveGoalHistoryChange;
 
     // Sub-tab Thói quen / Lịch
     document.getElementById('sub-habits-list').onclick = () => {
@@ -4051,15 +4838,44 @@
       }));
 
       if (idx >= 0) {
-        const oldName = skillData.skills[idx].name;
-        skillData.skills[idx] = { name, startTime, endTime, goal, color: selectedSwatchColor, tasks };
+        const oldSk = skillData.skills[idx];
+        const oldName = oldSk.name;
+        const changeNote = (document.getElementById('sk-change-note').value || '').trim();
+        const goalHistory = Array.isArray(oldSk.goalHistory) ? oldSk.goalHistory.slice() : [];
+        const oldRange = oldSk.startTime && oldSk.endTime ? `${oldSk.startTime} – ${oldSk.endTime}` : oldSk.name;
+        const newRange = startTime && endTime ? `${startTime} – ${endTime}` : name;
+        if (oldSk.goal !== goal || oldRange !== newRange) {
+          const nowTs = Date.now(), hhmm = nowHHMM(), today = homNay();
+          if (goalHistory.length === 0) {
+            goalHistory.push({
+              id: nowTs - 1, date: today, time: hhmm,
+              oldGoal: null, newGoal: oldSk.goal,
+              oldRange: '', newRange: oldRange, note: 'Mức trước khi thay đổi'
+            });
+          }
+          goalHistory.push({
+            id: nowTs, date: today, time: hhmm,
+            oldGoal: oldSk.goal, newGoal: goal,
+            oldRange, newRange,
+            note: changeNote || (oldRange !== newRange && oldSk.goal === goal ? `Đổi khung giờ ${oldRange} → ${newRange}` : '')
+          });
+        }
+        skillData.skills[idx] = { name, startTime, endTime, goal, color: selectedSwatchColor, tasks, goalHistory };
         if (oldName !== name) {
           skillData.activities.forEach(a => { if (a.skill === oldName) a.skill = name; });
           if (selectedSkillName === oldName) selectedSkillName = name;
         }
       } else {
         if (getSkillByName(name)) { showToast('Khung thời gian này đã tồn tại', 'error'); return; }
-        skillData.skills.push({ name, startTime, endTime, goal, color: selectedSwatchColor, tasks });
+        skillData.skills.push({
+          name, startTime, endTime, goal, color: selectedSwatchColor, tasks,
+          goalHistory: [{
+            id: Date.now(), date: homNay(), time: nowHHMM(),
+            oldGoal: null, newGoal: goal,
+            oldRange: '', newRange: (startTime && endTime ? `${startTime} – ${endTime}` : name),
+            note: 'Khởi tạo khung thời gian'
+          }]
+        });
       }
       sapXepKhungGio();
       luu(); closeAllSheets(); renderAll(); showToast('✓ Đã lưu & sắp xếp khung thời gian!');
