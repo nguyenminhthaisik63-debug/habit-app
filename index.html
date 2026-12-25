@@ -681,6 +681,60 @@
     border-radius: 9px; padding: 8px; font-size: 12px;
   }
   .matrix-cell.focus { border-color: rgba(16, 185, 129, 0.45); background: var(--accent-soft); }
+
+  /* ===== 13. FLASHCARD KIẾN THỨC & SRS (1 · 3 · 7 · 14 · 30 · 60 · 120 NGÀY) ===== */
+  .fc-stage { perspective: 1100px; margin: 12px 0; }
+  .fc-card {
+    position: relative; width: 100%; min-height: 230px;
+    background: linear-gradient(145deg, var(--bg-elev) 0%, var(--bg-soft) 100%);
+    border: 1.5px solid var(--border-strong); border-radius: 18px;
+    padding: 20px 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    cursor: pointer; user-select: none;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .fc-card:hover { border-color: var(--accent); }
+  .fc-card.flipped { border-color: var(--indigo); background: linear-gradient(145deg, var(--bg-elev) 0%, rgba(99, 102, 241, 0.1) 100%); }
+  .fc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .fc-card-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 6px 0; }
+  .fc-question { font-size: 18px; font-weight: 800; line-height: 1.4; text-align: center; }
+  .fc-answer { font-size: 14.5px; line-height: 1.58; color: var(--text); white-space: pre-line; }
+  .fc-hint { font-size: 12px; color: var(--text-muted); text-align: center; }
+  .fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .btn-fc-forgot {
+    background: var(--danger-soft); color: var(--danger);
+    border: 1px solid rgba(239, 83, 80, 0.45); border-radius: 12px;
+    padding: 12px 14px; font-weight: 700; font-size: 14px;
+  }
+  .btn-fc-forgot:hover { background: var(--danger); color: #fff; }
+  .btn-fc-remember {
+    background: var(--accent); color: #fff; border: 0;
+    border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 14px;
+    box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .srs-group {
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg-soft); margin-bottom: 8px; overflow: hidden;
+  }
+  .srs-group > summary {
+    cursor: pointer; padding: 10px 13px; list-style: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .srs-group > summary::-webkit-details-marker { display: none; }
+  .srs-group[open] > summary { border-bottom: 1px solid var(--border); }
+  .srs-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+  .srs-group-list { max-height: 250px; overflow-y: auto; padding: 6px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .srs-card-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 10px; font-size: 12.5px;
+  }
+  .srs-due-tag { color: var(--gold); font-weight: 700; }
+  .pill-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--gold); color: #111; font-size: 11px; font-weight: 800; line-height: 1;
+  }
 </style>
 </head>
 <body>
@@ -708,7 +762,7 @@
         <div class="clock-line tabular" id="ngay"></div>
       </div>
       <div class="header-actions">
-        <button class="pill-btn hide-in-zen" id="btn-guide" type="button" title="Kiến thức xây dựng thói quen & quản lí thời gian">📖 Nguyên tắc</button>
+        <button class="pill-btn hide-in-zen" id="btn-guide" type="button" title="Kiến thức xây dựng thói quen, quản lí thời gian & Flashcard SRS">📖 Nguyên tắc <span class="pill-badge" id="hdr-srs-badge" hidden>0</span></button>
         <button class="pill-btn" id="btn-zen" type="button" title="Chế độ tập trung không phân tâm">🧘 Zen</button>
         <button class="pill-btn" id="btn-theme" type="button" title="Đổi giao diện">🌙 Tối</button>
       </div>
@@ -1249,8 +1303,9 @@
       </div>
 
       <div class="segmented" id="guideSeg">
-        <button class="seg-btn active" data-gsub="habits" type="button">🎯 Xây dựng thói quen</button>
-        <button class="seg-btn" data-gsub="time" type="button">⏱ Quản lí thời gian</button>
+        <button class="seg-btn active" data-gsub="habits" type="button">🎯 Thói quen</button>
+        <button class="seg-btn" data-gsub="time" type="button">⏱ Thời gian</button>
+        <button class="seg-btn" data-gsub="flashcard" type="button">🃏 Flashcard SRS <span id="tab-srs-due"></span></button>
       </div>
 
       <div id="gsub-habits" class="guide-grid">
@@ -1450,6 +1505,59 @@
           <div class="guide-apply"><strong>Mẹo:</strong> Kết hợp xem <em>Lịch sử thay đổi mục tiêu</em> mỗi tháng để tự thưởng cho bản thân khi thấy thời lượng học đã tăng bền vững!</div>
         </article>
       </div>
+
+      <!-- SUB 3: FLASHCARD KIẾN THỨC + LẶP LẠI NGẮT QUÃNG 1 · 3 · 7 · 14 · 30 · 60 · 120 NGÀY -->
+      <div id="gsub-flashcard" hidden>
+        <div class="card">
+          <div class="card-title">
+            <span>🃏 Ôn kiến thức bằng Flashcard · SRS (1·3·7·14·30·60·120 ngày)</span>
+            <button class="btn-primary" id="btn-add-kcard-open" type="button" style="padding:7px 12px;font-size:13px;">+ Thêm thẻ riêng</button>
+          </div>
+
+          <div class="stat-kpis" style="margin-bottom:10px;">
+            <div class="stat-kpi">
+              <div class="stat-big tabular" id="fc-kpi-due" style="color:var(--gold);">0</div>
+              <div class="muted" style="font-size:11px;">Cần ôn hôm nay</div>
+            </div>
+            <div class="stat-kpi" id="fc-kpi-prog-box" style="cursor:pointer;" title="Bấm để xem các nhóm 1·3·7·14·30·60·120 ngày">
+              <div class="stat-big tabular" id="fc-kpi-pct" style="color:var(--accent);">0%</div>
+              <div class="muted" style="font-size:11px;" id="fc-kpi-prog-lbl">Tiến độ ôn ▾</div>
+            </div>
+            <div class="stat-kpi">
+              <div class="stat-big tabular" id="fc-kpi-master">0/0</div>
+              <div class="muted" style="font-size:11px;">Thuộc vững (≥14d)</div>
+            </div>
+          </div>
+
+          <div class="segmented" id="fcModeSeg" style="margin-bottom:10px;">
+            <button class="seg-btn active" data-fcmode="srs" type="button">📅 Ôn đến hạn (SRS)</button>
+            <button class="seg-btn" data-fcmode="all" type="button">📚 Ôn tất cả thẻ</button>
+          </div>
+
+          <div class="scroll-row" id="fcCatChips" style="margin-bottom:6px;"></div>
+
+          <div id="fcCardHost"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+            <span class="muted" style="font-size:12px;">Phím tắt: <code>Space</code> lật thẻ · <code>1</code> / <code>←</code> chưa nhớ · <code>2</code> / <code>→</code> đã nhớ</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-ghost" id="fc-undo-btn" type="button" hidden>↶ Hoàn tác</button>
+              <button class="btn-ghost" id="fc-toggle-groups" type="button">📊 Nhóm 1·3·7·14·30·60·120d ▾</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="fcSrsGroupsCard" hidden>
+          <div class="card-title">
+            <span>📊 Tiến độ theo mốc lặp lại (1 · 3 · 7 · 14 · 30 · 60 · 120 ngày)</span>
+            <button class="btn-danger-link" id="fc-reset-srs" type="button">Đặt lại lịch ôn</button>
+          </div>
+          <div class="muted" style="font-size:12.5px;margin:-4px 0 10px;">
+            Mỗi thẻ kiến thức đi qua 7 bậc: <strong>1 → 3 → 7 → 14 → 30 → 60 → 120 ngày</strong>. Nếu quên, thẻ lùi 2 bậc và quay lại ôn ngay trong phiên. Bấm từng nhóm để xem chi tiết.
+          </div>
+          <div id="fcSrsGroupsList"></div>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -1603,6 +1711,37 @@
 
     <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">📜 Các mốc thay đổi:</div>
     <div class="gh-timeline" id="gh-timeline-list"></div>
+  </div>
+</div>
+
+<!-- MODAL THÊM THẺ FLASHCARD KIẾN THỨC RIÊNG -->
+<div class="sheet-backdrop" id="sheet-add-kcard" hidden>
+  <div class="sheet">
+    <div class="card-title"><span>＋ Thêm thẻ Flashcard kiến thức</span><button class="icon-btn close-sheet" type="button">✕</button></div>
+    <div class="field">
+      <label>Chủ đề</label>
+      <select class="input" id="kc-cat">
+        <option value="habits">🎯 Xây dựng thói quen</option>
+        <option value="time">⏱ Quản lí thời gian</option>
+        <option value="custom">✍ Kiến thức cá nhân</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Mặt trước (Câu hỏi / Tên nguyên tắc)</label>
+      <input class="input" type="text" id="kc-front" maxlength="140" placeholder="VD: Nguyên tắc 5 giây của Mel Robbins là gì?">
+    </div>
+    <div class="field">
+      <label>Mặt sau (Nội dung cốt lõi / Đáp án)</label>
+      <textarea class="input" id="kc-back" rows="4" maxlength="500" placeholder="Đếm ngược 5-4-3-2-1 rồi hành động ngay trước khi não kịp tìm lý do trì hoãn..."></textarea>
+    </div>
+    <div class="field">
+      <label>Cách áp dụng thực tế (không bắt buộc)</label>
+      <input class="input" type="text" id="kc-apply" maxlength="160" placeholder="VD: Dùng khi báo thức reo buổi sáng hoặc trước giờ học tiếng Nga">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+      <button class="btn-secondary close-sheet" type="button">Hủy</button>
+      <button class="btn-primary" id="kc-save-btn" type="button">Lưu thẻ</button>
+    </div>
   </div>
 </div>
 
@@ -1806,6 +1945,127 @@
   let guideTipIdx = new Date().getDate() % GUIDE_TIPS.length;
   let goalHistoryTarget = null; // { kind: 'skill', idx } | { kind: 'habit', id }
 
+  // ===== FLASHCARD KIẾN THỨC & SRS (1 · 3 · 7 · 14 · 30 · 60 · 120 NGÀY) =====
+  const K_SRS_DAYS = [0, 1, 3, 7, 14, 30, 60, 120];
+  const KNOWLEDGE_CARDS = [
+    {
+      id: 'hb-4laws', cat: 'habits',
+      front: '4 Quy luật xây dựng thói quen tốt (Atomic Habits) là gì?',
+      back: '1. Rõ ràng (Make it obvious): quy định giờ & nơi cụ thể.\n2. Hấp dẫn (Make it attractive): gắn với điều thích thú.\n3. Dễ dàng (Make it easy): giảm ma sát tối đa.\n4. Thỏa mãn (Make it satisfying): đánh dấu hoàn thành ngay.',
+      apply: 'Ngược lại, muốn bỏ thói quen xấu hãy làm nó: Vô hình – Kém hấp dẫn – Khó khăn – Khó chịu.'
+    },
+    {
+      id: 'hb-loop', cat: 'habits',
+      front: 'Vòng lặp thói quen 4 bước vận hành như thế nào?',
+      back: 'Tín hiệu (Cue) → Khao khát (Craving) → Phản hồi (Response) → Phần thưởng (Reward).\nNão bộ lặp lại hành vi nào đem lại phần thưởng tức thì.',
+      apply: 'Muốn đổi hành vi, hãy đổi Tín hiệu trước mắt hoặc giảm độ khó của Phản hồi.'
+    },
+    {
+      id: 'hb-2min', cat: 'habits',
+      front: 'Quy tắc 2 phút (2-Minute Rule) là gì và dùng khi nào?',
+      back: 'Thu nhỏ thói quen mới xuống phiên bản chỉ mất dưới 2 phút để thắng sức ỳ lúc bắt đầu.\nVD: "Học tiếng Nga 1 giờ" → "Mở sách ôn đúng 5 từ vựng".',
+      apply: 'Chuẩn hóa việc xuất hiện mỗi ngày trước, rồi mới tối ưu thời lượng sau.'
+    },
+    {
+      id: 'hb-1pct', cat: 'habits',
+      front: 'Quy tắc 1% mỗi ngày & Quá tải tiến bộ (Progressive Overload)?',
+      back: 'Cải thiện 1% mỗi ngày tạo ra kết quả gấp ~37 lần sau 1 năm.\nĐừng tăng thời lượng đột ngột: giữ ổn định 7–14 ngày rồi mới tăng +10–15 phút.',
+      apply: 'Dùng nút 📈 Lịch sử tiến bộ trong app để ghi lại mỗi lần tăng mục tiêu thời gian.'
+    },
+    {
+      id: 'hb-stack', cat: 'habits',
+      front: 'Công thức Chồng thói quen (Habit Stacking)?',
+      back: '"Sau khi tôi [THÓI QUEN CŨ ĐÃ TỰ ĐỘNG], tôi sẽ ngay lập tức [THÓI QUEN MỚI]."\nVD: Sau khi pha cà phê sáng → ôn 15 phút từ vựng tiếng Nga.',
+      apply: 'Sắp xếp thứ tự thói quen theo buổi (Sáng · Chiều · Tối) đúng chuỗi hành động thực tế.'
+    },
+    {
+      id: 'hb-never2', cat: 'habits',
+      front: 'Quy tắc "Không bỏ lỡ 2 ngày liên tiếp" (Never Miss Twice)?',
+      back: 'Bỏ 1 ngày là tai nạn; bỏ 2 ngày liên tiếp là bắt đầu hình thành thói quen bỏ cuộc.\nNgười kỷ luật không hoàn hảo 100%, mà là người quay lại nhanh nhất.',
+      apply: 'Ngày quá bận/mệt, hãy làm phiên bản tối thiểu (5 phút) để không đứt mạch.'
+    },
+    {
+      id: 'hb-env', cat: 'habits',
+      front: 'Tại sao Thiết kế môi trường (Environment Design) mạnh hơn ý chí?',
+      back: 'Ý chí có hạn và cạn dần trong ngày, còn môi trường tác động liên tục.\nĐặt tín hiệu tốt ngay trước mắt (sách mở sẵn trên bàn), giấu xa nguồn xao nhãng (để điện thoại phòng khác).',
+      apply: 'Chuẩn bị bàn học từ tối hôm trước để sáng hôm sau ngồi vào học ngay.'
+    },
+    {
+      id: 'hb-identity', cat: 'habits',
+      front: 'Thói quen dựa trên Bản sắc (Identity-based Habits) khác gì mục tiêu thông thường?',
+      back: 'Thay vì chỉ nghĩ "tôi muốn học tiếng Nga", hãy định vị "tôi là người học tiếng Nga mỗi ngày".\nMỗi lần bạn hoàn thành là một "lá phiếu" củng cố bản sắc mới.',
+      apply: 'Khi lười, hãy tự hỏi: "Một người kỷ luật sẽ làm gì trong 10 phút tới?"'
+    },
+    {
+      id: 'hb-freeze', cat: 'habits',
+      front: 'Vì sao không nên rơi vào bẫy "được ăn cả, ngã về không" khi đứt chuỗi?',
+      back: 'Khi chuỗi dài bị đứt do ốm/bận bất khả kháng, nhiều người nản chí và bỏ luôn cả tuần.\nCần tách biệt giữa "nghỉ có lý do chính đáng" và "bỏ cuộc".',
+      apply: 'Dùng nút 🛡 Nghỉ phép trong phần ⚙ của thói quen khi ốm hoặc bận bất khả kháng.'
+    },
+    {
+      id: 'tm-block', cat: 'time',
+      front: 'Time Blocking (Chia khung thời gian) khác gì danh sách To-do thông thường?',
+      back: 'To-do list chỉ liệt kê việc cần làm nên dễ bị trì hoãn.\nTime Blocking gắn mỗi việc vào một khung giờ cụ thể trên lịch như cuộc hẹn với chính mình.',
+      apply: 'Chia các khung giờ từ sáng → tối trong tab Thời gian và đối chiếu trên đồng hồ 24h.'
+    },
+    {
+      id: 'tm-eisen', cat: 'time',
+      front: 'Trong Ma trận Eisenhower, ô nào tạo ra bước nhảy vọt dài hạn?',
+      back: 'Ô II: Quan trọng nhưng CHƯA khẩn cấp (học ngoại ngữ, rèn thể lực, kỹ năng sâu, đọc sách).\nNếu không chủ động dành khung giờ riêng, Ô II sẽ luôn bị Ô I & III nuốt chửng.',
+      apply: 'Ưu tiên khóa cứng ít nhất 1–2 khung giờ mỗi ngày cho việc thuộc Ô II.'
+    },
+    {
+      id: 'tm-8020', cat: 'time',
+      front: 'Nguyên tắc Pareto 80/20 & MIT (Most Important Tasks) là gì?',
+      back: 'Khoảng 20% đầu việc cốt lõi tạo ra 80% kết quả.\nMỗi ngày chỉ nên chọn tối đa 1–3 việc quan trọng nhất (MIT) để hoàn thành trước khi làm việc vặt.',
+      apply: 'Đừng nhầm giữa "bận rộn" (nhiều việc nhỏ) và "hiệu quả" (xong việc cốt lõi).'
+    },
+    {
+      id: 'tm-frog', cat: 'time',
+      front: 'Nguyên tắc "Eat the Frog" (Ăn con ếch) áp dụng thế nào?',
+      back: 'Giải quyết việc khó nhất, quan trọng nhất (nhưng hay bị né tránh nhất) ngay đầu ngày khi đầu óc còn tỉnh táo và ý chí còn đầy.',
+      apply: 'Xếp phần học ngữ pháp khó hoặc bài tập nặng vào khung giờ minh mẫn nhất buổi sáng.'
+    },
+    {
+      id: 'tm-switch', cat: 'time',
+      front: 'Chi phí chuyển đổi ngữ cảnh (Context Switching) khi đa nhiệm là gì?',
+      back: 'Mỗi lần liếc tin nhắn, lướt mạng hay nhảy qua lại giữa nhiều việc, não mất 15–23 phút để quay lại độ sâu tập trung.\n1 giờ Deep Work thực sự hiệu quả bằng 3 giờ làm việc bị cắt vụn.',
+      apply: 'Bật 🧘 Zen Mode + Âm thanh nền Offline trong tab Tập trung và tắt thông báo.'
+    },
+    {
+      id: 'tm-pomo', cat: 'time',
+      front: 'Cách dùng Pomodoro (25/5 hoặc 50/10) sao cho hiệu quả nhất?',
+      back: '25/5 phù hợp khi mới vào nhịp hoặc việc khó; 50/10 phù hợp khi cần đào sâu.\nQuan trọng: lúc nghỉ ngắn hãy đứng dậy uống nước, nhìn xa — KHÔNG lướt điện thoại.',
+      apply: 'Nối Pomodoro với thói quen thời gian trong tab Tập trung để tự động cộng phút.'
+    },
+    {
+      id: 'tm-parkinson', cat: 'time',
+      front: 'Định luật Parkinson (Parkinson\'s Law) nói gì về thời gian?',
+      back: '"Công việc sẽ tự phình to ra để lấp đầy khoảng thời gian bạn cho phép nó."\nKhông có giới hạn giờ rõ ràng dễ khiến 1 việc 30 phút kéo dài thành 2 tiếng.',
+      apply: 'Đặt khung giờ có điểm kết thúc rõ ràng và bấm đồng hồ khi bắt đầu.'
+    },
+    {
+      id: 'tm-buffer', cat: 'time',
+      front: 'Khoảng đệm thời gian (Buffer Time) & Quản lí năng lượng là gì?',
+      back: 'Không xếp lịch kín 100% — luôn chừa 15–20% thời gian dự phòng cho việc phát sinh để tránh vỡ cả ngày.\nXếp việc nặng vào giờ năng lượng đỉnh, việc nhẹ vào cuối ngày, và ngủ đủ giấc.',
+      apply: 'Thiếu ngủ làm suy giảm mạnh trí nhớ và tự chủ — ngủ đủ là nền tảng quản lí thời gian.'
+    },
+    {
+      id: 'tm-review', cat: 'time',
+      front: 'Chu trình Tổng kết Ngày (3 phút) & Tuần (10 phút) giúp ích gì?',
+      back: '"Những gì được đo lường sẽ được cải thiện."\nCuối ngày: tick thói quen, chấm tâm trạng, viết 1–2 dòng rút kinh nghiệm.\nCuối tuần: xem Heatmap & biểu đồ 7 ngày để điều chỉnh khung giờ và tăng nhẹ mục tiêu.',
+      apply: 'Dùng Nhật ký ngày ở tab Thói quen và biểu đồ ở tab Phân tích mỗi tối Chủ nhật.'
+    }
+  ];
+  let fcSubTab = 'habits';   // 'habits' | 'time' | 'flashcard'
+  let fcMode = 'srs';        // 'srs' | 'all'
+  let fcCat = 'all';         // 'all' | 'habits' | 'time' | 'custom'
+  let fcQueue = [];
+  let fcIndex = 0;
+  let fcFlipped = false;
+  let fcGroupsOpen = false;
+  let fcLastAction = null;   // { cardId, prevSrs, prevQueue, prevIndex }
+
   // Dữ liệu Habit App
   let keHoach = [];
   let idDangChon = null;
@@ -1848,7 +2108,8 @@
     theme: 'dark',
     soundEnabled: true,
     pomoWorkMins: 25,
-    pomoBreakMins: 5
+    pomoBreakMins: 5,
+    knowledgeSrs: { progress: {}, customCards: [] }
   };
 
   // Trạng thái UI
@@ -2157,6 +2418,33 @@
         enabled: r.enabled !== false
       }));
     }
+    if (parsed.knowledgeSrs && typeof parsed.knowledgeSrs === 'object') {
+      const prog = {};
+      if (parsed.knowledgeSrs.progress && typeof parsed.knowledgeSrs.progress === 'object') {
+        Object.entries(parsed.knowledgeSrs.progress).forEach(([cid, st]) => {
+          if (!st || typeof st !== 'object') return;
+          prog[cid] = {
+            ob: Math.max(0, Math.min(K_SRS_DAYS.length - 1, Number(st.ob) || 0)),
+            han: Number(st.han) || 0,
+            oc: Number(st.oc) || 0,
+            dau: Number(st.dau) || 0
+          };
+        });
+      }
+      const customs = Array.isArray(parsed.knowledgeSrs.customCards)
+        ? parsed.knowledgeSrs.customCards
+            .filter(c => c && c.front && c.back)
+            .map((c, i) => ({
+              id: String(c.id || ('usr-' + Date.now() + '-' + i)),
+              cat: ['habits', 'time', 'custom'].includes(c.cat) ? c.cat : 'custom',
+              front: String(c.front).slice(0, 140),
+              back: String(c.back).slice(0, 500),
+              apply: String(c.apply || '').slice(0, 160),
+              isCustom: true
+            }))
+        : [];
+      skillData.knowledgeSrs = { progress: prog, customCards: customs };
+    }
   }
 
   function doc() {
@@ -2355,6 +2643,364 @@
   function veGuideTab() {
     const tipEl = document.getElementById('guide-tip-text');
     if (tipEl) tipEl.textContent = GUIDE_TIPS[guideTipIdx % GUIDE_TIPS.length];
+    updateSrsBadges();
+    if (fcSubTab === 'flashcard') veFlashcardTab(false);
+  }
+
+  // ===== ENGINE FLASHCARD SRS (1 · 3 · 7 · 14 · 30 · 60 · 120 NGÀY) =====
+  function ensureKnowledgeSrs() {
+    if (!skillData.knowledgeSrs || typeof skillData.knowledgeSrs !== 'object') {
+      skillData.knowledgeSrs = { progress: {}, customCards: [] };
+    }
+    if (!skillData.knowledgeSrs.progress || typeof skillData.knowledgeSrs.progress !== 'object') {
+      skillData.knowledgeSrs.progress = {};
+    }
+    if (!Array.isArray(skillData.knowledgeSrs.customCards)) {
+      skillData.knowledgeSrs.customCards = [];
+    }
+    return skillData.knowledgeSrs;
+  }
+
+  function getAllKnowledgeCards() {
+    const ks = ensureKnowledgeSrs();
+    return KNOWLEDGE_CARDS.concat(ks.customCards.map(c => Object.assign({}, c, { isCustom: true })));
+  }
+
+  function kSrsMidnight(addDays) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + addDays);
+    return d.getTime();
+  }
+
+  function getCardSrs(cardId) {
+    const ks = ensureKnowledgeSrs();
+    return ks.progress[cardId] || null;
+  }
+
+  function getCardBucket(cardId) {
+    const st = getCardSrs(cardId);
+    if (!st || !st.han) return -1; // chưa ôn
+    return Math.min(Math.max(Number(st.ob) || 0, 0), K_SRS_DAYS.length - 1);
+  }
+
+  function isCardDue(cardId, nowMs = Date.now()) {
+    const st = getCardSrs(cardId);
+    if (!st || !st.han) return true; // thẻ mới cũng sẵn sàng học ngay
+    return st.han <= nowMs;
+  }
+
+  function getSrsBucketLabel(b) {
+    if (b < 0) return 'Chưa ôn (Thẻ mới)';
+    if (b === 0) return 'Cấp 0 · Vừa quên (ôn lại ngay)';
+    return `Cấp ${b} · ${K_SRS_DAYS[b]} ngày`;
+  }
+
+  function computeSrsStats(cards) {
+    const now = Date.now();
+    const list = cards || getAllKnowledgeCards();
+    const res = {
+      total: list.length,
+      due: 0,
+      newCount: 0,
+      mastered: 0,
+      points: 0,
+      buckets: Array.from({ length: K_SRS_DAYS.length }, () => 0),
+      dueByBucket: Array.from({ length: K_SRS_DAYS.length }, () => 0)
+    };
+    list.forEach(c => {
+      const b = getCardBucket(c.id);
+      if (b < 0) {
+        res.newCount++;
+        res.due++;
+      } else {
+        res.buckets[b]++;
+        res.points += b;
+        if (b >= 4) res.mastered++;
+        if (isCardDue(c.id, now)) {
+          res.due++;
+          res.dueByBucket[b]++;
+        }
+      }
+    });
+    res.pct = res.total ? Math.round((res.points / ((K_SRS_DAYS.length - 1) * res.total)) * 100) : 0;
+    return res;
+  }
+
+  function updateSrsBadges() {
+    const stats = computeSrsStats();
+    const hdr = document.getElementById('hdr-srs-badge');
+    if (hdr) {
+      hdr.textContent = String(stats.due);
+      hdr.hidden = stats.due <= 0;
+    }
+    const tabSpan = document.getElementById('tab-srs-due');
+    if (tabSpan) {
+      tabSpan.textContent = stats.due > 0 ? `(${stats.due})` : '';
+    }
+  }
+
+  function buildFlashcardQueue() {
+    const all = getAllKnowledgeCards().filter(c => {
+      if (fcCat === 'all') return true;
+      if (fcCat === 'custom') return !!c.isCustom;
+      return c.cat === fcCat;
+    });
+    const now = Date.now();
+    let pool;
+    if (fcMode === 'srs') {
+      const dueReviewed = all.filter(c => { const st = getCardSrs(c.id); return st && st.han && st.han <= now; });
+      const fresh = all.filter(c => !getCardSrs(c.id) || !getCardSrs(c.id).han);
+      dueReviewed.sort((a, b) => (getCardSrs(a.id).han || 0) - (getCardSrs(b.id).han || 0));
+      pool = dueReviewed.concat(fresh);
+    } else {
+      pool = all.slice();
+    }
+    fcQueue = pool.map(c => c.id);
+    fcIndex = 0;
+    fcFlipped = false;
+  }
+
+  function rateFlashcard(remembered) {
+    if (fcIndex >= fcQueue.length) return;
+    const cardId = fcQueue[fcIndex];
+    const ks = ensureKnowledgeSrs();
+    const prev = ks.progress[cardId] ? Object.assign({}, ks.progress[cardId]) : null;
+    fcLastAction = {
+      cardId,
+      prevSrs: prev,
+      prevQueue: fcQueue.slice(),
+      prevIndex: fcIndex
+    };
+
+    const now = Date.now();
+    const cur = prev ? Object.assign({}, prev) : { ob: 0, han: 0, oc: 0, dau: 0 };
+    const isNew = !cur.han;
+    let toastMsg = '';
+
+    if (remembered) {
+      if (!isNew && cur.han > now) {
+        toastMsg = '✓ Đã ôn sớm (chưa đến hạn, giữ nguyên lịch)';
+      } else {
+        cur.ob = isNew ? 1 : Math.min((cur.ob || 0) + 1, K_SRS_DAYS.length - 1);
+        const days = K_SRS_DAYS[cur.ob];
+        cur.han = kSrsMidnight(days);
+        toastMsg = `✓ Đã nhớ! Hẹn ôn lại sau ${days} ngày (Cấp ${cur.ob})`;
+      }
+      cur.oc = now;
+      if (!cur.dau) cur.dau = now;
+      ks.progress[cardId] = cur;
+      fcIndex++;
+      amThanhTick();
+      triggerHaptic('success');
+    } else {
+      cur.ob = Math.max(0, (cur.ob || 0) - 2);
+      cur.han = kSrsMidnight(0);
+      cur.oc = now;
+      if (!cur.dau) cur.dau = now;
+      ks.progress[cardId] = cur;
+      // Đưa thẻ quên về cuối phiên để ôn lại ngay trong lượt này
+      fcIndex++;
+      fcQueue.push(cardId);
+      triggerHaptic('light');
+      toastMsg = '↻ Chưa nhớ — thẻ sẽ xuất hiện lại cuối phiên này';
+    }
+
+    fcFlipped = false;
+    luu();
+    updateSrsBadges();
+    veFlashcardTab(false);
+    if (toastMsg) showToast(toastMsg);
+  }
+
+  function undoFlashcardAction() {
+    if (!fcLastAction) return;
+    const ks = ensureKnowledgeSrs();
+    if (fcLastAction.prevSrs) ks.progress[fcLastAction.cardId] = fcLastAction.prevSrs;
+    else delete ks.progress[fcLastAction.cardId];
+    fcQueue = fcLastAction.prevQueue;
+    fcIndex = fcLastAction.prevIndex;
+    fcFlipped = false;
+    fcLastAction = null;
+    luu();
+    updateSrsBadges();
+    veFlashcardTab(false);
+    showToast('↶ Đã hoàn tác thẻ vừa ôn');
+  }
+
+  function renderSrsGroupsBreakdown() {
+    const card = document.getElementById('fcSrsGroupsCard');
+    const host = document.getElementById('fcSrsGroupsList');
+    const toggleBtn = document.getElementById('fc-toggle-groups');
+    const progLbl = document.getElementById('fc-kpi-prog-lbl');
+    if (card) card.hidden = !fcGroupsOpen;
+    if (toggleBtn) toggleBtn.textContent = fcGroupsOpen ? '📊 Thu gọn nhóm ▴' : '📊 Nhóm 1·3·7·14·30·60·120d ▾';
+    if (progLbl) progLbl.textContent = fcGroupsOpen ? 'Tiến độ ôn ▴' : 'Tiến độ ôn ▾';
+    if (!fcGroupsOpen || !host) return;
+
+    const all = getAllKnowledgeCards();
+    const stats = computeSrsStats(all);
+    const now = Date.now();
+    const order = [-1];
+    if (stats.buckets[0] > 0) order.push(0);
+    for (let b = 1; b < K_SRS_DAYS.length; b++) order.push(b);
+
+    host.innerHTML = order.map(b => {
+      const items = all.filter(c => getCardBucket(c.id) === b);
+      if (b >= 0) items.sort((x, y) => ((getCardSrs(x.id)?.han || 0) - (getCardSrs(y.id)?.han || 0)));
+      const dueInB = b < 0 ? items.length : stats.dueByBucket[b];
+      const pct = stats.total ? Math.round((items.length / stats.total) * 100) : 0;
+      const rowsHtml = items.length === 0
+        ? '<div class="muted" style="font-size:12px;padding:4px 2px;">Chưa có thẻ nào ở cấp này.</div>'
+        : items.map(c => {
+            const st = getCardSrs(c.id);
+            const dueStr = b < 0
+              ? 'Chưa học'
+              : (st && st.han <= now
+                ? '<span class="srs-due-tag">Đến hạn ôn</span>'
+                : `Ôn lại ${dinhDang(chuoiNgay(new Date(st.han)))}`);
+            const catIcon = c.cat === 'habits' ? '🎯' : (c.cat === 'time' ? '⏱' : '✍');
+            return `
+              <div class="srs-card-row">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:700;overflow-wrap:anywhere;">${catIcon} ${escapeHtml(c.front)}</div>
+                  <div class="muted tabular" style="font-size:11.5px;margin-top:2px;">${dueStr}</div>
+                </div>
+                ${c.isCustom ? `<button class="icon-btn del btn-del-kcard" data-cid="${escapeHtml(c.id)}" type="button" title="Xóa thẻ tự thêm" style="width:28px;height:28px;font-size:14px;">×</button>` : ''}
+              </div>`;
+          }).join('');
+
+      return `
+        <details class="srs-group">
+          <summary>
+            <div class="srs-group-head">
+              <strong>${getSrsBucketLabel(b)}</strong>
+              <span class="muted tabular">${items.length} thẻ${dueInB > 0 && b >= 0 ? ` · <span class="srs-due-tag">${dueInB} đến hạn</span>` : ''}</span>
+            </div>
+            <div class="bar-track" style="height:6px;margin-bottom:0;"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </summary>
+          <div class="srs-group-list">${rowsHtml}</div>
+        </details>`;
+    }).join('');
+
+    host.querySelectorAll('.btn-del-kcard').forEach(btn => {
+      btn.onclick = () => {
+        const cid = btn.dataset.cid;
+        if (!confirm('Xóa thẻ kiến thức tự thêm này?')) return;
+        const ks = ensureKnowledgeSrs();
+        ks.customCards = ks.customCards.filter(c => c.id !== cid);
+        delete ks.progress[cid];
+        luu();
+        updateSrsBadges();
+        veFlashcardTab(true);
+        showToast('Đã xóa thẻ kiến thức');
+      };
+    });
+  }
+
+  function veFlashcardTab(rebuildQueue = true) {
+    const all = getAllKnowledgeCards();
+    const stats = computeSrsStats(all);
+    document.getElementById('fc-kpi-due').textContent = String(stats.due);
+    document.getElementById('fc-kpi-pct').textContent = stats.pct + '%';
+    document.getElementById('fc-kpi-master').textContent = `${stats.mastered}/${stats.total}`;
+
+    document.querySelectorAll('#fcModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.fcmode === fcMode));
+
+    const catRow = document.getElementById('fcCatChips');
+    const cats = [
+      { k: 'all', lbl: `✦ Tất cả (${all.length})` },
+      { k: 'habits', lbl: `🎯 Thói quen (${all.filter(c => c.cat === 'habits').length})` },
+      { k: 'time', lbl: `⏱ Thời gian (${all.filter(c => c.cat === 'time').length})` },
+      { k: 'custom', lbl: `✍ Tự thêm (${all.filter(c => c.isCustom).length})` }
+    ];
+    catRow.innerHTML = cats.map(x => `<button type="button" class="chip ${fcCat === x.k ? 'bat' : ''}" data-fccat="${x.k}">${x.lbl}</button>`).join('');
+    catRow.querySelectorAll('button').forEach(b => {
+      b.onclick = () => { fcCat = b.dataset.fccat; veFlashcardTab(true); };
+    });
+
+    if (rebuildQueue) buildFlashcardQueue();
+
+    const undoBtn = document.getElementById('fc-undo-btn');
+    if (undoBtn) undoBtn.hidden = !fcLastAction;
+
+    const host = document.getElementById('fcCardHost');
+    if (fcQueue.length === 0 || fcIndex >= fcQueue.length) {
+      const doneAll = fcQueue.length > 0 && fcIndex >= fcQueue.length;
+      host.innerHTML = `
+        <div class="empty-state" style="padding:26px 16px;">
+          <div style="font-size:28px;margin-bottom:6px;">${doneAll ? '🎉' : '✅'}</div>
+          <div style="font-weight:800;font-size:15px;color:var(--text);margin-bottom:4px;">
+            ${doneAll ? 'Hoàn thành phiên ôn tập!' : (fcMode === 'srs' ? 'Hôm nay không còn thẻ nào đến hạn!' : 'Chưa có thẻ nào trong mục này.')}
+          </div>
+          <div style="margin-bottom:12px;">
+            ${fcMode === 'srs' ? 'Các thẻ đã thuộc sẽ tự quay lại đúng lịch 1 → 3 → 7 → 14 → 30 → 60 → 120 ngày.' : 'Bạn có thể bấm "+ Thêm thẻ riêng" để tạo thẻ mới.'}
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            ${fcMode === 'srs' ? '<button class="btn-secondary" id="fc-switch-all" type="button">📚 Ôn thêm tất cả thẻ</button>' : '<button class="btn-primary" id="fc-restart-all" type="button">↻ Ôn lại từ đầu</button>'}
+          </div>
+        </div>`;
+      const sw = document.getElementById('fc-switch-all');
+      if (sw) sw.onclick = () => { fcMode = 'all'; veFlashcardTab(true); };
+      const rs = document.getElementById('fc-restart-all');
+      if (rs) rs.onclick = () => { veFlashcardTab(true); };
+      renderSrsGroupsBreakdown();
+      return;
+    }
+
+    const card = all.find(c => c.id === fcQueue[fcIndex]);
+    if (!card) { fcIndex++; veFlashcardTab(false); return; }
+
+    const b = getCardBucket(card.id);
+    const st = getCardSrs(card.id);
+    const now = Date.now();
+    const isEarly = st && st.han && st.han > now;
+    const nextLevel = b < 0 ? 1 : Math.min(b + 1, K_SRS_DAYS.length - 1);
+    const nextDays = K_SRS_DAYS[nextLevel];
+    const catBadge = card.cat === 'habits' ? '🎯 Thói quen' : (card.cat === 'time' ? '⏱ Quản lí thời gian' : '✍ Cá nhân');
+
+    host.innerHTML = `
+      <div class="fc-stage">
+        <div class="fc-card ${fcFlipped ? 'flipped' : ''}" id="fcActiveCard">
+          <div class="fc-card-top">
+            <span class="badge">${catBadge}</span>
+            <span class="badge ${b >= 4 ? 'streak' : ''}">${getSrsBucketLabel(b)}</span>
+            <span class="muted tabular" style="font-size:12px;font-weight:700;">Thẻ ${fcIndex + 1} / ${fcQueue.length}</span>
+          </div>
+          <div class="fc-card-body">
+            ${!fcFlipped ? `
+              <div class="fc-question">${escapeHtml(card.front)}</div>
+              <div class="fc-hint">Chạm vào thẻ (hoặc bấm Space) để lật xem đáp án</div>
+            ` : `
+              <div style="font-size:13px;font-weight:700;color:var(--text-muted);">${escapeHtml(card.front)}</div>
+              <div class="fc-answer">${escapeHtml(card.back)}</div>
+              ${card.apply ? `<div class="guide-apply" style="margin-top:4px;"><strong>Áp dụng:</strong> ${escapeHtml(card.apply)}</div>` : ''}
+            `}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-muted);">
+            <span>${fcFlipped ? 'Mặt sau · Đáp án' : 'Mặt trước · Câu hỏi'}</span>
+            <span>${isEarly ? `Chưa đến hạn (lịch: ${dinhDang(chuoiNgay(new Date(st.han)))})` : 'Đến hạn ôn hôm nay'}</span>
+          </div>
+        </div>
+      </div>
+      ${!fcFlipped ? `
+        <button class="btn-indigo" id="fc-flip-btn" type="button" style="width:100%;padding:12px;">🔄 Lật xem đáp án</button>
+      ` : `
+        <div class="fc-actions">
+          <button class="btn-fc-forgot" id="fc-btn-forgot" type="button">✕ Chưa nhớ<br><span style="font-size:11px;font-weight:500;">Ôn lại ngay</span></button>
+          <button class="btn-fc-remember" id="fc-btn-remember" type="button">✓ Đã nhớ<br><span style="font-size:11px;font-weight:500;">${isEarly ? 'Giữ lịch cũ' : `Hẹn +${nextDays} ngày`}</span></button>
+        </div>
+      `}`;
+
+    document.getElementById('fcActiveCard').onclick = () => { fcFlipped = !fcFlipped; veFlashcardTab(false); };
+    const flipBtn = document.getElementById('fc-flip-btn');
+    if (flipBtn) flipBtn.onclick = () => { fcFlipped = true; veFlashcardTab(false); };
+    const fBtn = document.getElementById('fc-btn-forgot');
+    if (fBtn) fBtn.onclick = () => rateFlashcard(false);
+    const rBtn = document.getElementById('fc-btn-remember');
+    if (rBtn) rBtn.onclick = () => rateFlashcard(true);
+
+    renderSrsGroupsBreakdown();
   }
 
   function openSheet(id) { document.getElementById(id).hidden = false; }
@@ -4114,8 +4760,10 @@
   function renderAll() {
     veHabitsTab();
     veFocusTab();
+    updateSrsBadges();
     if (tabHienTai === 'plan') vePlanTab();
     if (tabHienTai === 'analytics') veAnalyticsTab();
+    if (tabHienTai === 'guide') veGuideTab();
   }
 
   // =========================================================================
@@ -4608,10 +5256,65 @@
     document.querySelectorAll('#guideSeg button').forEach(b => {
       b.onclick = () => {
         const sub = b.dataset.gsub;
+        fcSubTab = sub;
         document.querySelectorAll('#guideSeg button').forEach(x => x.classList.toggle('active', x === b));
         document.getElementById('gsub-habits').hidden = (sub !== 'habits');
         document.getElementById('gsub-time').hidden = (sub !== 'time');
+        document.getElementById('gsub-flashcard').hidden = (sub !== 'flashcard');
+        if (sub === 'flashcard') veFlashcardTab(true);
       };
+    });
+    document.querySelectorAll('#fcModeSeg button').forEach(b => {
+      b.onclick = () => { fcMode = b.dataset.fcmode; veFlashcardTab(true); };
+    });
+    document.getElementById('fc-toggle-groups').onclick = () => { fcGroupsOpen = !fcGroupsOpen; renderSrsGroupsBreakdown(); };
+    document.getElementById('fc-kpi-prog-box').onclick = () => { fcGroupsOpen = !fcGroupsOpen; renderSrsGroupsBreakdown(); };
+    document.getElementById('fc-undo-btn').onclick = undoFlashcardAction;
+    document.getElementById('fc-reset-srs').onclick = () => {
+      if (!confirm('Đặt lại toàn bộ lịch ôn tập SRS (1·3·7·14·30·60·120 ngày) về trạng thái ban đầu? (Thẻ tự thêm vẫn giữ nguyên)')) return;
+      ensureKnowledgeSrs().progress = {};
+      fcLastAction = null;
+      luu();
+      updateSrsBadges();
+      veFlashcardTab(true);
+      showToast('Đã đặt lại lịch ôn tập SRS');
+    };
+    document.getElementById('btn-add-kcard-open').onclick = () => {
+      document.getElementById('kc-cat').value = 'habits';
+      document.getElementById('kc-front').value = '';
+      document.getElementById('kc-back').value = '';
+      document.getElementById('kc-apply').value = '';
+      openSheet('sheet-add-kcard');
+    };
+    document.getElementById('kc-save-btn').onclick = () => {
+      const cat = document.getElementById('kc-cat').value;
+      const front = document.getElementById('kc-front').value.trim();
+      const back = document.getElementById('kc-back').value.trim();
+      const apply = document.getElementById('kc-apply').value.trim();
+      if (!front || !back) { showToast('Hãy nhập đủ mặt trước và mặt sau của thẻ', 'error'); return; }
+      const ks = ensureKnowledgeSrs();
+      ks.customCards.push({ id: 'usr-' + Date.now(), cat, front, back, apply, isCustom: true });
+      luu();
+      closeAllSheets();
+      updateSrsBadges();
+      veFlashcardTab(true);
+      showToast('✓ Đã thêm thẻ kiến thức vào lịch ôn SRS!');
+    };
+    document.addEventListener('keydown', e => {
+      if (tabHienTai !== 'guide' || fcSubTab !== 'flashcard') return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (Array.from(document.querySelectorAll('.sheet-backdrop')).some(el => !el.hidden)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (fcIndex < fcQueue.length) { fcFlipped = !fcFlipped; veFlashcardTab(false); }
+      } else if (fcFlipped && (e.key === '1' || e.key === 'ArrowLeft')) {
+        e.preventDefault();
+        rateFlashcard(false);
+      } else if (fcFlipped && (e.key === '2' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        rateFlashcard(true);
+      }
     });
     document.getElementById('goal-hist-save-btn').onclick = saveGoalHistoryChange;
 
