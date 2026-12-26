@@ -1063,7 +1063,7 @@
           </div>
         </div>
         <div class="tb-toolbar">
-          <span class="muted" style="font-size:12px;">Tự động sắp xếp từ sáng → tối theo giờ bắt đầu.</span>
+          <span class="muted" style="font-size:12px;">Sắp xếp sáng → tối · Tích xong việc tự ghi thời gian khung giờ vào thống kê ngày.</span>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
             <input type="checkbox" id="opt-auto-reset-tasks" style="accent-color:var(--accent);"> Tự làm mới tick khi sang ngày mới
           </label>
@@ -2400,13 +2400,17 @@
       sapXepKhungGio();
     }
     if (Array.isArray(parsed.activities)) {
-      skillData.activities = parsed.activities.map((a, idx) => ({
-        id: a.id || (Date.now() + idx),
-        skill: String(a.skill || (skillData.skills[0] ? skillData.skills[0].name : 'Chung')),
-        task: String(a.task || ''),
-        duration: Math.max(1, Math.round(Number(a.duration) || 60)),
-        date: a.date || new Date().toISOString()
-      }));
+      skillData.activities = parsed.activities.map((a, idx) => {
+        const item = {
+          id: a.id || (Date.now() + idx),
+          skill: String(a.skill || (skillData.skills[0] ? skillData.skills[0].name : 'Chung')),
+          task: String(a.task || ''),
+          duration: Math.max(1, Math.round(Number(a.duration) || 60)),
+          date: a.date || new Date().toISOString()
+        };
+        if (typeof a.autoTaskKey === 'string' && a.autoTaskKey) item.autoTaskKey = a.autoTaskKey;
+        return item;
+      });
     }
     if (Array.isArray(parsed.todos)) {
       skillData.todos = parsed.todos.map(t => ({ text: String(t.text || ''), done: !!t.done })).filter(t => t.text);
@@ -3873,9 +3877,51 @@
         c.onchange = () => {
           const sk = skillData.skills[Number(c.dataset.sidx)];
           if (!sk || !sk.tasks) return;
-          sk.tasks[Number(c.dataset.tidx)].done = c.checked;
-          if (c.checked) { amThanhTick(); triggerHaptic('light'); }
-          luu(); vePlanTab();
+          const task = sk.tasks[Number(c.dataset.tidx)];
+          if (!task) return;
+          task.done = c.checked;
+          const today = homNay();
+          const autoKey = `${today}::${sk.name}::${task.id}`;
+          if (c.checked) {
+            amThanhTick();
+            triggerHaptic('success');
+            // Tự động ghi thủ công thời gian của khung giờ vào thống kê thời gian ngày
+            const alreadyEntry = skillData.activities.some(a => a.autoTaskKey === autoKey);
+            const goalSecs = Math.max(60, Math.round((parseFloat(sk.goal) || 1) * 3600));
+            const loggedToday = getSkillLoggedOnDate(sk.name, today);
+            const remaining = Math.max(0, goalSecs - loggedToday);
+            if (!alreadyEntry && remaining >= 60) {
+              const totalTasks = Math.max(1, sk.tasks.length);
+              const allDoneNow = sk.tasks.every(t => t.done);
+              const shareSecs = allDoneNow
+                ? remaining
+                : Math.min(remaining, Math.max(60, Math.round(goalSecs / totalTasks)));
+              skillData.activities.unshift({
+                id: Date.now(),
+                skill: sk.name,
+                task: task.text || 'Hoàn thành khung giờ',
+                duration: shareSecs,
+                date: new Date().toISOString(),
+                autoTaskKey: autoKey
+              });
+              checkGoalReached(sk.name);
+              const minsLogged = Math.round(shareSecs / 60);
+              showToast(`✓ Đã tự ghi +${dinhDangPhut(minsLogged)} vào "${sk.name}"`);
+            } else if (remaining < 60) {
+              showToast(`✓ Đã xong (đã đủ ${sk.goal}h hôm nay)`);
+            }
+          } else {
+            // Bỏ tích trong ngày → gỡ bản ghi tự động tương ứng để không bị dư giờ
+            const beforeLen = skillData.activities.length;
+            skillData.activities = skillData.activities.filter(a => a.autoTaskKey !== autoKey);
+            if (skillData.activities.length < beforeLen) {
+              delete notifiedToday[`${today}_${sk.name}`];
+              showToast(`↺ Đã bỏ thời gian tự ghi của việc này`);
+            }
+            triggerHaptic('light');
+          }
+          luu();
+          renderAll();
         };
       });
       grid.querySelectorAll('.btn-tb-focus-task').forEach(b => {
